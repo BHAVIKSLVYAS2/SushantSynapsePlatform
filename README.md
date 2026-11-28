@@ -51,8 +51,8 @@ Sushant Synapse Times and Fund Lens are retired. Their old pages and APIs return
 older backups/history remain preserved. See the functionality ledger for scope
 and verification.
 
-Home offers a larger Comfort view by default (two apps per row) and the existing
-Compact view. The switch remembers the choice on this device. Comfort keeps app
+Home defaults to Compact view and the shared theme defaults to Deep Black.
+Settings also offers the larger Comfort view and remembers your choices on this device. Comfort keeps app
 names readable, uses short English/Hindi/Gujarati purpose labels and clearly marks
 restricted workspaces; it does not change access permissions.
 

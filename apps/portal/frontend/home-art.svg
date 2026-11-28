@@ -57,6 +57,22 @@
  <symbol id="qr" viewBox="0 0 180 160">
   <g filter="url(#depth)"><rect x="30" y="16" width="124" height="126" rx="18" fill="url(#mint)"/><g fill="none" stroke="currentColor" stroke-width="5"><rect x="45" y="31" width="33" height="33" rx="3"/><rect x="105" y="31" width="33" height="33" rx="3"/><rect x="45" y="91" width="33" height="33" rx="3"/></g><g fill="currentColor"><path d="M55 41h13v13H55zM115 41h13v13h-13zM55 101h13v13H55zM89 32h7v20h-7zM45 74h20v7H45zM74 74h22v17H84v-7H74zM106 76h12v12h-12zM128 76h10v23h-10zM90 101h11v23H90zM111 100h7v14h20v10h-27z"/></g></g>
  </symbol>
+ <symbol id="audio-video" viewBox="0 0 180 160">
+  <g filter="url(#depth)">
+   <rect x="27" y="32" width="126" height="92" rx="16" fill="url(#blue)"/>
+   <path d="M47 77h13l9-18 11 37 10-27 8 8h11" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle cx="122" cy="104" r="25" fill="url(#mint)"/>
+   <path d="m116 93 17 11-17 11Z" fill="url(#glass)"/>
+  </g>
+ </symbol>
+ <symbol id="lyric-video" viewBox="0 0 180 160">
+  <g filter="url(#depth)">
+   <rect x="42" y="23" width="96" height="114" rx="15" fill="url(#mint)"/>
+   <path d="M88 76V47l27-6v28M88 51l27-6M61 102h57m-57 14h38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+   <ellipse cx="80" cy="78" rx="10" ry="7" fill="currentColor"/>
+   <ellipse cx="107" cy="71" rx="10" ry="7" fill="currentColor"/>
+  </g>
+ </symbol>
  <symbol id="photo" viewBox="0 0 180 160">
   <g filter="url(#depth)"><rect x="34" y="30" width="112" height="94" rx="12" fill="url(#blue)"/><path d="m44 111 28-32 22 20 16-16 26 28Z" fill="url(#mint)"/><circle cx="117" cy="54" r="11" fill="url(#amber)"/><g stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 55V16h39M124 140h39v-39M19 18l22 22m120 98-22-22M17 31V16h15m131 109v15h-15"/></g></g>
  </symbol>

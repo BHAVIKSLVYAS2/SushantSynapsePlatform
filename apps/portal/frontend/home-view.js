@@ -1,7 +1,6 @@
 // Public home presentation preference; app permissions and account settings stay server-owned.
-(()=>{'use strict';const key='synapse-home-view';let view='comfort';try{if(localStorage.getItem(key)==='compact')view='compact';}catch{}document.documentElement.dataset.homeView=view;
+(()=>{'use strict';const key='synapse-home-view';const resolveView=value=>value==='comfort'?'comfort':'compact';let view=resolveView();try{view=resolveView(localStorage.getItem(key));}catch{}document.documentElement.dataset.homeView=view;
  const copy={en:['Home view','Comfort','Compact'],hi:['होम दृश्य','आसान दृश्य','संक्षिप्त'],gu:['હોમ દૃશ્ય','સરળ દૃશ્ય','સંક્ષિપ્ત']};
- const descriptions=[['Larger text · 2 apps per row','Smaller tiles · more apps visible'],['बड़े अक्षर · हर पंक्ति में 2 ऐप','छोटी टाइलें · अधिक ऐप दिखें'],['મોટા અક્ષર · દરેક હરોળમાં 2 ઍપ','નાની ટાઇલ્સ · વધુ ઍપ દેખાય']];
  const purposes={
  'japseva':['Mantras and daily practice','\u092e\u0902\u0924\u094d\u0930 \u0914\u0930 \u0926\u0948\u0928\u093f\u0915 \u091c\u092a','\u0aae\u0a82\u0aa4\u0acd\u0ab0 \u0a85\u0aa8\u0ac7 \u0aa6\u0ac8\u0aa8\u0abf\u0a95 \u0a9c\u0aaa'],
  'kiraya-saathi':['Rent, deposits and maintenance','\u0915\u093f\u0930\u093e\u092f\u093e, \u091c\u092e\u093e \u0914\u0930 \u0930\u0916\u0930\u0916\u093e\u0935','\u0aad\u0abe\u0aa1\u0ac1\u0a82, \u0aa1\u0abf\u0aaa\u0acb\u0a9d\u0abf\u0a9f \u0a85\u0aa8\u0ac7 \u0a9c\u0abe\u0ab3\u0ab5\u0aa3\u0ac0'],
@@ -22,10 +21,35 @@
  'batchfee-lite':['Manage class fees','कक्षाओं की फीस','વર્ગોની ફી'],
  'pandit-booking':['Ceremony bookings','पूजा की बुकिंग','પૂજાનું બુકિંગ']};
  function language(){return {en:0,hi:1,gu:2}[window.SynapseLanguage?.get()||document.documentElement.lang]||0;}
- function paint(){document.documentElement.dataset.homeView=view;const l=language(),labels=copy[Object.keys(copy)[l]];document.querySelectorAll('.home-view-switch').forEach(control=>{const summary=control.querySelector('summary');summary.querySelector('.home-view-label').textContent=labels[0];summary.setAttribute('aria-label',labels[0]+': '+labels[view==='comfort'?1:2]);summary.title=summary.getAttribute('aria-label');control.querySelector('.home-view-options').setAttribute('aria-label',labels[0]);control.querySelectorAll('[data-home-layout]').forEach((button,i)=>{button.setAttribute('aria-pressed',String(button.dataset.homeLayout===view));button.querySelector('strong').textContent=labels[i+1];button.querySelector('small').textContent=descriptions[l][i];});});}
- function mount(){const home=document.querySelector('.public-home'),toolbar=home?.querySelector('.home-discovery-toolbar');const panel=document.querySelector('.platform-settings-panel');if(!toolbar||!panel)return;let control=panel.querySelector('.home-view-switch');if(!control){control=document.createElement('details');control.className='home-view-switch';control.setAttribute('translate','no');const summary=document.createElement('summary');summary.innerHTML='<span class="home-view-icon" aria-hidden="true"></span><span class="home-view-label"></span>';control.append(summary);const choices=document.createElement('div');choices.className='home-view-options';choices.setAttribute('role','group');for(const mode of ['comfort','compact']){const button=document.createElement('button');button.type='button';button.dataset.homeLayout=mode;button.innerHTML='<strong></strong><small></small><span class="home-view-check" aria-hidden="true">✓</span>';button.onclick=()=>{view=mode;try{localStorage.setItem(key,view);}catch{}paint();control.open=false;summary.focus({preventScroll:true});};choices.append(button);}control.append(choices);control.addEventListener('toggle',()=>{if(control.open){const filter=toolbar.querySelector('.home-filter-menu');if(filter)filter.open=false;}});control.addEventListener('keydown',event=>{if(event.key==='Escape'&&control.open){event.preventDefault();event.stopPropagation();control.open=false;summary.focus({preventScroll:true});}});panel.append(control);}const l=language();
+ function paint(){
+  document.documentElement.dataset.homeView=view;
+  const control=document.querySelector('.home-view-switch');
+  if(!control)return;
+  const labels=copy[Object.keys(copy)[language()]], compact=view==='compact';
+  control.setAttribute('aria-label',labels[0]+': '+labels[2]);
+  control.setAttribute('aria-checked',String(compact));
+  control.querySelector('.home-view-label').textContent=labels[0];
+  control.querySelector('.home-view-value').textContent=labels[compact?2:1];
+ }
+ function mount(){
+  const home=document.querySelector('.public-home'),panel=document.querySelector('.platform-settings-panel');
+  if(!home||!panel)return;
+  if(!panel.querySelector('.home-view-switch')){
+   const control=document.createElement('button');
+   control.type='button';
+   control.className='home-view-switch';
+   control.setAttribute('role','switch');
+   control.setAttribute('translate','no');
+   control.innerHTML='<span class="home-view-label"></span><span class="home-view-value"></span><span class="home-view-track" aria-hidden="true"></span>';
+   control.onclick=()=>{
+    view=view==='compact'?'comfort':'compact';
+    try{localStorage.setItem(key,view);}catch{}
+    paint();
+   };
+   panel.append(control);
+  }
+  const l=language();
   for(const card of home.querySelectorAll('.compact-app')){const words=purposes[card.dataset.appId];if(!words)continue;let purpose=card.querySelector('.comfort-app-purpose');if(!purpose){purpose=document.createElement('span');purpose.className='comfort-app-purpose';purpose.setAttribute('translate','no');card.append(purpose);}purpose.textContent=words[l];}paint();
  }
- window.SynapseHomeView={get:()=>view,mount};window.addEventListener('synapse-catalogue-change',mount);window.addEventListener('synapse-language-change',mount);window.addEventListener('storage',event=>{if(event.key===key){view=event.newValue==='compact'?'compact':'comfort';paint();}});document.addEventListener('DOMContentLoaded',mount,{once:true});
- document.addEventListener('pointerdown',event=>{document.querySelectorAll('.home-view-switch[open]').forEach(control=>{if(!control.contains(event.target))control.open=false;});});
+ window.SynapseHomeView={get:()=>view,mount};window.addEventListener('synapse-catalogue-change',mount);window.addEventListener('synapse-language-change',mount);window.addEventListener('storage',event=>{if(event.key===key||event.key===null){view=resolveView(event.newValue);paint();}});document.addEventListener('DOMContentLoaded',mount,{once:true});
 })();

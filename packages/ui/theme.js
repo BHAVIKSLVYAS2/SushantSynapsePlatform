@@ -7,7 +7,8 @@
  const observer=new MutationObserver(records=>{for(const listener of listeners)listener(records);});
  observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled']});
  window.SynapseUI={observe(listener){listeners.add(listener);return ()=>listeners.delete(listener);}};
- let memory='light';
+ const defaultTheme='deep';
+ let memory=defaultTheme;
  const customThemes=['deep'];
  const extraThemes={deep:{en:'Deep Black',hi:'गहरा काला',gu:'ઘેરો કાળો'}};
  const valid=value=>['gold','glossy','silver','diamond'].includes(value)?'dark':['light','dark',...customThemes].includes(value)?value:'light';
@@ -34,7 +35,7 @@
   const lang=document.documentElement.lang,copy=lang==='hi'?['थीम','हल्का','गहरा','थीम बंद करें','आपकी पसंद इस ब्राउज़र में सहेजी जाती है।']:lang==='gu'?['થીમ','લાઇટ','ડાર્ક','થીમ બંધ કરો','તમારી પસંદ આ બ્રાઉઝરમાં સાચવવામાં આવે છે.']:['Theme','Light','Dark','Close theme picker','Your choice is saved on this browser.'];picker.querySelector('h2').textContent=copy[0];picker.querySelector('[role=radiogroup]').setAttribute('aria-label',copy[0]);picker.querySelectorAll('[data-theme-choice]>span:last-child').forEach(span=>{const key=span.parentElement.dataset.themeChoice,label=extraThemes[key]?.[lang]||extraThemes[key]?.en||copy[({light:1,dark:2})[key]];span.textContent=label;span.parentElement.setAttribute('aria-label',label);});picker.querySelector('[data-theme-close]').setAttribute('aria-label',copy[3]);picker.querySelector('p').textContent=copy[4];picker.showModal();sync();picker.querySelector('[aria-checked=true]').focus();
  }
  document.addEventListener('click',event=>{const button=event.target.closest('[data-theme-toggle]');if(button)openPicker(button);});
- window.addEventListener('storage',event=>{if(event.key!==null&&!['synapse-theme','chambers-theme'].includes(event.key))return;memory='light';sync();changed();});
+ window.addEventListener('storage',event=>{if(event.key!==null&&!['synapse-theme','chambers-theme'].includes(event.key))return;memory=defaultTheme;sync();changed();});
  window.SynapseUI.observe(records=>{if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches('body,[data-theme-toggle]')||node.querySelector('[data-theme-toggle]')))))sync();});
  sync();
 })();

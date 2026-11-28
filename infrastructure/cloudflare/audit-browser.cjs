@@ -52,7 +52,10 @@ async function exercise(page) {
     await click('[data-clear-app-search]');
     await page.keyboard.press('Escape');
   }
-  if (await click('.home-view-switch summary') && await click('.home-layout-edit')) {
+  if (await click('.platform-settings > summary')) {
+    await click('.home-view-switch');
+  }
+  if (await click('.home-layout-edit')) {
     await click('[data-layout-action=pin]');
     await click('.home-layout-done');
   }

@@ -8,6 +8,8 @@ const paths={
  chat:'<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="m12 15-4-4c-3-3 1-6 4-3 3-3 7 0 4 3Z"/>',
  qr:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v7h-6v-2M6 6h1m10 0h1M6 17h1"/>',
  image:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="m6 17 5-6 3 3 2-2 3 5M2 7V2h5m10 20h5v-5"/><circle cx="15.5" cy="8.5" r="1"/>',
+ audioVideo:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M5 12h2l2-4 2 8 2-4h1m3-3 3 3-3 3Z"/>',
+ lyricVideo:'<path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm5 9V7l5-1v5m-8 5h8m-8 2h5"/><circle cx="9.5" cy="12" r="1.5"/><circle cx="14.5" cy="11" r="1.5"/>',
  lens:'<circle cx="9" cy="10" r="6"/><circle cx="15" cy="10" r="6"/><path d="M12 16v5m-4 0h8"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
  scales:'<path d="M12 3v17m-4 1h8M4 7h16M6 7l-3 7h6L6 7zm12 0-3 7h6l-3-7zM3 14a3 3 0 0 0 6 0m6 0a3 3 0 0 0 6 0"/>',
