@@ -7,6 +7,18 @@ test('edge protections preserve CSP, cookies and public caching while errors and
  }
  const head=secureResponse(new Request('http://localhost/test',{method:'HEAD'}),new Response('body'));assert.equal(await head.text(),'');assert.equal(head.headers.get('strict-transport-security'),null);
 });
+test('Lyric Video allows local media on its page routes only',async()=>{
+ const {secureResponse}=await import('../infrastructure/cloudflare/response-security.mjs');
+ for(const path of ['/lyric-video','/lyric-video/','/lyric-video/app.js','/']){
+  const response=secureResponse(new Request('https://example.test'+path),new Response('fixture',{headers:{'Content-Security-Policy':"default-src 'self'"}}));
+  const csp=response.headers.get('Content-Security-Policy');
+  if(path==='/lyric-video'||path==='/lyric-video/'){
+   assert.match(csp,/media-src 'self' blob:/);
+   assert.match(csp,/script-src 'self';/);
+   assert.match(response.headers.get('Permissions-Policy'),/microphone=\(\)/);
+  }else assert.equal(csp,"default-src 'self'");
+ }
+});
 test('shared legal composition adds its stylesheet and language runtime only once',()=>{
  const {legalHtml}=require('../packages/ui/legal-html.cjs');let html='<html><head><script src="/shared/platform-shell.js"></script></head><body data-ui-app="fixture"></body></html>';html=legalHtml(legalHtml(html));assert.equal((html.match(/href="\/shared\/legal-footer.css"/g)||[]).length,1);assert.equal((html.match(/src="\/shared\/language.js/g)||[]).length,1);assert.equal((html.match(/class="synapse-legal-footer"/g)||[]).length,1);
 });

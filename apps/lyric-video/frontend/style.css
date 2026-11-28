@@ -1,1 +1,25 @@
-main{max-width:52rem;margin:auto;padding:clamp(1rem,4vw,3rem);color:var(--ui-ink);font-family:system-ui,sans-serif}main h1{font:600 clamp(2.6rem,7vw,5rem)/1 Georgia,serif;margin:.5em 0 .2em}canvas,audio,textarea,input{width:100%;box-sizing:border-box}canvas{display:block;border-radius:1rem;margin-top:1.5rem}audio{margin:.75rem 0}fieldset{border:0;margin:0;padding:0}label{display:grid;gap:.5rem;font-weight:650;margin:1rem 0}textarea{resize:vertical;padding:.75rem;font:inherit;color:var(--ui-ink);background:var(--ui-surface);border:1px solid var(--ui-edge);border-radius:.5rem}#export,#save{display:inline-block;margin-top:1rem;padding:.8rem 1.3rem;border-radius:2rem;font:inherit;background:var(--ui-accent);color:var(--ui-on-accent)}#save[hidden]{display:none}
+.lyric-studio{max-width:72rem;margin-inline:auto;padding:clamp(1rem,3vw,2.5rem);color:var(--ui-ink);font:1rem/1.5 system-ui,sans-serif}
+.lyric-studio h1{margin:0;font:650 clamp(2rem,5vw,3.5rem)/1.1 Georgia,serif}
+.lyric-intro{margin:.5rem 0 1.25rem;color:var(--ui-muted)}
+.lyric-workspace{display:grid;gap:1rem;align-items:start}
+.lyric-panel{min-width:0;padding:clamp(.85rem,2.5vw,1.4rem);border:1px solid var(--ui-edge);border-radius:1rem;background:var(--ui-surface)}
+.lyric-panel h2{margin:0 0 .8rem;font-size:1.1rem}
+.lyric-panel fieldset{min-inline-size:0;margin:0;padding:0;border:0}
+.lyric-panel label{display:block;margin:.8rem 0 .35rem;font-weight:650}
+.lyric-panel :is(input,select,textarea){width:100%;box-sizing:border-box;min-height:44px;padding:.55rem;border:1px solid var(--ui-edge);border-radius:.55rem;background:var(--ui-bg);color:var(--ui-ink);font:inherit}
+.lyric-panel textarea{resize:vertical}
+.lyric-help{margin:.4rem 0;color:var(--ui-muted);font-size:.9rem}
+.lyric-speech{margin-top:1rem;border-top:1px solid var(--ui-edge)}
+.lyric-speech summary{display:list-item;align-content:center;min-height:44px;cursor:pointer;font-weight:650}
+.lyric-speech-controls button,.lyric-panel #cancel-lyrics{margin-block:.65rem .2rem}
+.lyric-panel :is(canvas,audio){display:block;width:100%}
+.lyric-panel canvas{height:auto;aspect-ratio:16/9;border-radius:.65rem}
+.lyric-panel audio{margin:.7rem 0}
+.lyric-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.lyric-panel :is(button,#save){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem .9rem;border:1px solid var(--ui-edge);border-radius:.55rem;background:var(--ui-surface);color:var(--ui-ink);font:inherit;font-weight:650;cursor:pointer}
+.lyric-panel :is(#export,#save){border-color:var(--ui-accent);background:var(--ui-accent);color:var(--ui-on-accent)}
+.lyric-panel button:disabled{opacity:.6;cursor:default}
+.lyric-panel [hidden]{display:none!important}
+.lyric-panel #status{margin:.6rem 0 0;overflow-wrap:anywhere}
+.lyric-panel #status:empty{margin:0}
+@media(min-width:48rem){.lyric-workspace{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1.25rem}}

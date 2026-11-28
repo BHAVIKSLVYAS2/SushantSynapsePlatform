@@ -46,6 +46,8 @@ async function dispatch(req,res) {
     const url = new URL(req.url,'http://localhost');
     const studio=require('../apps/audio-to-video/policy.cjs');
     if(studio.studioPath.test(url.pathname))res.setHeader('Content-Security-Policy',studio.policy);
+    const lyricVideo=require('../apps/lyric-video/policy.cjs');
+    if(lyricVideo.pagePath.test(url.pathname))res.setHeader('Content-Security-Policy',lyricVideo.policy);
     if(url.pathname==='/api/nishi/plan'){
       const {nishi}=await import('../apps/portal/backend/nishi.mjs');
       const origin=publicOrigin||`http://${req.headers.host}`;
