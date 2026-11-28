@@ -29,7 +29,9 @@ for the user to send.
 ## Start using it
 
 Run `npm.cmd start` at the repository root and open `/batchfee-lite`. Set the
-academy name and contact details, create a batch, then add students or import
+academy name and contact details, then create a batch. Use **Add student** on
+the batch card to start with that batch selected, or **View students** to open
+its roster. You can also import students with
 the supplied CSV template. The app has no sign-in requirement or staff accounts.
 Starting it does not add demonstration records.
 
