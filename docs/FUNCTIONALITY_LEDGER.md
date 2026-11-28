@@ -1,4 +1,6 @@
-Settings density (2026-11-28 IST). Language choices are visible on opening Settings, with the active choice highlighted and exposed through aria-pressed. Home layout edit and reset share one row. Local Chrome checked selection and row alignment at 320 and 1080 pixels. Layout editing and shared settings workflows passed.
+Settings density and Home header release (2026-11-28 IST, deployed). Cloudflare serves commit `8f7039b6`, including the Home header correction from `ed34e4e0`, on Worker `65eacaa4-492f-437e-95b0-23e446d406a4` at 100%. The committed production archive passed the dry run. Six live JS and CSS assets matched byte for byte. Live Home HTML matched after removing the runtime CSP nonces and AdSense loader. Live Chrome passed layout editing and shared settings (2/2). The broader local suite passed 7/8, with the catalogue test expecting 18 cards and receiving 20. Health returned 200 and the unscoped state endpoint returned 409. Verification used public reads and browser-local preferences.
+
+Language choices are visible on opening Settings, with the active choice highlighted and exposed through aria-pressed. Home layout edit and reset share one row. Local Chrome checked selection and row alignment at 320 and 1080 pixels.
 
 Home header correction (2026-11-28 IST). Home view now lives inside Settings alongside Edit layout. The Home app switcher has a visible Apps label. Local Chrome verified the controls and captured screenshots at 320, 390 and 1080 pixels before release.
 
