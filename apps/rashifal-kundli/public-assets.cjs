@@ -4,7 +4,7 @@ function generatedChunks(){
  const fs=require('node:fs'),path=require('node:path'),manifest=path.join(__dirname,'frontend/production/chunks.json');
  if(!fs.existsSync(manifest))return {};
  return Object.fromEntries(JSON.parse(fs.readFileSync(manifest,'utf8')).map(file=>{
-  if(!/^chunks\/chunk-[A-Z0-9]+\.mjs$/.test(file))throw Error('Invalid public chunk manifest');
+  if(!/^chunks\/(?:chunk|daily-almanac-view)-[A-Z0-9]+\.mjs$/.test(file))throw Error('Invalid public chunk manifest');
   return [prefix+'/'+file,base+'production/'+file];
  }));
 }

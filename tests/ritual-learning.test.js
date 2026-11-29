@@ -19,7 +19,7 @@ test('checked Sanskrit formulas keep their deity and offering, and excerpts rema
  assert.match(prayers.self.use.en,/not a substitute/);assert.match(prayers.offering.use.en,/does not replace/);
 });
 test('learning downloads retain original script, reading aids, without publisher URLs and ceremony scope in both languages',async()=>{
- const {guideById}=await import('../apps/ritual-assist/frontend/guides.mjs'),{learningText}=await import('../apps/ritual-assist/frontend/learning-view.mjs');
+ const {guideById}=await import('../apps/ritual-assist/frontend/guides.mjs'),{learningText}=await import('../apps/ritual-assist/frontend/learning-content.mjs');
  for(const lang of ['en','hi']){const output=learningText(guideById('ganesh-puja'),lang);assert.match(output,/ॐ गणपतये नमः/);assert.match(output,/oṃ gaṇapataye namaḥ/);assert.doesNotMatch(output,/https?:\/\//);assert.doesNotMatch(output,/Text checked:|https?:\/\//);assert.match(output,/Sushant Synapse/);}
  assert.match(learningText(guideById('satyanarayan'),'en'),/Preparation only · not a complete vidhi/);
  assert.match(learningText(guideById('ganesh-puja'),'hi'),/सरल घरेलू क्रम · पूरी विधि नहीं/);

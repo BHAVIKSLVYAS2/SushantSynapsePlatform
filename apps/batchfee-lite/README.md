@@ -21,6 +21,14 @@ Monthly/quarterly fees catch up through the current month when opened. Due days 
 
 Payments allocate oldest dues first. Excess remains traceable credit and applies to future obligations. Request keys prevent duplicates. Reversals preserve payments/receipts and require reasons. Waivers affect only unpaid balances. No deletion of financial history.
 
+Fee reminders use the displayed fee or filtered list. Payment entry shows the
+student's total due across batches and explains oldest-first allocation.
+CSV imports use each selected batch's billing frequency. New one-time and
+course fees deferred by a pause become due on reactivation or the batch due
+day, whichever is later. Legacy backup events retain their original billing
+rules. A charge already skipped under those rules can be reviewed and entered
+with **Fees → Add a fee** if still owed.
+
 Screens include Home, Students, Batches, Fees, Notifications, and More for
 history, expenses, reports, settings, import, and recovery. Print supports
 Save as PDF and CSV exports are Excel-friendly. WhatsApp opens editable drafts

@@ -23,11 +23,11 @@ test('home artwork resolves every symbol and paint server inside the document fo
   }
  }
 });
-test('private launch and favourite controls require available server-granted access',()=>{
+test('private launch requires available server-granted access and cards omit favourite controls',()=>{
  const app=catalogue.apps.find(a=>a.id==='advocate');
  const guest=catalogue.renderCard(app);assert.match(guest,/href="\/signin\?next=advocate"/);assert.doesNotMatch(guest,/data-action="launch"|data-action="favorite"/);
  const locked=catalogue.renderCard(app,{signedIn:true,access:{accessible:false,status:'Available'}});assert.match(locked,/Access required/);assert.doesNotMatch(locked,/data-action="launch"|data-action="favorite"/);
  for(const status of ['Unavailable','Planned']){const html=catalogue.renderCard(app,{signedIn:true,access:{accessible:true,status}});assert.doesNotMatch(html,/data-action="launch"|data-action="favorite"|href="\/advocate"/);}
- const allowed=catalogue.renderCard(app,{signedIn:true,access:{accessible:true,status:'Available'},favorite:true});assert.match(allowed,/data-action="launch"/);assert.match(allowed,/aria-pressed="true"/);
+ const allowed=catalogue.renderCard(app,{signedIn:true,access:{accessible:true,status:'Available'}});assert.match(allowed,/data-action="launch"/);assert.doesNotMatch(allowed,/data-action="favorite"/);
  const publicUnavailable=catalogue.renderCard(catalogue.apps.find(a=>a.id==='qr-maker'),{signedIn:true,access:{accessible:false,status:'Unavailable'}});assert.doesNotMatch(publicUnavailable,/data-action="launch"|href="\/qr-maker"|data-action="favorite"/);
 });

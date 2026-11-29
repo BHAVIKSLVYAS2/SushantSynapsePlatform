@@ -129,3 +129,5 @@
  @media(max-width:359px){#break-workspace .break-heading{padding:16px}.break-hero-art{width:68px;flex-basis:68px}#break-workspace .break-heading h1{font-size:27px}#break-workspace #hub .break-card{grid-template-columns:62px minmax(0,1fr) 28px;column-gap:10px;padding:14px}#break-workspace #hub .break-card .card-symbol{width:62px;height:68px}#break-workspace #hub .break-card::after{width:28px;font-size:20px}#break-workspace #hub .break-card strong{font-size:19px}#break-workspace #hub .break-card>span:not(.card-symbol):not(.card-kicker){font-size:12px}#break-workspace .lights-board{padding:8px;gap:5px}#break-workspace .lights-tile{border-radius:10px}}
  @media(prefers-reduced-motion:reduce){#break-workspace #hub *,#break-workspace #hub *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}}
 }
+
+#today-puzzle{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;margin-top:8px;border-radius:10px}

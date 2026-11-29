@@ -34,11 +34,6 @@
 .rashifal-eyebrow{font-size:.65rem;font-weight:750;letter-spacing:.23em;color:var(--ui-accent);margin:0 0 1rem}
 .vedic-rashifal h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(2.5rem,6vw,5rem);line-height:1.07;letter-spacing:-.045em;margin:0 0 1.2rem;max-width:10em}
 .rashifal-hero-copy>p:last-child{font-size:.9rem;color:var(--ui-muted);max-width:40rem;margin:0}
-.rashifal-orbit{position:relative;width:clamp(4rem,18vw,15rem);aspect-ratio:1;border:1px solid var(--ui-edge);border-radius:50%;color:var(--ui-accent);display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--ui-accent) 12%,transparent),transparent 70%)}
-.rashifal-orbit:before{content:'';position:absolute;inset:12%;border:1px dashed var(--ui-edge);border-radius:50%}
-.rashifal-orbit i{width:49%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,var(--ui-solid),var(--ui-soft) 45%,var(--ui-accent));box-shadow:inset -12px -8px 18px color-mix(in srgb,var(--ui-ink) 30%,transparent),0 0 45px color-mix(in srgb,var(--ui-accent) 18%,transparent)}
-.rashifal-orbit span{position:absolute;right:10%;top:2%;font-size:1.3rem;background:var(--ui-bg)}
-.rashifal-orbit span:last-child{left:3%;right:auto;top:70%;font-size:1rem}
 .rashifal-draft{font-size:.75rem;color:var(--ui-muted);padding:.8rem 1rem;border:1px solid var(--ui-edge);border-radius:.8rem;margin:0 0 1.5rem;background:var(--ui-soft)}
 .rashifal-workspace{display:grid;gap:1.2rem;align-items:start}
 .rashifal-chooser{padding:1.1rem;border:1px solid var(--ui-edge);border-radius:1.4rem;background:var(--ui-solid)}
@@ -76,7 +71,7 @@
 @media(min-width:600px){.vedic-rashifal{padding:1.5rem 2rem 4rem}.rashifal-signs{grid-template-columns:repeat(4,minmax(0,1fr))}.rashifal-reading{grid-template-columns:repeat(2,minmax(0,1fr))}.rashifal-hero{padding:3rem 0}}
 @media(min-width:960px){.rashifal-workspace{grid-template-columns:20rem minmax(0,1fr);gap:2rem}.rashifal-signs{grid-template-columns:repeat(3,minmax(0,1fr))}.rashifal-chooser{position:sticky;top:1rem}.rashifal-hero{gap:4rem}.vedic-rashifal-page>.vedic-app-header{padding:1rem 2rem}}
 @media(prefers-reduced-motion:reduce){.vedic-rashifal button{transition:none}}
-@media print{.rashifal-orbit,.rashifal-chooser,.rashifal-tabs{display:none}.rashifal-workspace{display:block}.rashifal-reading>section{break-inside:avoid}}
+@media print{.rashifal-mark,.rashifal-chooser,.rashifal-tabs{display:none}.rashifal-workspace{display:block}.rashifal-reading>section{break-inside:avoid}}
 
 /* Supplied Moon-sign artwork follows the shared resolved theme. */
 .rashifal-sign-art{display:block;flex-shrink:0;width:100%;max-width:6rem;overflow:hidden;border-radius:50%;aspect-ratio:190/206}
@@ -119,7 +114,6 @@
 .rashifal-hero:after{content:'';position:absolute;inset:0 -1rem;z-index:-1;background:radial-gradient(ellipse at 100% 20%,color-mix(in srgb,var(--ui-accent) 11%,transparent),transparent 65%);pointer-events:none}
 .vedic-rashifal h1{font-size:clamp(2.5rem,6vw,4.8rem);max-width:11em;letter-spacing:-.05em}
 .rashifal-eyebrow{font-size:.6rem;letter-spacing:.17em;line-height:1.7;max-width:21rem}
-.rashifal-orbit{width:clamp(5rem,22vw,16rem)}
 .vedic-rashifal details.rashifal-picker{margin:.5rem 0 .75rem;padding:0;border:0;background:transparent}
 .rashifal-picker>summary{font-size:.75rem;color:var(--ui-accent)}
 .rashifal-picker .rashifal-signs{margin:.25rem 0 1rem}
@@ -132,7 +126,6 @@
 .rashifal-topics a:hover{border-color:var(--ui-accent);color:var(--ui-accent)}
 .rashifal-reading h3{scroll-margin-top:1.5rem}
 .rashifal-reading>section:first-child{border-color:color-mix(in srgb,var(--ui-accent) 35%,var(--ui-edge));position:relative;overflow:hidden}
-.rashifal-reading>section:first-child:after{content:'✧';position:absolute;right:1rem;top:.1rem;font-family:Georgia,serif;font-size:6rem;line-height:1;color:color-mix(in srgb,var(--ui-accent) 12%,transparent);pointer-events:none}
 .rashifal-reading>section:first-child p{position:relative;z-index:1;line-height:1.85}
 .rashifal-metadata{border:0;padding:0}
 .rashifal-notes .rashifal-draft{border:0;border-radius:0;padding:0;background:transparent}
@@ -140,4 +133,28 @@
 .rashifal-planetary-basis h5{font-size:1rem;margin-bottom:.5rem}
 @media(min-width:960px){.rashifal-hero{padding-block:3rem;min-height:21rem}.rashifal-chooser{padding:1.3rem}.rashifal-reading-pane .rashifal-tabs{max-width:30rem}}
 @media print{.rashifal-topics,.rashifal-preview-info{display:none}}
-@media(max-width:959px){.vedic-rashifal[data-selected=true] .rashifal-hero{min-height:0;padding-block:1.1rem}.vedic-rashifal[data-selected=true] h1{font-size:2rem;margin-bottom:.5rem}.vedic-rashifal[data-selected=true] .rashifal-eyebrow{margin-bottom:.4rem}.vedic-rashifal[data-selected=true] .rashifal-orbit{width:4.5rem}.vedic-rashifal[data-selected=true] .rashifal-memory-hint{display:none}}
+@media(max-width:959px){.vedic-rashifal[data-selected=true] .rashifal-hero{min-height:0;padding-block:1.1rem}.vedic-rashifal[data-selected=true] h1{font-size:2rem;margin-bottom:.5rem}.vedic-rashifal[data-selected=true] .rashifal-eyebrow{margin-bottom:.4rem}.vedic-rashifal[data-selected=true] .rashifal-mark{width:4.5rem}.vedic-rashifal[data-selected=true] .rashifal-memory-hint{display:none}}
+
+.rashifal-mark{display:block;width:clamp(3.5rem,14vw,6rem);height:auto;border-radius:1rem;justify-self:end}
+
+.rashifal-picker>summary{display:flex;align-items:center;gap:.55rem;min-height:44px}
+.rashifal-picker>summary .rashifal-sign-art{width:2rem}
+.rashifal-picker>summary .rashifal-sign-art~span:last-child{margin-inline-start:auto;color:var(--ui-accent)}
+.rashifal-picker>summary:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+
+.rashifal-reading-controls,.rashifal-picker>summary{scroll-margin-top:calc(var(--shell-height,72px) + .5rem)}
+.vedic-rashifal .rashifal-reading-sign{display:none}
+@media screen and (max-width:959px){
+ .vedic-rashifal[data-selected=true] .rashifal-picker:not([open]){display:none}
+ .vedic-rashifal[data-selected=true]:has(.rashifal-picker[open]) .rashifal-reading-sign{display:none}
+ .vedic-rashifal[data-selected=true] .rashifal-reading-controls{
+  position:sticky;top:var(--shell-height,72px);z-index:3;padding-block:.25rem;
+  background:var(--ui-bg)
+ }
+ .vedic-rashifal .rashifal-reading-sign:not([hidden]){
+  display:flex;align-items:center;gap:.5rem;width:100%;min-height:44px;
+  margin-block-end:.35rem;padding:.25rem .5rem;text-align:start
+ }
+ .rashifal-reading-sign .rashifal-sign-art{width:1.75rem}
+ .rashifal-reading-sign span:last-child{margin-inline-start:auto;color:var(--ui-accent)}
+}

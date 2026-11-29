@@ -25,6 +25,17 @@ test('BatchFee paused, inactive and quarterly/one-time students avoid back-billi
  const q=empty();apply(q,{type:'batch',id:'batch-001',input:{...batch,frequency:'Quarterly'}},'2026-01-01');apply(q,{type:'student',id:'student-001',input:{...student,joining:'2026-01-01'}},'2026-01-01');run(q,'sync');assert.equal(q.fees.length,3);assert.deepEqual(q.fees.map(f=>f.period),['2026-01','2026-04','2026-07']);
  const o=empty();apply(o,{type:'batch',id:'batch-001',input:{...batch,frequency:'One-time'}},'2026-01-01');apply(o,{type:'student',id:'student-001',input:{...student,joining:'2026-01-01'}},'2026-01-01');run(o,'sync');assert.equal(o.fees.length,1);
 });
+test('BatchFee defers new paused one-time dues while preserving legacy event replay',()=>{
+ for(const deferOneTime of [false,true]){
+  const s=empty(),command=(id,type,input,day)=>apply(s,{id,type,input,deferOneTime},day);
+  command('batch-001','batch',{...batch,frequency:'One-time'},'2026-07-15');
+  command('student-001','student',{...student,status:'Paused'},'2026-07-15');
+  assert.equal(s.fees.length,0);
+  command('resume-001','student',{...student,id:'student-001',status:'Active'},'2026-09-27');
+  command('sync-001','sync',{},'2026-10-01');
+  assert.deepEqual(s.fees.map(f=>f.due),deferOneTime?['2026-09-27']:[]);
+ }
+});
 test('BatchFee multiple batches, concessions and frequency changes apply prospectively without backdated charges',()=>{
  const s=fixture();apply(s,{type:'batch',id:'dance-001',input:{...batch,name:'Dance',fee:'800'}},'2026-09-27');
  run(s,'student',{...student,id:'student-001',enrolments:[{batchId:'batch-001',fee:1500,discount:300},{batchId:'dance-001',fee:800}]});assert.equal(s.fees.length,3);run(s,'sync',{},'2026-10-01');let v=view(s);assert.equal(v.fees.filter(f=>f.period==='2026-10').length,2);assert.equal(v.fees.find(f=>f.period==='2026-10'&&f.batchId==='batch-001').amount,120000);

@@ -140,7 +140,7 @@ var BatchFeeEngine = (() => {
           }
         }
       }
-      function generate(s, day) {
+      function generate(s, day, deferOneTime = false) {
         for (const st of s.students) for (const e of st.enrolments) {
           const b = get(s.batches, e.batchId);
           if (e.start > day) continue;
@@ -149,13 +149,20 @@ var BatchFeeEngine = (() => {
           let count = 0;
           while (period <= day.slice(0, 7) && !e.finished) {
             if (++count > 1200) fail(400, "Too many periods");
-            const active = st.status === "Active" || st.status === "Paused" && st.continueFees;
-            if (active && b.active && e.start <= day) {
-              const id = `${e.id}:${period}`;
-              if (!s.fees.some((f) => f.id === id)) s.fees.push({ id, studentId: st.id, batchId: b.id, batchName: b.name, period, due: [due(period, e.dueDay), e.start].sort().at(-1), amount: e.amount - e.discount, waived: 0, waiverReason: "", label: e.frequency });
+            const active = (st.status === "Active" || st.status === "Paused" && st.continueFees) && b.active;
+            const oneTime = ["Course", "One-time"].includes(e.frequency);
+            if (deferOneTime && oneTime && !active) {
+              e.deferred = true;
+              break;
             }
-            if (["Course", "One-time"].includes(e.frequency)) {
+            if (deferOneTime && e.deferred && oneTime) period = day.slice(0, 7);
+            if (active && e.start <= day) {
+              const id = `${e.id}:${period}`;
+              if (!s.fees.some((f) => f.id === id)) s.fees.push({ id, studentId: st.id, batchId: b.id, batchName: b.name, period, due: [due(period, e.dueDay), e.start, ...deferOneTime && e.deferred ? [day] : []].sort().at(-1), amount: e.amount - e.discount, waived: 0, waiverReason: "", label: e.frequency });
+            }
+            if (oneTime) {
               e.finished = true;
+              delete e.deferred;
               break;
             }
             period = monthAdd(period + "-01", e.frequency === "Quarterly" ? 3 : 1);
@@ -180,7 +187,7 @@ var BatchFeeEngine = (() => {
           const start = prev?.start || date(e.start || (old ? monthAdd(day, 1) + "-01" : i.joining));
           const amount = e.fee === "" || e.fee == null ? b.amount : money(e.fee), discount = money(e.discount || 0);
           if (discount > amount) fail(400, "Concession exceeds fee");
-          return { id: prev?.id || `${requestId}:${index}`, batchId: b.id, amount, discount, frequency: choice(e.frequency || b.frequency, frequencies), dueDay: integer(e.dueDay || b.dueDay, 1, 31, "due day"), start, next: prev && prev.frequency !== (e.frequency || b.frequency) ? monthAdd(day, 1) : prev?.next, finished: prev?.frequency === (e.frequency || b.frequency) ? prev.finished : false };
+          return { id: prev?.id || `${requestId}:${index}`, batchId: b.id, amount, discount, frequency: choice(e.frequency || b.frequency, frequencies), dueDay: integer(e.dueDay || b.dueDay, 1, 31, "due day"), start, next: prev && prev.frequency !== (e.frequency || b.frequency) ? monthAdd(day, 1) : prev?.next, finished: prev?.frequency === (e.frequency || b.frequency) ? prev.finished : false, ...prev?.deferred && prev.frequency === (e.frequency || b.frequency) ? { deferred: true } : {} };
         });
         return { id, name: text(i.name, "Student name", true), parent: text(i.parent, "Parent"), mobile, whatsapp: phone(i.whatsapp, "WhatsApp"), secondary: phone(i.secondary, "Secondary mobile"), family: text(i.family, "Family key"), joining: old?.joining || date(i.joining), notes: text(i.notes, "Notes", false, 2e3), status: choice(i.status || "Active", ["Active", "Paused", "Inactive"]), continueFees: boolean(i.continueFees, false), enrolments: list };
       }
@@ -189,7 +196,7 @@ var BatchFeeEngine = (() => {
         if (!c || typeof c !== "object") fail(400, "Invalid command");
         const i = c.input || {}, id = c.id;
         if (typeof id !== "string" || id.length > 150) fail(400, "Invalid request ID");
-        generate(s, day);
+        generate(s, day, c.deferOneTime === true);
         switch (c.type) {
           case "sync":
             break;
@@ -274,7 +281,7 @@ var BatchFeeEngine = (() => {
           default:
             fail(400, "Unknown action");
         }
-        generate(s, day);
+        generate(s, day, c.deferOneTime === true);
         return s;
       }
       function view(s, day = today()) {

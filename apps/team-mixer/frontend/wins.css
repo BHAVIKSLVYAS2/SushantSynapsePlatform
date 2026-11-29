@@ -1,1 +1,3 @@
 #setup .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}#setup .pair label{min-width:0}#split-mode{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:10px;display:block;width:100%;min-width:0;max-width:100%;padding:11px;margin:6px 0 16px}#team-count{width:100%;max-width:100%;margin-top:6px}#restore-mix{margin:16px 0}
+
+@media(max-width:600px){body[data-ui-app=team-mixer] main .intro{margin-block:10px;padding-block:10px}#setup .pair{gap:8px}#setup .pair :is(input,select){margin-bottom:8px}#setup #names{margin-bottom:8px}}

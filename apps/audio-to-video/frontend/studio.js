@@ -1,15 +1,16 @@
-'use strict';
+import {bindFileDownload} from '/shared/download.mjs';
 const $ = id => document.getElementById(id);
 const canvas=document.querySelector('canvas'), audio=document.querySelector('audio'), video=document.querySelector('video');
 const files={}, images={}, slots={}, patterns={cover:/\.(jpe?g|png|webp)$/i,logo:/\.(jpe?g|png|webp)$/i};
-let worker, busy=false, generation=0, mediaUrl, resultUrl, ticker, started, fraction=0;
+let worker, busy=false, generation=0, mediaUrl, resultUrl, resultBlob, ticker, started, fraction=0;
+bindFileDownload($('download'),()=>resultBlob);
 const supported=typeof Worker==='function' && typeof WebAssembly==='object' && typeof DecompressionStream==='function';
 $('parallelOption').hidden=!(window.crossOriginIsolated && typeof SharedArrayBuffer==='function' && navigator.hardwareConcurrency>1);
 const mb = bytes => (bytes/1048576).toFixed(1)+' MiB';
 const time = sec => Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');
 function releaseResult(){
   if(resultUrl)URL.revokeObjectURL(resultUrl);
-  resultUrl=null; video.removeAttribute('src'); video.load(); $('result').hidden=true;
+  resultUrl=resultBlob=null; video.removeAttribute('src'); video.load(); $('result').hidden=true;
 }
 function dimensions(){
   const r=$('ratio').value, image=images.cover;
@@ -84,7 +85,6 @@ async function choose(kind,file){
     slots[kind].info.textContent=detail;slots[kind].remove.hidden=false;
     $('status').textContent=files.media&&images.cover?'Ready':'Choose a recording and cover image.';
     refresh();
-    if(kind==='cover'&&matchMedia('(max-width:700px)').matches)$('preview').scrollIntoView({block:'start'});
   }catch{if(files[kind]===file){clearFile(kind);$('status').textContent='That image could not be decoded.';}}
 }
 function upload(kind,label,accept,parent){
@@ -140,6 +140,7 @@ $('config').onsubmit=async e=>{
       if(Number.isFinite(data.fraction)){fraction=Math.max(0,data.fraction);document.querySelector('progress').value=fraction;}
       if(data.bytes){
         const blob=new Blob([data.bytes],{type:'video/mp4'});
+        resultBlob=blob;
         video.src=$('download').href=resultUrl=URL.createObjectURL(blob);
         filename();$('result').hidden=false;$('metadata').textContent=data.width+' × '+data.height+' · '+time(data.duration)+' · '+data.codec+' · '+mb(blob.size);
         document.querySelector('progress').value=1;finish('Completed');

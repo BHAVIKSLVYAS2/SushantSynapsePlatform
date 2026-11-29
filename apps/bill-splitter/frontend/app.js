@@ -10,7 +10,7 @@ const nameOf=card=>card.querySelector('[data-name]').value.trim();
 const labelOf=card=>nameOf(card)||'Person '+(people().indexOf(card)+1);
 function node(tag,className,text){const e=document.createElement(tag);e.className=className;if(text!==undefined)e.textContent=text;return e;}
 function button(text,action,className=''){const e=node('button',className,text);e.type='button';e.onclick=action;if(className.startsWith('remove-')){e.setAttribute('aria-label',text);e.title=text;e.textContent='';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M6 6l12 12M18 6 6 18');svg.append(path);e.append(svg);}return e;}
-function clear(){result=null;$('#settlement-cards').replaceChildren();$('#result').textContent='';$('#copy').disabled=true;$('#copy-text').hidden=true;$('#copy-text').value='';}
+function clear(){result=null;$('#settlement-jump').hidden=true;$('#settlement-cards').replaceChildren();$('#result').textContent='';$('#copy').disabled=true;$('#copy-text').hidden=true;$('#copy-text').value='';}
 function calculate(force=false){
  clear();
  const cards=people(),entries=expenses().filter(row=>row.querySelector('[data-title]').value.trim()||row.querySelector('[data-amount]').value.trim());
@@ -22,6 +22,7 @@ function calculate(force=false){
   if(!result.transfers.length)$('#settlement-cards').append(node('p','settled','Everyone is settled.'));
   for(const t of result.transfers){const card=node('article','settlement-card');const from=node('span','',t.from),to=node('span','',t.to);from.setAttribute('data-language-preserve','');to.setAttribute('data-language-preserve','');const names=node('span','');names.append(from,document.createTextNode(' '+uiText('pays')+' '),to);card.append(names,node('strong','',money(t.amount)));$('#settlement-cards').append(card);}
   $('#result').setAttribute('data-language-preserve','');$('#result').textContent=uiText('Total: '+money(result.total))+'\n\n'+result.expenses.map(e=>e.payer+' '+uiText('paid')+' '+money(e.amount)+' - '+e.title+'\n'+uiText('Shared by:')+' '+e.members.join(', ')).join('\n\n')+'\n\n'+result.people.map(p=>p.name+' - '+uiText('paid')+' '+money(p.paid)+' - '+uiText('share')+' '+money(p.share)).join('\n')+'\n\n'+(result.transfers.length?result.transfers.map(t=>t.from+' '+uiText('pays')+' '+t.to+' '+money(t.amount)).join('\n'):uiText('Everyone is settled.'));
+  $('#settlement-summary').textContent=result.transfers.length?uiText('Total: '+money(result.total)):uiText('Everyone is settled.');$('#settlement-jump').hidden=false;
   $('#copy').disabled=false;$('#status').textContent='';
  }catch(error){result=null;$('#entered-total').textContent='Finish the entries to see the split.';$('#status').textContent=showErrors||force?error.message:'Add everyone\'s name and a valid expense amount.';}
 }

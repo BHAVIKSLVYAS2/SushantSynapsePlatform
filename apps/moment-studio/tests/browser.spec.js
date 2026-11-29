@@ -141,7 +141,9 @@ test('personal awards suggest a fun card and memorial gatherings keep separate e
  await page.goto(base+'/moment-studio/certificates');
  const options=await page.locator('[name=type] option').allTextContents();
  for(const removed of ['Blood Donation','Community Service','Event Contribution'])expect(options).not.toContain(removed);
- for(const award of ['Best Friend','Best Wife','Best Dad']){await page.locator('[name=type]').selectOption(award);await expect(page.getByRole('radio',{name:'Fun Card',exact:true})).toBeChecked();}
+ for(const award of ['Best Friend','Best Wife','Best Dad']){await page.locator('[name=type]').selectOption(award);await expect(page.locator('#template-current')).toHaveText('Fun Card');}
+ await expect(page.locator('#template-current')).toHaveText('Fun Card');
+ await page.locator('.template-picker summary').click();
  await page.getByRole('radio',{name:'Laurel',exact:true}).check();await page.locator('[name=type]').selectOption('Best Mom');await expect(page.getByRole('radio',{name:'Laurel',exact:true})).toBeChecked();
  await page.goto(base+'/moment-studio/cards?occasion=condolence');
  await page.locator('#remembrance-gathering summary').click();

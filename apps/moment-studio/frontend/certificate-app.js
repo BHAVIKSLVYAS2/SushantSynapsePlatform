@@ -48,6 +48,7 @@ let automaticTemplate=true;
 const suggestedTemplate=()=>funAwards[form.elements.type.value]?'Fun Card':form.elements.type.value==='Teaching / Mentoring'?'Summit':'Laurel';
 function syncTemplate(){
  if(automaticTemplate)form.elements.template.value=suggestedTemplate();
+ $('#template-current').textContent=form.elements.template.value;
  const fixedPalette=!accentTemplates.includes(form.elements.template.value);
  form.elements.accent.disabled=fixedPalette;
  form.elements.accent.closest('label').hidden=fixedPalette;

@@ -1,6 +1,7 @@
 import {swapMembers} from './swaps.mjs?v=20261016-tools';
 import {sample,parseNames,constrainedMix,resultText,safeFilename} from './engine.mjs?v=20261010-aakanksha';
 import {renderCard,pngBlob,download} from './export.mjs';
+import {copyOrShareText, selectCopyText} from '/shared/share-text.mjs';
 const $=s=>document.querySelector(s),motion=matchMedia('(prefers-reduced-motion: reduce)');
 $('#theme').outerHTML=window.SynapseTheme.control('id="theme"');function theme(){document.documentElement.dataset.theme=window.SynapseTheme.read();}$('#theme').addEventListener('change',theme);theme();
 let result=null,busy=false,lastMixed=null,previous=null,swapUndo=null;
@@ -33,7 +34,14 @@ $('#setup').onsubmit=async event=>{event.preventDefault();if(busy)return;try{
  }catch(error){$('#status').textContent=error.message;lock(false);}
 };
 restore.onclick=async()=>{if(busy||!previous)return;const saved=previous;previous=null;const c=saved.config;$('#names').value=c.names;$('#team-count').value=c.count;$('#title').value=c.title;mode.value=c.mode;mode.onchange();$('#keep-together').value=c.together;$('#keep-apart').value=c.apart;await show(saved.result,false);lastMixed=saved;$('#status').textContent='Previous teams and settings restored.';};
-$('#copy').onclick=async()=>{if(!result||busy)return;const text=resultText(result);try{if(navigator.clipboard){await navigator.clipboard.writeText(text);$('#export-status').textContent='Team list copied. Paste it into your group chat.';return;}}catch{}$('#copy-text').value=text;$('#copy-fallback').hidden=false;$('#copy-text').focus();$('#copy-text').select();$('#export-status').textContent='Copy the team list below.';};
+$('#copy').onclick=async()=>{
+ if(!result||busy)return;
+ const selected=result,text=resultText(selected);
+ const outcome=await copyOrShareText(text);
+ if(result!==selected||busy)return;
+ if(outcome==='copied'){$('#export-status').textContent='Team list copied. Paste it into your group chat.';return;}
+ $('#copy-fallback').hidden=false;selectCopyText($('#copy-text'),text);$('#export-status').textContent='Copy the team list below.';
+};
 async function exportTeams(share){if(!result||busy)return;const snapshot=result;lock(true);try{const canvas=document.createElement('canvas');renderCard(canvas,snapshot);const png=await pngBlob(canvas),name=safeFilename(snapshot.title),file=new File([png],name,{type:'image/png'});if(share&&navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({title:'Team Mixer',files:[file]});$('#export-status').textContent='Team card shared.';return;}catch(error){if(error.name==='AbortError'){$('#export-status').textContent='Sharing cancelled. Your teams are still here.';return;}}}download(png,name);$('#export-status').textContent=share?'Team card downloaded. Attach it in your group chat.':'Team card downloaded.';}catch(error){$('#export-status').textContent=error.message;}finally{lock(false);}}
 $('#download').onclick=()=>exportTeams(false);$('#share').onclick=()=>exportTeams(true);$('#names').value=sample.join('\n');
 

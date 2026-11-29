@@ -1,24 +1,29 @@
-'use strict';
+import {bindFileDownload} from '/shared/download.mjs';
 const find = selector => document.querySelector(selector);
 const canvas = find('canvas'), pen = canvas.getContext('2d'), audio = find('audio');
 const file = find('#file'), lyrics = find('#lyrics'), save = find('#save'), statusLine = find('#status');
 const exportButton = find('#export');
 const cancelExport = find('#cancel-export');
 const settings = find('#editor-settings');
-let cues = [], sourceUrl, downloadUrl, frame, context, input, recording = false;
+const startTiming = find('#start-timing'), timingControls = find('#timing-controls'), timingLine = find('#timing-line');
+let cues = [], sourceUrl, downloadUrl, downloadBlob, frame, context, input, recording = false;
+bindFileDownload(save,()=>downloadBlob);
+let timing = null;
 const mime = typeof canvas.captureStream === 'function' && window.AudioContext &&
   ['video/mp4;codecs=avc1.42001E,mp4a.40.2','video/mp4'].find(type => window.MediaRecorder?.isTypeSupported(type));
 const timestamp = /^\[(\d+):([0-5]\d(?:\.\d{1,3})?)\]/;
 const playable = () => Boolean(sourceUrl && !audio.error && Number.isFinite(audio.duration) && audio.duration > 0);
+const lyricLines = () => lyrics.value.split(/\n/).map(line => line.trim()).filter(Boolean);
+const formatTimed = ({tick,text}) => '['+String(Math.floor(tick/6000)).padStart(2,'0')+':'+(tick%6000/100).toFixed(2).padStart(5,'0')+'] '+text;
 
 function clearDownload() {
   if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-  downloadUrl = null;
+  downloadUrl = downloadBlob = null;
   save.removeAttribute('href');
   save.hidden = true;
 }
 function update() {
-  const lines = lyrics.value.trim().split(/\n/).map(line => line.trim()).filter(Boolean);
+  const lines = lyricLines();
   let previous = -1;
   const timed = lines.some(line => /^\[\d+:/.test(line));
   try {
@@ -35,6 +40,7 @@ function update() {
   } catch (error) { cues = []; statusLine.textContent = error.message; }
   exportButton.disabled = recording || !mime || !playable() || !cues.length;
   generate.disabled = !localSpeech || !playable();
+  startTiming.disabled = recording || !playable() || !cues.length;
   draw();
 }
 function draw() {
@@ -67,8 +73,47 @@ file.onchange = () => {
 };
 lyrics.oninput = () => { clearDownload(); update(); };
 audio.onloadedmetadata = update;
-audio.onerror = () => { if (!recording) update(); };
+audio.onerror = () => {
+  if (timing) {
+    endTiming(false);
+    timingLine.textContent = statusLine.textContent = 'This recording could not be decoded.';
+  } else if (!recording) update();
+};
 audio.onplay = audio.onseeked = audio.onpause = draw;
+function endTiming(apply) {
+  if (apply) {
+    lyrics.value = timing.marks.map(formatTimed).join('\n');
+    clearDownload();
+  }
+  timing = null;
+  recording = settings.disabled = false;
+  timingControls.hidden = true;
+  startTiming.hidden = false;
+  update();
+  timingLine.textContent = apply ? 'Lyric timing saved. Review the preview before exporting.' : 'Timing cancelled.';
+  startTiming.focus();
+}
+startTiming.onclick = () => {
+  if (startTiming.disabled) return;
+  timing = {lines:cues.map(cue=>cue.text),marks:[]};
+  recording = settings.disabled = exportButton.disabled = true;
+  audio.pause(); audio.currentTime = 0;
+  startTiming.hidden = true;
+  timingControls.hidden = false;
+  timingLine.textContent = 'Next line: '+timing.lines[0];
+  find('#mark-timing').focus();
+};
+find('#mark-timing').onclick = () => {
+  const tick = Math.floor(audio.currentTime * 100), index = timing.marks.length;
+  if (tick <= (timing.marks.at(-1)?.tick ?? -1) || tick >= audio.duration*100 || audio.ended) {
+    timingLine.textContent = 'Move the playhead after the previous mark and before the end. Next line: '+timing.lines[index];
+    return;
+  }
+  timing.marks.push({tick,text:timing.lines[index]});
+  if (timing.marks.length === timing.lines.length) endTiming(true);
+  else timingLine.textContent = 'Next line: '+timing.lines[index+1];
+};
+find('#cancel-timing').onclick = () => endTiming(false);
 exportButton.onclick = async () => {
   if (exportButton.disabled) return;
   let stream, destination, recorder, timeout;
@@ -102,7 +147,8 @@ exportButton.onclick = async () => {
     await Promise.race([Promise.all([finished,audio.play()]),interrupted]);
     if (!parts.length) throw Error('The encoder returned an empty file.');
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-    save.href = downloadUrl = URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+    downloadBlob = new Blob(parts,{type:'video/mp4'});
+    save.href = downloadUrl = URL.createObjectURL(downloadBlob);
     save.hidden = false; statusLine.textContent = 'Your MP4 is ready.';
   } catch (error) { statusLine.textContent = error.message; }
   finally {
@@ -127,10 +173,33 @@ if (!localSpeech) {
   generate.disabled = true;
   find('#speech-help').textContent = 'Local transcription requires a browser with on-device speech recognition.';
 }
+const installPack = find('#install-speech-pack');
+const speechHelp = find('#speech-help');
+const vocalLanguage = find('#vocal-language');
+installPack.hidden = !(localSpeech && recognizerType.install);
+installPack.onclick = async () => {
+  const language = vocalLanguage.value;
+  installPack.disabled = vocalLanguage.disabled = true;
+  speechHelp.textContent = 'Chrome is preparing the speech pack. You can keep editing or exporting.';
+  let deadline;
+  try {
+    const timeout = new Promise((_, reject) => {
+      deadline = setTimeout(() => reject(Error('Speech pack setup is taking longer than expected. Try setup again later or enter lyrics manually.')), 90000);
+    });
+    const installed = await Promise.race([recognizerType.install({langs:[language],processLocally:true}),timeout]);
+    if (!installed) throw Error('Chrome could not install this speech pack. Try setup again or enter lyrics manually.');
+    speechHelp.textContent = 'Speech pack ready. Choose Generate lyrics on device.';
+  } catch (error) {
+    speechHelp.textContent = error.name === 'NotAllowedError' ? 'Chrome blocked setup. Allow the speech pack download and try again, or enter lyrics manually.' : error.message;
+  } finally {
+    clearTimeout(deadline);
+    installPack.disabled = vocalLanguage.disabled = false;
+  }
+};
 generate.onclick = async () => {
   if (generate.disabled || !playable()) return;
   if (lyrics.value.trim() && !confirm('Replace the current lyrics when recognition succeeds?')) return;
-  const language = find('#vocal-language').value;
+  const language = vocalLanguage.value;
   const options = {langs:[language],processLocally:true};
   const recognition = new recognizerType();
   const cancelled = new Promise((resolve,reject) => {
@@ -145,14 +214,11 @@ generate.onclick = async () => {
   statusLine.textContent = 'Checking the local speech pack…';
   try {
     const packDeadline = new Promise((_, reject) => {
-      packTimeout = setTimeout(() => reject(Error('Speech pack setup timed out. Try again or enter lyrics manually.')), 60000);
+      packTimeout = setTimeout(() => reject(Error('Speech pack check timed out. Try again or enter lyrics manually.')), 60000);
     });
     const availability = await Promise.race([recognizerType.available(options),cancelled,packDeadline]);
-    if (availability !== 'available') {
-      if (availability === 'unavailable') throw Error('This browser has no local speech pack for that language.');
-      statusLine.textContent = 'Allow the browser to download the local speech pack when prompted.';
-      if (!recognizerType.install || !await Promise.race([recognizerType.install(options),cancelled,packDeadline])) throw Error('The speech pack could not be installed.');
-    }
+    if (availability === 'unavailable') throw Error('This browser has no local speech pack for that language.');
+    if (availability !== 'available') throw Error('Set up the speech pack first, then generate lyrics. You can also enter lyrics manually.');
     clearTimeout(packTimeout);
     audio.pause(); audio.currentTime = 0; audio.playbackRate = 1;
     context ??= new AudioContext(); await Promise.race([context.resume(),cancelled]);
@@ -182,7 +248,7 @@ generate.onclick = async () => {
     })]);
     if (!lines.length) throw Error('No words were recognized. Try a clearer vocal track or another language.');
     clearDownload();
-    lyrics.value = lines.map(({tick,text}) => '['+String(Math.floor(tick/6000)).padStart(2,'0')+':'+(tick%6000/100).toFixed(2).padStart(5,'0')+'] '+text).join('\n');
+    lyrics.value = lines.map(formatTimed).join('\n');
     statusLine.textContent = ended ? 'Lyrics generated. Review the words and timing.' : 'Recognition ended early. Review the partial lyrics.';
   } catch (error) { statusLine.textContent = error.message; }
   finally {

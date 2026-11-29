@@ -1,12 +1,12 @@
+import {downloadWithLink} from '/shared/download.mjs';
 import {learningCopy} from './learning-copy.mjs';
 import {takeDraft} from '/shared/nishi-handoff.mjs';
 import {audioText} from './audio-copy.mjs';
-import {mantras} from './library.mjs';
+import {mantras,audioMantraIds} from './library-core.mjs';
 import {mountChapterReader} from './chapter-reader.mjs';
 import {renderCertificate} from './certificate.mjs';
 import {pdfBlob} from '/shared/canvas-pdf.mjs';
 import {read,write,command,certificate,restore,validate} from './storage.mjs';
-import {mountCollection} from './collection-view.mjs';
 const audioSessions=[];
 const $=s=>document.querySelector(s),el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let pendingReading=new URL(location.href).searchParams.get('reading');
@@ -15,6 +15,8 @@ let state,selectedCertificate,busy=false,epoch=0,view='practice',selectedId=null
 const previousViews=[];let restoringView=false;
 const practiceHeader=el('header',undefined,'practice-context'),practiceAudio=el('section');practiceAudio.id='practice-audio';practiceAudio.setAttribute('data-language-preserve','');practiceHeader.setAttribute('data-language-preserve','');practiceAudio.hidden=practiceHeader.hidden=true;$('#practice-back').after(practiceHeader,practiceAudio);
 function showView(next){
+ if(next==='learn')getCollection().catch(error=>notice(error.message,true));
+ if(next==='new')loadLibraryOptions().catch(error=>notice(error.message,true));
  if(next==='new'&&next!==view&&$('#notice').dataset.error==='false')notice('');
  if(state&&next!==view&&!restoringView){previousViews.push({view,selectedId,query});if(previousViews.length>30)previousViews.shift();}
  $('#main').classList.toggle('library-mode',next==='learn');
@@ -28,10 +30,16 @@ function showView(next){
 function notice(message,error=false){$('#notice').textContent=message;$('#notice').dataset.error=String(error);}
 function clear(){state=null;selectedCertificate=null;$('#workspace').hidden=true;$('#sankalps').replaceChildren();$('#stats').replaceChildren();$('#certificate').hidden=true;$('#client-form').reset();$('#sankalp-form').reset();fillMantra();$('#sankalp-form [name=clientId]').replaceChildren();const c=$('#certificate-canvas');c.width=c.width;}
 async function api(path='',body){if(body)return write(command(state,path,body),state.version);if(path.endsWith('/certificate')){state=await read();return certificate(state,path.split('/')[1]);}return read();}
-async function load(){const revision=++epoch;try{const data=await api();if(revision!==epoch||document.hidden)return;state=data;$('#workspace').hidden=false;$('#sankalp-form [name=practitioner]').value=data.sankalps.at(-1)?.practitioner||'';showView(view);if(pendingReading){const id=pendingReading;pendingReading=null;showView('learn');collection.reveal(id);}if(nishiDraft){const draft=nishiDraft;nishiDraft=null;showView('new');mantraSelect.value=mantras.some(m=>m.id===draft.mantraId)?draft.mantraId:'custom';fillMantra();$('#sankalp-form [name=target]').value=draft.target||'';$('#target-unit').value='repetitions';const matches=state.clients.filter(c=>c.name.toLocaleLowerCase()===draft.name.toLocaleLowerCase());$('#sankalp-form [name=clientId]').value=matches.length===1?matches[0].id:'';if(!matches.length&&draft.name){$('#client-create').open=true;$('#client-form [name=name]').value=draft.name;}const note=el('p','Nishi draft: review client, mantra and target before saving. No request has been created.','muted');$('#sankalp-form').prepend(note);}audioSessions.forEach(s=>s.refresh());notice('Saved only in this browser. No login needed. Export a backup before clearing browser data.');}catch(e){if(revision===epoch)notice(e.message,true);}}
+async function load(){const revision=++epoch;try{const data=await api();if(revision!==epoch||document.hidden)return;state=data;$('#workspace').hidden=false;$('#sankalp-form [name=practitioner]').value=data.sankalps.at(-1)?.practitioner||'';showView(view);if(pendingReading){const id=pendingReading;pendingReading=null;showView('learn');const reader=await getCollection();if(revision!==epoch||view!=='learn')return;reader.reveal(id);}if(nishiDraft){const draft=nishiDraft;nishiDraft=null;await loadLibraryOptions();if(revision!==epoch||document.hidden)return;showView('new');mantraSelect.value=mantras.some(m=>m.id===draft.mantraId)?draft.mantraId:'custom';fillMantra();$('#sankalp-form [name=target]').value=draft.target||'';$('#target-unit').value='repetitions';const matches=state.clients.filter(c=>c.name.toLocaleLowerCase()===draft.name.toLocaleLowerCase());$('#sankalp-form [name=clientId]').value=matches.length===1?matches[0].id:'';if(!matches.length&&draft.name){$('#client-create').open=true;$('#client-form [name=name]').value=draft.name;}const note=el('p','Nishi draft: review client, mantra and target before saving. No request has been created.','muted');$('#sankalp-form').prepend(note);}audioSessions.forEach(s=>s.refresh());notice('Saved only in this browser. No login needed. Export a backup before clearing browser data.');}catch(e){if(revision===epoch)notice(e.message,true);}}
 async function mutate(path,body){if(busy)return;busy=true;const revision=epoch,focusedLabel=document.activeElement?.tagName==='BUTTON'?(document.activeElement.getAttribute('aria-label')||document.activeElement.textContent):null;$('#workspace').inert=true;try{const data=await api(path,body);if(revision!==epoch||document.hidden)return;const completed=data.sankalps.some(s=>s.completedAt&&!state.sankalps.find(old=>old.id===s.id)?.completedAt);state=data;selectedCertificate=null;$('#certificate').hidden=true;if(completed){showView('history');notice('Target complete. Your request and certificate are now in History.');}else{if(selectedId&&view==='history'&&!data.sankalps.find(s=>s.id===selectedId)?.completedAt){view='practice';$('#workspace h2').textContent='Ongoing practice';document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===view)));}render();notice('Saved.');}return true;}catch(e){notice(e.message+' If another tab changed your progress, refresh before trying again.',true);}finally{busy=false;$('#workspace').inert=false;if(focusedLabel&&selectedId)[...$('#sankalps').querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.textContent)===focusedLabel&&!b.disabled)?.focus({preventScroll:true});}}
+function openPractice(id){selectedId=id;render();(document.querySelector('.platform-back')||$('#practice-back')).focus();}
 function render(){
- const active=selectedId?state.sankalps.find(s=>s.id===selectedId):null;practiceHeader.hidden=!active;if(!active)practiceHeader.replaceChildren();collection.setPractice(practiceAudio,active&&!active.completedAt?active:null);
+ const resume=$('#resume-practice');
+ const activity=s=>Math.max(Date.parse(s.createdAt),Date.parse(s.history.at(-1)?.at||s.createdAt),Date.parse(s.corrections.at(-1)?.at||s.createdAt));
+ const latest=state.sankalps.reduce((best,s)=>!s.completedAt&&(!best||activity(s)>=activity(best))?s:best,null);
+ resume.hidden=view!=='practice'||!!selectedId||!latest;
+ resume.onclick=latest?()=>openPractice(latest.id):null;
+ const active=selectedId?state.sankalps.find(s=>s.id===selectedId):null;practiceHeader.hidden=!active;if(!active)practiceHeader.replaceChildren();const request=active&&!active.completedAt&&audioMantraIds.includes(active.mantraId)?active:null;if(collection)collection.setPractice(practiceAudio,request);else if(request)getCollection().then(reader=>{if(state&&selectedId===request.id)reader.setPractice(practiceAudio,request);}).catch(error=>notice(error.message,true));
  const select=$('#sankalp-form [name=clientId]'),value=select.value;select.replaceChildren(new Option('Choose a client',''),...state.clients.map(c=>new Option(c.name,c.id)));select.value=state.clients.some(c=>c.id===value)?value:state.clients.at(-1)?.id||'';
  const done=state.sankalps.filter(s=>s.completedAt).length;$('#stats').replaceChildren(el('span',`${state.clients.length} clients`),el('span',`${state.sankalps.length-done} ongoing`),el('span',`${done} completed`));
  $('#main').classList.toggle('practice-focus',!!selectedId);$('#practice-back').hidden=!selectedId;$('#request-search').hidden=!!selectedId||!['practice','history'].includes(view);$('#sankalps').classList.toggle('focused',!!selectedId);
@@ -40,7 +48,7 @@ function render(){
   if(!selectedId){
    const row=el('article',undefined,'practice-card request-row');row.setAttribute('role','listitem');row.dataset.requestId=s.id;
    const identity=el('div',undefined,'request-identity'),client=state.clients.find(c=>c.id===s.clientId)?.name,mantra=mantras.find(m=>m.id===s.mantraId)?.names.hi||'Custom mantra';
-   const heading=el('h3'),open=el('button',client,'request-open');open.setAttribute('aria-label',(s.completedAt?'View request: ':'Continue practice: ')+client);open.onclick=()=>{selectedId=s.id;render();(document.querySelector('.platform-back')||$('#practice-back')).focus();};heading.append(open);identity.append(heading,el('p',mantra,'practice-mantra-name'));
+   const heading=el('h3'),open=el('button',client,'request-open');open.setAttribute('aria-label',(s.completedAt?'View request: ':'Continue practice: ')+client);open.onclick=()=>openPractice(s.id);heading.append(open);identity.append(heading,el('p',mantra,'practice-mantra-name'));
    const metadata=el('div',undefined,'request-meta'),count=el('span',s.count.toLocaleString('en-IN'),'count');count.append(el('small',' / '+s.target.toLocaleString('en-IN')));metadata.append(count);
    if(s.completedAt){const date=el('time',new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(new Date(s.completedAt)));date.dateTime=s.completedAt;metadata.append(date);}else{const progress=el('progress');progress.max=s.target;progress.value=s.count;progress.setAttribute('aria-label','Repetition progress');metadata.append(progress);}
    identity.append(metadata);const actions=el('div',undefined,'request-actions');
@@ -68,7 +76,7 @@ async function openCertificate(id){const revision=epoch;try{const data=await api
 $('#request-search input').oninput=e=>{query=e.target.value.trim().toLocaleLowerCase();render();};$('#practice-back').onclick=()=>{selectedId=null;selectedCertificate=null;$('#certificate').hidden=true;render();$('#workspace h2').focus();};
 window.addEventListener('synapse-navigate-back',event=>{
  if(busy){event.preventDefault();return;}
- if(view==='learn'&&collection.back()){event.preventDefault();return;}
+ if(view==='learn'&&collection?.back()){event.preventDefault();return;}
  if(!$('#certificate').hidden){event.preventDefault();selectedCertificate=null;$('#certificate').hidden=true;document.querySelector('.platform-back')?.focus();return;}
  if(selectedId){event.preventDefault();$('#practice-back').click();document.querySelector('.platform-back')?.focus();return;}
  let previous;while(previousViews.length){const candidate=previousViews.pop();if(candidate.view!==view||candidate.selectedId!==selectedId||candidate.query!==query){previous=candidate;break;}}
@@ -84,15 +92,34 @@ $('#client-form').onsubmit=async e=>{e.preventDefault();if(await mutate('/client
 $('#sankalp-form').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));b.target=Number(b.target)*($('#target-unit').value==='malas'?108:1);delete b.targetUnit;if(await mutate('/sankalps',b)){showView('practice');query='';$('#request-search input').value='';selectedId=state.sankalps.at(-1).id;render();notice('Request created. Your practice is ready.');}};
 $('#new-sankalp').onclick=()=>{showView('new');(state.clients.length?$('#sankalp-form [name=clientId]'):$('#client-form [name=name]')).focus();};
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>showView(b.dataset.tab);
-const collection=mountCollection($('#learn'),next=>{if(!document.hidden)state=next;},m=>{showView('new');mantraSelect.value=m.id;fillMantra();$('#sankalp-form').scrollIntoView({block:'start',behavior:'auto'});(state.clients.length?$('#sankalp-form [name=clientId]'):$('#client-form [name=name]')).focus();});audioSessions.push(...collection.sessions);
+let collection,collectionPromise,libraryPromise;
+function syncLibraryOptions(){
+ const selected=mantraSelect.value;
+ mantraSelect.replaceChildren(...mantras.map(m=>new Option(m.names.hi,m.id)),new Option('Custom mantra','custom'));
+ if(selected)mantraSelect.value=selected;
+}
+function loadLibraryOptions(){
+ return libraryPromise??=import('./library.mjs').then(syncLibraryOptions).catch(error=>{libraryPromise=null;throw error;});
+}
+function getCollection(){
+ if(collection)return Promise.resolve(collection);
+ return collectionPromise??=import('./collection-view.mjs').then(({mountCollection})=>{
+  syncLibraryOptions();
+  collection=mountCollection($('#learn'),next=>{if(!document.hidden)state=next;},m=>{
+   showView('new');mantraSelect.value=m.id;fillMantra();$('#sankalp-form').scrollIntoView({block:'start',behavior:'auto'});
+   (state.clients.length?$('#sankalp-form [name=clientId]'):$('#client-form [name=name]')).focus();
+  });
+  audioSessions.push(...collection.sessions);return collection;
+ }).catch(error=>{collectionPromise=null;throw error;});
+}
 $('#sankalps').setAttribute('data-language-preserve','');
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audioSessions.forEach(s=>s.stop());});window.addEventListener('pagehide',()=>audioSessions.forEach(s=>s.stop()));
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>audioSessions.forEach(s=>s.stop())));
 $('#import-backup').addEventListener('change',()=>audioSessions.forEach(s=>s.stop()),true);
 
-$('#save-pdf').onclick=()=>{if(!selectedCertificate)return;const url=URL.createObjectURL(pdfBlob($('#certificate-canvas'))),a=el('a');a.href=url;a.download='JapSeva-'+selectedCertificate.id+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);};$('#print-certificate').onclick=()=>window.print();
+$('#save-pdf').onclick=()=>{if(!selectedCertificate)return;downloadWithLink(pdfBlob($('#certificate-canvas')),'JapSeva-'+selectedCertificate.id+'.pdf',30000);};$('#print-certificate').onclick=()=>window.print();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){epoch++;clear();document.querySelectorAll('audio').forEach(a=>a.pause());}else load();});window.addEventListener('pagehide',()=>{epoch++;clear();});window.addEventListener('pageshow',e=>{if(e.persisted)load();});load();
-function downloadBackup(data){const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),a=el('a');a.href=url;a.download='JapSeva-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function downloadBackup(data){downloadWithLink(new Blob([JSON.stringify(data)],{type:'application/json'}),'JapSeva-backup-'+new Date().toISOString().slice(0,10)+'.json',30000);}
 $('#export-backup').disabled=false;$('#import-backup').disabled=false;
 $('#export-backup').onclick=async()=>{try{downloadBackup(await read());notice('Backup downloaded. Keep it safe: it contains your client names and practice records.');}catch(e){notice(e.message,true);}};
 $('#import-backup').onchange=async e=>{const file=e.target.files?.[0];e.target.value='';if(!file||busy)return;try{if(file.size>1000000)throw Error('Backup exceeds the 1 MB limit.');const next=validate(JSON.parse(await file.text())),current=await read();if(!confirm(`Replace this browser's JapSeva workspace with ${next.clients.length} clients and ${next.sankalps.length} sankalps? Export your current backup first.`))return;busy=true;await restore(next,current.version);$('#certificate').hidden=true;selectedCertificate=null;await load();notice('Backup restored in this browser.');}catch(e){notice('Could not import: '+e.message,true);}finally{busy=false;}};

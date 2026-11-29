@@ -25,3 +25,15 @@ export function instant(value) {
   }
   return timestamp;
 }
+
+export function licenceTimestamp(value) {
+  if (typeof value !== 'string') fail('invalid-input', 'Use an ISO UTC timestamp');
+  const parsed = Date.parse(value);
+  if (!Number.isFinite(parsed) || new Date(parsed).toISOString() !== value) fail('invalid-input', 'Use a canonical ISO UTC timestamp');
+  return parsed;
+}
+
+export function capacity(value, minimum = 0) {
+  if (value !== null && (!Number.isSafeInteger(value) || value < minimum)) fail('invalid-input', 'Invalid seat allowance');
+  return value;
+}

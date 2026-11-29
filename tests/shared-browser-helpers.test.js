@@ -21,14 +21,14 @@ test('shared ZIP retains UTF-8 and legacy flags, binary bytes and central direct
 });
 
 test('download cleanup runs after both successful and failed clicks, retaining caller timing',async()=>{
- const {downloadBlob}=await import('../packages/ui/download.mjs');
+ const {downloadWithLink}=await import('../packages/ui/download.mjs');
  const saved={document:global.document,timer:global.setTimeout,create:URL.createObjectURL,revoke:URL.revokeObjectURL};
  try{
   let failed=false,delay,scheduled,revoked,clicked;
-  global.document={createElement:()=>({click(){clicked=this;if(failed)throw Error('click failed');}})};
+  global.document={body:{append(){}},createElement:()=>({click(){clicked=this;if(failed)throw Error('click failed');},remove(){}})};
   URL.createObjectURL=()=> 'blob:fixture';URL.revokeObjectURL=url=>revoked=url;global.setTimeout=(fn,ms)=>{scheduled=fn;delay=ms;};
-  downloadBlob(new Blob(['test']),'test.txt');assert.equal(clicked.download,'test.txt');assert.equal(clicked.href,'blob:fixture');assert.equal(delay,60000);scheduled();assert.equal(revoked,'blob:fixture');
-  failed=true;assert.throws(()=>downloadBlob(new Blob(),'failed.txt',{cleanupDelay:1000}),/click failed/);assert.equal(delay,1000);scheduled();assert.equal(revoked,'blob:fixture');
+  downloadWithLink(new Blob(['test']),'test.txt');assert.equal(clicked.download,'test.txt');assert.equal(clicked.href,'blob:fixture');assert.equal(delay,60000);scheduled();assert.equal(revoked,'blob:fixture');
+  failed=true;assert.throws(()=>downloadWithLink(new Blob(),'failed.txt',1000),/click failed/);assert.equal(delay,1000);scheduled();assert.equal(revoked,'blob:fixture');
  }finally{if(saved.document===undefined)delete global.document;else global.document=saved.document;global.setTimeout=saved.timer;URL.createObjectURL=saved.create;URL.revokeObjectURL=saved.revoke;}
 });
 

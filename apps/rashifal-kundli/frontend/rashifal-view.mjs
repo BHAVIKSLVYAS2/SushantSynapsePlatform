@@ -8,7 +8,6 @@ import {rashifalLibrary,transitText,readingText} from './rashifal-library.mjs';
 import {signName,bodyName} from './locale.mjs';
 import {renderTimeline,timelineText} from './timeline-view.mjs';
 import {outlookText} from './rashifal-outlook.mjs';
-import {mountDailyAlmanac} from './daily-almanac-view.mjs';
 const symbols=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'],storageKey='synapse-vedic-rashi';
 const romanRashis=['Mesha','Vrishabha','Mithuna','Karka','Simha','Kanya','Tula','Vrishchika','Dhanu','Makara','Kumbha','Meena'];
 const rashiLabel=(number,language)=>language==='en'?`${romanRashis[number-1]} (${signName(number,language)})`:signName(number,language);
@@ -18,9 +17,6 @@ export const rashifalLabels={
  hi:{title:'राशिफल: मनन के संकेत',intro:'अपनी ज्ञात चंद्र राशि (निरयण चंद्र राशि) चुनें। यह पाश्चात्य उष्णकटिबंधीय सूर्य राशि से अलग है। जन्म विवरण की आवश्यकता नहीं है।',language:'भाषा',rashi:'चंद्र राशि चुनें',choose:'राशि चुनें',today:'आज',tomorrow:'कल',weekly:'यह सप्ताह',remember:'इस उपकरण पर राशि याद रखें (वैकल्पिक)',clear:'राशि और सहेजी पसंद मिटाएँ',notice:'पारंपरिक व्याख्या, वैज्ञानिक भविष्यवाणी नहीं। ये वैकल्पिक मनन के संकेत हैं, चिकित्सा, निवेश या संबंधों की सलाह नहीं।',draft:'आंतरिक संपादकीय मसौदा · प्रकाशित नहीं। स्वतंत्र विषय समीक्षा और खगोलीय स्वीकृति लंबित है।',fallback:'पाठ की भाषा: अंग्रेज़ी। माँगे गए अनुवाद की स्वतंत्र समीक्षा लंबित है; मसौदा अनुवाद चुपचाप नहीं दिखाए जाते।',baseline:'पाठ की भाषा: अंग्रेज़ी · परियोजना का मसौदा।',empty:'पढ़ने के लिए राशि चुनें; जन्म तिथि या साइन-इन आवश्यक नहीं।',overview:'सारांश',career:'कामकाज',money:'धन',relationships:'संबंध',wellbeing:'सुख-स्वास्थ्य',why:'इस पाठ का आधार क्या है?',basis:'संपादकीय दिन: भारतीय मानक समय; दैनिक आधार दोपहर 12 बजे। सप्ताह: सोमवार–रविवार के सात दोपहर नमूने, निरंतर गोचर गणना नहीं।',date:'संपादकीय तिथियाँ',catalogue:'मसौदा सूची की तिथि',published:'प्रकाशन स्थिति',retrieved:'देखने का समय (UTC)',factor:'दोपहर की चंद्र राशि / चुनी राशि से गिनती',scope:'संकेत और चार विषय समूह परियोजना के संपादकीय विकल्प हैं। शास्त्रीय स्रोत केवल भाव शब्दावली का संदर्भ है; इन संकेतों या भविष्यवाणियों का प्रमाण नहीं।',unavailable:'इस अवधि के आधार उपलब्ध नहीं हैं। कोई वैकल्पिक पाठ नहीं गढ़ा गया।',boundary:'दोपहर का आधार मॉडल सीमा के बहुत पास है; पाठ रोका गया है।',storage:'पसंद सहेजी नहीं जा सकी। चयन इस टैब में उपलब्ध है।'},
  gu:{title:'રાશિફળ: મનન માટેના સંકેતો',intro:'તમારી જાણીતી ચંદ્ર રાશિ (નિરયણ ચંદ્ર રાશિ) પસંદ કરો. આ પાશ્ચાત્ય ઉષ્ણકટિબંધીય સૂર્ય રાશિથી અલગ છે. જન્મ વિગતો જરૂરી નથી.',language:'ભાષા',rashi:'ચંદ્ર રાશિ પસંદ કરો',choose:'રાશિ પસંદ કરો',today:'આજે',tomorrow:'આવતીકાલે',weekly:'આ અઠવાડિયું',remember:'આ ઉપકરણ પર રાશિ યાદ રાખો (વૈકલ્પિક)',clear:'રાશિ અને સાચવેલી પસંદગી દૂર કરો',notice:'પરંપરાગત અર્થઘટન, વૈજ્ઞાનિક આગાહી નહીં. આ વૈકલ્પિક મનનના સંકેતો છે, તબીબી, રોકાણ કે સંબંધોની સલાહ નથી.',draft:'આંતરિક સંપાદકીય મુસદ્દો · પ્રકાશિત નથી. સ્વતંત્ર વિષય સમીક્ષા અને ખગોળીય સ્વીકૃતિ બાકી છે.',fallback:'લખાણની ભાષા: અંગ્રેજી. પસંદ કરેલા અનુવાદની સ્વતંત્ર સમીક્ષા બાકી છે; મુસદ્દા અનુવાદ ચૂપચાપ બતાવાતા નથી.',baseline:'લખાણની ભાષા: અંગ્રેજી · પ્રોજેક્ટનો મુસદ્દો.',empty:'વાંચવા માટે રાશિ પસંદ કરો; જન્મ તારીખ કે સાઇન-ઇન જરૂરી નથી.',overview:'સારાંશ',career:'કામકાજ',money:'ધન',relationships:'સંબંધો',wellbeing:'સુખાકારી',why:'આ લખાણનો આધાર શું છે?',basis:'સંપાદકીય દિવસ: ભારતીય માનક સમય; દૈનિક આધાર બપોરે 12 વાગ્યે. અઠવાડિયું: સોમવાર–રવિવારના સાત બપોરના નમૂના, સતત ગોચર ગણતરી નહીં.',date:'સંપાદકીય તારીખો',catalogue:'મુસદ્દા સૂચિની તારીખ',published:'પ્રકાશન સ્થિતિ',retrieved:'જોવાનો સમય (UTC)',factor:'બપોરની ચંદ્ર રાશિ / પસંદ કરેલી રાશિથી ગણતરી',scope:'સંકેતો અને ચાર વિષય જૂથ પ્રોજેક્ટની સંપાદકીય પસંદગીઓ છે. શાસ્ત્રીય સ્ત્રોત માત્ર ભાવ શબ્દાવલીનો સંદર્ભ છે; આ સંકેતો કે આગાહીઓનું પ્રમાણ નથી.',unavailable:'આ સમયગાળાના આધાર ઉપલબ્ધ નથી. કોઈ વૈકલ્પિક લખાણ બનાવાયું નથી.',boundary:'બપોરનો આધાર મોડેલ સીમાની ખૂબ નજીક છે; લખાણ રોકેલું છે.',storage:'પસંદગી સાચવી શકાઈ નથી. પસંદગી આ ટૅબમાં ઉપલબ્ધ છે.'}
 };
-rashifalLabels.en.baseline='Reading in English · authored draft. Independent editorial review is pending.';
-rashifalLabels.hi.baseline='पाठ हिन्दी में · रचित मसौदा। विषय और अनुवाद की स्वतंत्र समीक्षा लंबित है।';
-rashifalLabels.gu.baseline='લખાણ ગુજરાતીમાં · રચિત મુસદ્દો. વિષય અને અનુવાદની સ્વતંત્ર સમીક્ષા બાકી છે.';
 const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
 const calculationLabels={en:{basis:'Nine grahas calculated every three hours in IST: eight observations per day. Weekly readings use all 56 observations. Counts describe samples, not exact durations or probabilities.',factor:'Noon Moon reference checks',sample:'Inspect a calculated observation',planet:'Graha',sign:'Sidereal sign',house:'From your Moon sign',status:'Traditional classification',why:'Calculation & rule evidence',limits:'Seven physical grahas plus mean Rahu/Ketu. Mercury H11 Vedha has conflicting source transcriptions; nodal Vedha is not inferred. Those assessments are withheld. Independent astronomical and traditional review remains pending.'},hi:{basis:'नौ ग्रहों की हर तीन घंटे IST में गणना: प्रतिदिन आठ अवलोकन; सप्ताह में सभी 56। गिनती नमूनों की है, सटीक अवधि या संभावना की नहीं।',factor:'दोपहर के चंद्र संदर्भ की जाँच',sample:'गणना का अवलोकन चुनें',planet:'ग्रह',sign:'निरयण राशि',house:'आपकी चंद्र राशि से',status:'पारंपरिक वर्गीकरण',why:'गणना और नियम के प्रमाण',limits:'सात भौतिक ग्रह और औसत राहु/केतु। बुध के 11वें भाव के वेध पर स्रोतों में मतभेद है; राहु/केतु का वेध नहीं माना गया। ये निर्णय रोके जाते हैं। स्वतंत्र खगोलीय और पारंपरिक समीक्षा लंबित है।'},gu:{basis:'નવ ગ્રહોની દર ત્રણ કલાકે ISTમાં ગણતરી: રોજ આઠ અવલોકન; અઠવાડિયામાં બધા 56. ગણતરી નમૂનાઓની છે, ચોક્કસ સમયગાળા કે સંભાવનાની નહીં.',factor:'બપોરના ચંદ્ર સંદર્ભની તપાસ',sample:'ગણતરીનું અવલોકન પસંદ કરો',planet:'ગ્રહ',sign:'નિરયણ રાશિ',house:'તમારી ચંદ્ર રાશિથી',status:'પરંપરાગત વર્ગીકરણ',why:'ગણતરી અને નિયમના પુરાવા',limits:'સાત ભૌતિક ગ્રહો અને સરેરાશ રાહુ/કેતુ. બુધના 11મા ભાવના વેધ વિશે સ્રોતોમાં મતભેદ છે; રાહુ/કેતુનો વેધ ધાર્યો નથી. તે નિર્ણયો રોકાય છે. સ્વતંત્ર ખગોળીય અને પરંપરાગત સમીક્ષા બાકી છે.'}};
 for(const language of ['en','hi','gu']){rashifalLabels[language].basis=calculationLabels[language].basis;rashifalLabels[language].scope=transitText[language].scope;rashifalLabels[language].why=calculationLabels[language].why;}
@@ -38,7 +34,7 @@ export function mountRashifal(container,{now=()=>Date.now()}={}){
  let language='en',view='today',destroyed=false,pending=null,revision=0,lastIstDay=null;
  const title=el('h1'),intro=el('p'),draft=el('p'),notice=el('p'),basis=el('p');draft.className='rashifal-draft';
  const hero=el('div');hero.className='rashifal-hero';const copy=el('div');copy.className='rashifal-hero-copy';const eyebrow=el('p','SYNAPSE / VEDIC');eyebrow.className='rashifal-eyebrow';
- const orbit=el('div');orbit.className='rashifal-orbit';orbit.setAttribute('aria-hidden','true');orbit.append(el('span','✦'),el('i'),el('span','✧'));copy.append(eyebrow,title,intro);hero.append(copy,orbit);root.append(hero);
+ const mark=el('img');mark.className='rashifal-mark';mark.src='/ritvayam-logo.svg';mark.alt='';mark.width=96;mark.height=96;copy.append(eyebrow,title,intro);hero.append(copy,mark);root.append(hero);
  function control(key,tag){const label=el('label'),text=el('span'),input=el(tag);input.id='rashifal-'+key;label.append(text,input);root.append(label);return {label:text,input};}
  const lang=control('language','select');for(const [value,text]of [['en','English'],['hi','हिन्दी'],['gu','ગુજરાતી']]){const o=el('option',text);o.value=value;lang.input.append(o);}
  const rashi=control('rashi','select'),remember=control('remember','input');remember.input.type='checkbox';
@@ -46,22 +42,37 @@ export function mountRashifal(container,{now=()=>Date.now()}={}){
  const signGrid=el('div');signGrid.className='rashifal-signs';signGrid.setAttribute('role','group');rashi.input.closest('label').after(signGrid);
  const picker=el('details'),pickerSummary=el('summary');picker.className='rashifal-picker';picker.open=true;picker.append(pickerSummary,signGrid);
  const help=el('details'),helpSummary=el('summary'),helpText=el('p'),kundli=el('a');help.className='rashifal-help';kundli.href='/rashifal-kundli';help.append(helpSummary,helpText,kundli);
+ rashi.input.closest('label').hidden=true;
  const memoryHint=el('p');memoryHint.className='rashifal-memory-hint';
- const signButtons=[];for(let n=1;n<=12;n++){const b=el('button');b.type='button';b.dataset.rashi=String(n);b.append(signArt(n),el('span'));b.addEventListener('click',()=>{rashi.input.value=String(n);rashi.input.dispatchEvent(new Event('change',{bubbles:true}));});signGrid.append(b);signButtons.push(b);}
- function syncSigns(){for(const b of signButtons)b.setAttribute('aria-pressed',String(b.dataset.rashi===rashi.input.value));picker.open=!rashi.input.value;root.dataset.selected=String(Boolean(rashi.input.value));}
+ const phone=matchMedia('(max-width:959px)');let revealReading=false;
+ const signButtons=[];for(let n=1;n<=12;n++){const b=el('button');b.type='button';b.dataset.rashi=String(n);b.append(signArt(n),el('span'));b.addEventListener('click',()=>{revealReading=phone.matches;rashi.input.value=String(n);rashi.input.dispatchEvent(new Event('change',{bubbles:true}));if(!phone.matches)pickerSummary.focus();});signGrid.append(b);signButtons.push(b);}
+ function syncSigns(){for(const b of signButtons)b.setAttribute('aria-pressed',String(b.dataset.rashi===rashi.input.value));picker.open=!rashi.input.value;const current=selected();pickerSummary.replaceChildren();change.hidden=!current;if(current){const label=({en:'Change Rashi',hi:'राशि बदलें',gu:'રાશિ બદલો'})[language];const sign=rashiLabel(current,language);pickerSummary.append(signArt(current),el('span',sign),el('span',label));change.replaceChildren(signArt(current),el('span',sign),el('span',label));}else pickerSummary.textContent=experienceLabels[language].picker;root.dataset.selected=String(Boolean(rashi.input.value));}
  let saved=null;try{const value=localStorage.getItem(storageKey);if(value!==null){const record=JSON.parse(value);if(record?.version===1&&Number.isInteger(record.rashi)&&record.rashi>=1&&record.rashi<=12&&Object.keys(record).length===2)saved=record.rashi;else localStorage.removeItem(storageKey);}}catch{try{localStorage.removeItem(storageKey);}catch{}}
  const tabs=el('div');tabs.className='rashifal-tabs';tabs.setAttribute('role','group');const buttons={};for(const value of ['today','tomorrow','weekly']){const b=el('button');b.type='button';b.dataset.view=value;b.addEventListener('click',()=>{view=value;translate();});tabs.append(b);buttons[value]=b;}root.append(tabs);
+ const controls=el('div',undefined,'rashifal-reading-controls'),change=el('button',undefined,'rashifal-reading-sign');
+ change.type='button';change.hidden=true;
+ change.onclick=()=>{picker.open=true;pickerSummary.focus({preventScroll:true});pickerSummary.scrollIntoView({block:'start'});};
+ pickerSummary.addEventListener('click',event=>{
+  if(phone.matches&&picker.open&&selected()){
+   event.preventDefault();
+   picker.open=false;
+   change.focus();
+  }
+ });
+ controls.append(change,tabs);
  const clear=el('button');clear.type='button';clear.id='rashifal-clear';root.append(clear);
  const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');const result=el('section');result.id='rashifal-result';root.append(status,result);
  const workspace=el('div');workspace.className='rashifal-workspace';const chooser=el('section');chooser.className='rashifal-chooser';const readingPane=el('div');readingPane.className='rashifal-reading-pane';
- chooser.append(lang.input.closest('label'),rashi.input.closest('label'),picker,help,remember.input.closest('label'),memoryHint,clear);readingPane.append(tabs,status,result);workspace.append(chooser,readingPane);root.append(workspace);
+ chooser.append(lang.input.closest('label'),rashi.input.closest('label'),picker,help,remember.input.closest('label'),memoryHint,clear);readingPane.append(controls,status,result);workspace.append(chooser,readingPane);root.append(workspace);
  const notes=el('details'),noteSummary=el('summary');notes.className='rashifal-notes';notes.append(noteSummary,notice,basis);notes.append(draft);root.append(notes);
  const selected=()=>Number(rashi.input.value);
  function save(){try{if(remember.input.checked&&rashi.input.value)localStorage.setItem(storageKey,JSON.stringify({version:1,rashi:selected()}));else localStorage.removeItem(storageKey);return true;}catch{status.textContent=rashifalLabels[language].storage;return false;}}
  let applyAudience=()=>{};
  const audienceHandle=mountReadingAudience({language,onChange:value=>applyAudience(value)});
- readingPane.prepend(audienceHandle.element);
+ controls.after(audienceHandle.element);
  function render(){applyAudience=()=>{};syncSigns();revision++;const current=revision;clearTimeout(pending);result.replaceChildren();result.removeAttribute('aria-busy');status.textContent='';if(!rashi.input.value){status.textContent=rashifalLabels[language].empty;return;}
+  const jump=revealReading;revealReading=false;
+  if(jump){buttons[view].focus({preventScroll:true});controls.scrollIntoView({block:'start'});}
   status.textContent=timelineText[language].busy;result.setAttribute('aria-busy','true');
   pending=setTimeout(async()=>{pending=null;if(destroyed||current!==revision)return;const t=rashifalLabels[language];
    try{const requestNow=now();lastIstDay=Math.floor((requestNow+19800000)/86400000);const response=await service.getReading({rashi:selected(),view,language,ruleVersion:rashifalLibrary.version,calculationProfileId:'IN_LAHIRI_DEFAULT_V1'},{now:requestNow}),reading=response.reading;
@@ -69,23 +80,23 @@ export function mountRashifal(container,{now=()=>Date.now()}={}){
     const x=experienceLabels[language],dateFormat=new Intl.DateTimeFormat(({en:'en-IN',hi:'hi-IN',gu:'gu-IN'})[language],{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}),formatDate=date=>dateFormat.format(new Date(date+'T12:00:00+05:30'));
     result.dataset.cacheHit=String(response.cache.hit);result.append(el('h2',`${symbols[reading.rashi-1]}\uFE0E ${rashiLabel(reading.rashi,language)} · ${t[view]}`),el('p',`${x.date}: ${formatDate(reading.period.dates[0])}${view==='weekly'?' – '+formatDate(reading.period.dates.at(-1)):''} · IST`));
     const prediction=el('section');prediction.className='rashifal-prediction';prediction.lang=reading.contentLanguage;prediction.setAttribute('aria-labelledby','rashifal-prediction-title');
-    const everyday=reading.outlook.everyday,portrait=signArt(reading.rashi);portrait.classList.add('rashifal-selected-art');prediction.append(portrait);
-    const predictionTitle=el('p',outlookText[language][view]);predictionTitle.className='rashifal-reading-label';predictionTitle.id='rashifal-prediction-title';const heading=el('div');heading.className='rashifal-prediction-heading';heading.append(portrait,el('h3',reading.intelligence?.quality.valid?reading.intelligence.sections[0].publicTitle:everyday.headline));prediction.append(predictionTitle,heading);for(const text of reading.intelligence?.quality.valid?reading.intelligence.sections.find(s=>s.id==='overall').publicParagraphs.map(p=>p.text):everyday.paragraphs||[everyday.summary])prediction.append(el('p',text,'rashifal-summary-paragraph'));
+    const everyday=reading.outlook.everyday,focus=reading.outlook.dailyFocus,portrait=signArt(reading.rashi);portrait.classList.add('rashifal-selected-art');prediction.append(portrait);
+    const predictionTitle=el('p',outlookText[language][view]);predictionTitle.className='rashifal-reading-label';predictionTitle.id='rashifal-prediction-title';const heading=el('div');heading.className='rashifal-prediction-heading';heading.append(portrait,el('h3',focus?.headline||(reading.intelligence?.quality.valid?reading.intelligence.sections[0].publicTitle:everyday.headline)));prediction.append(predictionTitle,heading);if(focus){prediction.append(el('p',focus.action,'rashifal-summary-paragraph rashifal-daily-focus'),el('p',focus.basis,'rashifal-focus-basis'));if(focus.comparison)prediction.append(el('p',focus.comparison,'rashifal-focus-comparison'));if(focus.shift)prediction.append(el('p',focus.shift,'rashifal-summary-paragraph rashifal-daily-shift'));}else for(const text of reading.intelligence?.quality.valid?reading.intelligence.sections.find(s=>s.id==='overall').publicParagraphs.map(p=>p.text):everyday.paragraphs||[everyday.summary])prediction.append(el('p',text,'rashifal-summary-paragraph'));
     if(!reading.intelligence&&everyday.planetaryBasis?.items.length){const basis=el('section');basis.className='rashifal-planetary-basis reading-technical';basis.append(el('h5',everyday.planetaryBasis.title));for(const item of everyday.planetaryBasis.items){const paragraph=el('p',item.text);paragraph.dataset.transitBasis=item.body;basis.append(paragraph);}basis.append(el('p',everyday.planetaryBasis.reference));prediction.append(basis);}
     for(const theme of reading.intelligence?.quality.valid?[]:everyday.themes){const section=el('section');section.className='rashifal-daily-theme';section.append(el('h5',theme.title),el('p',theme.text));prediction.append(section);}
     const simpleAreas=[...everyday.areas];
     if(simpleAreas.length===3&&reading.areaSignals?.[3])simpleAreas.push({label:language==='gu'?'દિનચર્યા અને વિશ્રામ':'Routine and rest'});
     const areas=el('div');areas.className='rashifal-life-areas';for(const [index,area] of (reading.intelligence?.quality.valid?reading.intelligence.sections.filter(s=>s.id!=='overall').map(s=>({label:s.publicTitle,paragraphs:s.publicParagraphs,technical:s.paragraphs})):simpleAreas).entries()){const card=el('section');card.append(el('h5',area.label));if(reading.areaSignals?.[index])card.append(el('p',reading.areaSignals[index]));for(const p of area.paragraphs||(area.text?[{text:area.text}]:[]))card.append(el('p',p.text));if(area.technical){const technical=el('div');technical.className='reading-technical';technical.hidden=true;for(const p of area.technical)technical.append(el('p',p.text));card.append(technical);}areas.append(card);}prediction.append(areas);
     if(!reading.intelligence?.quality.valid&&everyday.timing){const timing=el('section');timing.className='rashifal-story-timing';timing.append(el('h5',everyday.timing.title),el('p',everyday.timing.text));prediction.append(timing);}
-    const rhythm=el('p');rhythm.className='rashifal-daily-action';rhythm.append(el('strong',everyday.takeawayLabel+': '),document.createTextNode(everyday.rhythm));if(!reading.intelligence?.quality.valid)prediction.append(rhythm);
-    const predictionNote=el('p',everyday.notice);predictionNote.className='rashifal-prediction-note';prediction.append(predictionNote);
+    const rhythm=el('p');rhythm.className='rashifal-daily-action';rhythm.append(el('strong',everyday.takeawayLabel+': '),document.createTextNode(everyday.rhythm));if(!focus&&!reading.intelligence?.quality.valid)prediction.append(rhythm);
     const calculationTitle=el('h3',outlookText[language].calculations);calculationTitle.className='rashifal-calculations-title';result.append(prediction);
     const metadata=el('div');metadata.className='rashifal-metadata';metadata.append(el('p',`${t.date}: ${reading.period.dates[0]} → ${reading.period.dates.at(-1)} · Asia/Kolkata`));
-    const fallback=el('p',reading.fallback?t.fallback:t.baseline);fallback.id='rashifal-fallback';result.append(fallback);
+    const fallback=el('p',reading.fallback?t.fallback:t.baseline);fallback.id='rashifal-fallback';
     const content=el('div');content.lang=reading.contentLanguage;content.className='rashifal-reading';
     for(const section of reading.sections){const region=el('section');region.dataset.category=section.category;const heading=el('h3',readingText[language][section.category]);heading.lang=language;region.append(heading);for(const item of section.items){const row=el('div');row.className='rashifal-planet';if(item.body){row.dataset.body=item.body;row.append(el('h4',bodyName(item.body,language)));}const p=el('p',item.text);p.dataset.sentence=item.id;row.append(p);region.append(row);}content.append(region);if(section.category==='overview')content.append(renderTimeline(reading.timeline,language,view));}result.append(content);
     for(const heading of content.querySelectorAll(':scope > section[data-category] > h3')){heading.id='rashifal-topic-'+heading.parentElement.dataset.category;heading.tabIndex=-1;}
-    const why=el('details');why.className='rashifal-calculations';why.append(el('summary',outlookText[language].calculations),calculationTitle,content,metadata,fallback,el('p',outlookText[language].basis),el('p',readingText[language].scope),el('p',term(reading.provenance.author,language)),el('p',term(reading.provenance.rule,language)));
+    const why=el('details');why.className='rashifal-calculations';why.append(el('summary',outlookText[language].calculations),calculationTitle,content,metadata,...(reading.fallback?[]:[fallback]),el('p',outlookText[language].basis),el('p',readingText[language].scope),el('p',term(reading.provenance.author,language)),el('p',term(reading.provenance.rule,language)));
+    if(reading.fallback)prediction.after(fallback);
     if(reading.intelligence)for(const f of reading.intelligence.findings){const row=el('p',bodyName(f.body,language)+' / '+f.houses.join(', ')+' / '+f.ruleId);row.dataset.findingId=f.id;why.append(row);}
     for(const text of reading.outlook.paragraphs)why.append(el('p',text));
     const c=calculationLabels[language],source=el('a',reading.provenance.source.id);source.href=reading.provenance.source.url;source.target='_blank';source.rel='noopener noreferrer';why.append(source,el('p',c.basis),el('p',c.limits));
@@ -99,7 +110,7 @@ export function mountRashifal(container,{now=()=>Date.now()}={}){
    }catch(error){if(destroyed||current!==revision)return;result.removeAttribute('aria-busy');status.textContent=error.code==='UNSTABLE_BIRTH_TIME'?t.boundary:t.unavailable;}
   },0);
  }
- function translate(){audienceHandle.setLanguage(language);almanac.translate(language);const t=rashifalLabels[language],value=rashi.input.value;root.lang=language;title.textContent=t.title;intro.textContent=t.intro;draft.textContent=readingDisclosure[language].draft;notice.textContent=t.notice;basis.textContent=readingDisclosure[language].basis;lang.label.textContent=t.language;rashi.label.textContent=t.rashi;remember.label.textContent=t.remember;clear.textContent=t.clear;tabs.setAttribute('aria-label',t.date);
+ function translate(){audienceHandle.setLanguage(language);almanac?.translate(language);almanacLabel.textContent=almanacCopy[language][0];const t=rashifalLabels[language],value=rashi.input.value;root.lang=language;title.textContent=t.title;intro.textContent=t.intro;draft.textContent=readingDisclosure[language].draft;notice.textContent=t.notice;basis.textContent=readingDisclosure[language].basis;lang.label.textContent=t.language;rashi.label.textContent=t.rashi;remember.label.textContent=t.remember;clear.textContent=t.clear;tabs.setAttribute('aria-label',t.date);
   rashi.input.replaceChildren(el('option',t.choose));rashi.input.options[0].value='';for(let n=1;n<=12;n++){const o=el('option',`${symbols[n-1]} ${rashiLabel(n,language)} (${n})`);o.value=String(n);rashi.input.append(o);}rashi.input.value=value;
   noteSummary.textContent=({en:'About these reflections',hi:'इन संकेतों के बारे में',gu:'આ સંકેતો વિશે'})[language];signGrid.setAttribute('aria-label',t.rashi);for(let n=1;n<=12;n++){signButtons[n-1].lastChild.textContent=language==='en'?romanRashis[n-1]:signName(n,language);signButtons[n-1].setAttribute('aria-label',rashiLabel(n,language));}
   const x=experienceLabels[language];title.textContent=pageLabels[language].rashifal;eyebrow.textContent=x.tag;intro.textContent=x.private;notes.append(draft);pickerSummary.textContent=x.picker;helpSummary.textContent=x.help;helpText.textContent=x.helpText;kundli.textContent=x.kundli;memoryHint.textContent=x.memory;
@@ -108,6 +119,24 @@ export function mountRashifal(container,{now=()=>Date.now()}={}){
  rashi.input.addEventListener('change',()=>{render();save();});remember.input.addEventListener('change',save);lang.input.addEventListener('change',()=>{language=lang.input.value;translate();});
  clear.addEventListener('click',()=>{remember.input.checked=false;rashi.input.value='';service.clear();render();save();});
  const refresh=()=>{if(document.visibilityState==='visible'&&rashi.input.value&&Math.floor((now()+19800000)/86400000)!==lastIstDay)render();};document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
- const timer=setInterval(refresh,60000);container.replaceChildren(root);const almanacHost=el('div');root.append(almanacHost);const almanac=mountDailyAlmanac(almanacHost,{now});translate();if(saved){rashi.input.value=String(saved);remember.input.checked=true;render();}
- return {destroy(){audienceHandle?.destroy();almanac.destroy();destroyed=true;revision++;clearTimeout(pending);clearInterval(timer);document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pageshow',refresh);service.clear();service.destroy();root.remove();}};
+ const timer=setInterval(refresh,60000);
+ let almanac,loading=false;
+ const almanacCopy={en:['Local Panchang timings','Loading timings…','Could not load timings. Close and reopen to retry.'],hi:['स्थानीय पंचांग समय','समय लोड हो रहे हैं…','समय लोड नहीं हुए। दोबारा खोलकर देखें।'],gu:['સ્થાનિક પંચાંગ સમય','સમય લોડ થઈ રહ્યા છે…','સમય લોડ થયા નહીં. ફરી ખોલીને જુઓ.']};
+ const almanacPanel=el('details',undefined,'rashifal-local-timings'),almanacLabel=el('summary'),almanacHost=el('div'),almanacStatus=el('p');
+ almanacStatus.setAttribute('role','status');
+ almanacPanel.append(almanacLabel,almanacStatus,almanacHost);
+ almanacPanel.addEventListener('toggle',async()=>{
+  if(!almanacPanel.open||loading||almanac||destroyed)return;
+  loading=true;almanacStatus.textContent=almanacCopy[language][1];
+  try{
+   const {mountDailyAlmanac}=await import('./daily-almanac-view.mjs');
+   if(destroyed)return;
+   almanac=mountDailyAlmanac(almanacHost,{now});
+   almanac.translate(language);almanacStatus.textContent='';
+  }catch{almanacStatus.textContent=almanacCopy[language][2];}
+  finally{loading=false;}
+ });
+ root.append(almanacPanel);container.replaceChildren(root);translate();
+ if(saved){rashi.input.value=String(saved);remember.input.checked=true;render();}
+ return {destroy(){audienceHandle?.destroy();almanac?.destroy();destroyed=true;revision++;clearTimeout(pending);clearInterval(timer);document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pageshow',refresh);service.clear();service.destroy();root.remove();}};
 }

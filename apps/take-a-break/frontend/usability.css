@@ -1,12 +1,11 @@
 /* Compact discovery retains full-card targets and existing theme tokens. */
 #break-workspace .break-heading{min-height:112px;padding:18px 24px;margin-bottom:12px}
 #break-workspace .break-hero-art{width:88px;flex-basis:88px}
-#break-workspace #hub .break-card{grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto auto auto;min-height:124px;padding:14px;gap:3px 12px}
-#break-workspace #hub .break-card .card-symbol{width:56px;height:60px;grid-row:1/5}
+#break-workspace #hub .break-card{grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto auto;min-height:88px;padding:14px;gap:3px 12px}
+#break-workspace #hub .break-card .card-symbol{width:56px;height:60px;grid-row:1/4}
 #break-workspace #hub .break-card::after{display:none}
-#break-workspace #hub .break-card small{display:block;grid-column:2;grid-row:4;color:var(--ui-muted);font-size:12px;line-height:1.5}
-#break-workspace #hub .break-card #code-access{position:static;width:auto;height:auto;clip-path:none}
-#break-workspace .break-heading .eyebrow{font-size:10px}
+#break-workspace #hub .break-card #code-access{position:static;width:auto;height:auto;clip-path:none;display:block;grid-column:2;margin:0;padding:0}
+#break-workspace .code-hint-copy:empty{margin:0}
 
 #break-workspace main summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}#break-workspace main summary::-webkit-details-marker{display:none}#break-workspace main summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-inline:3px 5px;flex:none}#break-workspace main details[open]>summary::before{transform:rotate(45deg)}.chaos-feedback{min-height:1.5em;text-align:center;color:var(--text)}
 
@@ -29,3 +28,5 @@
 #break-workspace .break-options>button{padding:12px;border-color:transparent;background:transparent;border-radius:10px;color:var(--ui-ink);font-weight:600}
 #break-workspace .break-options>button:hover{background:var(--ui-soft);color:var(--ui-accent)}
 #break-workspace .break-options :is(button,select):focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+
+#break-workspace .code-clue.is-hint{outline:2px solid var(--ui-accent);outline-offset:2px}

@@ -14,3 +14,7 @@ body[data-local-tool] .remove-person,body[data-local-tool] .remove-expense{backg
 body[data-local-tool] .expense-row label{margin-bottom:0}body[data-local-tool] .shared-option{margin:0}body[data-local-tool] .person-heading label{margin:0}
 
 body[data-local-tool] .remove-person,body[data-local-tool] .remove-expense{width:44px;min-width:44px;height:44px;display:grid;place-items:center;flex:none}body[data-local-tool] .remove-person svg,body[data-local-tool] .remove-expense svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+
+.settlement-jump{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:0 10px;margin-block:8px 12px;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft)}
+.settlement-jump a{display:inline-flex;align-items:center;min-height:44px}
+#settlement{scroll-margin-top:calc(var(--shell-height,72px) + 12px)}

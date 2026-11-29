@@ -91,12 +91,12 @@ test('code clues support deduction, scratchpad, validation, hints, honest reveal
  await expect(page.locator('.code-clue')).toHaveCount(5);
  for(let i=0;i<5;i++)await expect(page.locator('.code-clue-digits').nth(i)).toHaveText(puzzle.clues[i].guess);
  await page.getByText('How to read a clue',{exact:true}).click();await expect(page.locator('.code-example')).toContainText('Example only');
- await page.getByRole('button',{name:'Digit 0: unmarked',exact:true}).click();await expect(page.getByRole('button',{name:'Digit 0: ruled out',exact:true})).toBeVisible();
+ await expect(page.locator('.code-scratchpad')).not.toHaveAttribute('open','');await page.locator('.code-scratchpad summary').click();await page.getByRole('button',{name:'Digit 0: unmarked',exact:true}).click();await expect(page.getByRole('button',{name:'Digit 0: ruled out',exact:true})).toBeVisible();
  const input=page.getByLabel('Your code guess'),submit=page.getByRole('button',{name:'Check code',exact:true});
  await input.fill('111');await submit.click();await expect(page.locator('.code-game>.status')).toContainText('three different digits');await expect(page.locator('.code-row')).toHaveCount(0);
  const wrong=secret==='012'?'345':'012';await input.fill(wrong);await input.press('Enter');await expect(page.locator('.code-row')).toHaveCount(1);await expect(page.locator('.code-clue.is-conflict').first()).toBeVisible();
  await submit.click();await expect(page.locator('.code-game>.status')).toContainText('already checked');await expect(page.locator('.code-row')).toHaveCount(1);
- await page.getByRole('button',{name:'Give me a starting hint'}).click();await expect(page.locator('.code-hint-copy')).toContainText('are all absent');
+ await page.getByRole('button',{name:'Give me a starting hint'}).click();await expect(page.locator('.code-hint-copy')).toContainText('are all absent');await expect(page.locator('.code-clue.is-hint')).toHaveCount(1);
  await input.fill(secret);await submit.click();await expect(page.locator('.result-card')).toContainText('2 checks · starting hint used');await expect(submit).toBeDisabled();
  await page.getByRole('button',{name:'Share result'}).click();const message=await page.locator('#share-message').inputValue();expect(message).toContain('cv=2');expect(message).toContain('hint used');expect(message).not.toContain(secret);
  await page.locator('#close-share').click();await page.locator('#round-options').click();await page.locator('#restart-round').click();await page.locator('#round-options').click();await expect(page.locator('.code-row')).toHaveCount(0);await expect(page.getByRole('button',{name:'Digit 0: unmarked',exact:true})).toBeVisible();

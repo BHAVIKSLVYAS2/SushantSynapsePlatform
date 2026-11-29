@@ -15,11 +15,11 @@
 .lyric-panel :is(canvas,audio){display:block;width:100%}
 .lyric-panel canvas{height:auto;aspect-ratio:16/9;border-radius:.65rem}
 .lyric-panel audio{margin:.7rem 0}
-.lyric-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.lyric-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-block-start:.65rem}
 .lyric-panel :is(button,#save){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem .9rem;border:1px solid var(--ui-edge);border-radius:.55rem;background:var(--ui-surface);color:var(--ui-ink);font:inherit;font-weight:650;cursor:pointer}
 .lyric-panel :is(#export,#save){border-color:var(--ui-accent);background:var(--ui-accent);color:var(--ui-on-accent)}
 .lyric-panel button:disabled{opacity:.6;cursor:default}
 .lyric-panel [hidden]{display:none!important}
 .lyric-panel #status{margin:.6rem 0 0;overflow-wrap:anywhere}
-.lyric-panel #status:empty{margin:0}
+.lyric-panel :is(#status,#timing-line):empty{margin:0}
 @media(min-width:48rem){.lyric-workspace{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1.25rem}}

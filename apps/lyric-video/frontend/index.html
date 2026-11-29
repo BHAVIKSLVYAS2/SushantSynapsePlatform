@@ -9,7 +9,7 @@
  <link rel="stylesheet" href="/lyric-video/style.css">
  <script src="/shared/theme.js"></script>
  <script defer src="/shared/platform-shell.js"></script>
- <script defer src="/lyric-video/app.js"></script>
+ <script type="module" src="/lyric-video/app.js"></script>
 </head>
 <body data-ui-app="lyric-video" class="platform-shell-pending">
  <main class="lyric-studio" id="main">
@@ -33,23 +33,33 @@
         <option value="hi-IN">Hindi</option>
         <option value="gu-IN">Gujarati</option>
        </select>
+       <button id="install-speech-pack" type="button" hidden>Set up speech pack</button>
        <button id="generate-lyrics" type="button" disabled>Generate lyrics on device</button>
       </div>
-      <p class="lyric-help" id="speech-help">Uses a local speech pack. Review the words and timing before exporting.</p>
+      <p class="lyric-help" id="speech-help" role="status">Set up a local speech pack for your language, then generate and review the lyrics.</p>
      </details>
     </fieldset>
     <button id="cancel-lyrics" type="button" hidden>Cancel transcription</button>
-   </section>
-   <section class="lyric-panel" aria-labelledby="preview-title">
-    <h2 id="preview-title">Preview and export</h2>
-    <canvas width="1280" height="720" aria-label="Lyric video preview"></canvas>
-    <audio controls aria-label="Preview and seek through your recording"></audio>
     <div class="lyric-actions">
      <button id="export" type="button" disabled>Export MP4</button>
      <button id="cancel-export" type="button" hidden>Cancel export</button>
      <a id="save" hidden download="lyric-video.mp4">Download MP4</a>
     </div>
     <p role="status" id="status"></p>
+   </section>
+   <section class="lyric-panel" aria-labelledby="preview-title">
+    <h2 id="preview-title">Preview and timing</h2>
+    <canvas width="1280" height="720" aria-label="Lyric video preview"></canvas>
+    <audio controls aria-label="Preview and seek through your recording"></audio>
+    <button id="start-timing" type="button" disabled>Time lyrics with playback</button>
+    <p id="timing-line" role="status"></p>
+    <div id="timing-controls" hidden>
+     <p class="lyric-help">Play or seek, then mark the start of each line.</p>
+     <div class="lyric-actions">
+      <button id="mark-timing" type="button">Mark line</button>
+      <button id="cancel-timing" type="button">Cancel timing</button>
+     </div>
+    </div>
    </section>
   </div>
  </main>

@@ -1,4 +1,4 @@
-import {audioMantraIds} from './library.mjs';
+import {audioMantraIds} from './library-core.mjs';
 export const empty=()=>({format:'japseva-backup',schemaVersion:2,version:0,clients:[],sankalps:[],audioPlays:{}});
 const fail=message=>{throw Error(message);};
 const text=(v,label,max=120)=>{if(typeof v!=='string'||!v.trim()||v.length>max)fail(`${label} is required (maximum ${max} characters).`);return v.trim();};

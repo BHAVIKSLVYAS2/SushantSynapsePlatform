@@ -36,3 +36,25 @@ test('Public home placement and retired server routes',async({page})=>{
 test('Corrupt browser data is kept intact with a recovery message',async({page})=>{
  await page.goto(base+'/tournament-lite');await page.evaluate(()=>localStorage.setItem(TournamentLocal.key,'corrupt'));await page.reload();await expect(page.getByRole('heading',{name:'Tournaments could not be loaded'})).toBeVisible();expect(await page.evaluate(()=>localStorage.getItem(TournamentLocal.key))).toBe('corrupt');await expect(page.getByRole('button',{name:'Try again'})).toBeVisible();
 });
+test('Backup restores into an empty browser and can be continued',async({page,browser})=>{
+ await create(page,'Recovery Cup');
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Download backup',exact:true}).click();
+ const backup=await (await download).path();
+ const context=await require('../../../tests/browser-fixture').acknowledgedContext(browser);
+ try{
+  const restored=await context.newPage();
+  await restored.goto(base+'/tournament-lite');
+  const restore=restored.getByRole('button',{name:'Restore backup',exact:true});
+  const picker=restored.waitForEvent('filechooser');
+  await restore.click();
+  await (await picker).setFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await expect(restored.locator('#notice')).toContainText('valid Tournament Lite backup');
+  await restored.locator('#restore-file').setInputFiles(backup);
+  await expect(restored.locator('#notice')).toContainText('Tournament backup restored');
+  await expect(restore).toHaveCount(0);
+  await restored.reload();
+  await restored.getByRole('button',{name:'Continue Recovery Cup',exact:true}).click();
+  await expect(restored.getByRole('heading',{name:'Recovery Cup',exact:true})).toBeVisible();
+ }finally{await context.close();}
+});

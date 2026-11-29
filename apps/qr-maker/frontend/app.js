@@ -10,7 +10,7 @@ function renderQr(showErrors=false){ready=false;$('#download').disabled=true;$('
  c.hidden=false;ready=true;$('#download').disabled=false;$('#status').textContent='QR ready, with a small Sushant Synapse credit below the code. Scan the preview to check it before printing or sharing.';
  }catch(error){$('#status').textContent=showErrors?(error instanceof TypeError?'Use a full valid link, including https://.':error.message):'Complete the fields to preview your QR code.';}}
 $('#editor').onsubmit=e=>{e.preventDefault();clearTimeout(renderTimer);renderQr(true);};
-$('#editor').addEventListener('input',()=>{ready=false;$('#download').disabled=true;$('#qr').hidden=true;$('#status').textContent='Updating QR preview?';clearTimeout(renderTimer);renderTimer=setTimeout(()=>renderQr(),250);});
+$('#editor').addEventListener('input',()=>{ready=false;$('#download').disabled=true;$('#qr').hidden=true;$('#status').textContent='Updating QR preview…';clearTimeout(renderTimer);renderTimer=setTimeout(()=>renderQr(),250);});
 $('#download').onclick=()=>{if(!ready)return;$('#qr').toBlob(blob=>{if(blob)download(blob,'my-qr-code.png');else $('#status').textContent='Could not create the PNG. Try again.';},'image/png');};
 
 function networkFields(){const wifi=$('#kind').value==='wifi',secured=$('#security').value!=='nopass';$('#wifi-fields').hidden=!wifi;$('#wifi-fields').disabled=!wifi;$('#content-field').hidden=wifi;$('#content').disabled=wifi;$('#content').required=!wifi;$('#ssid').required=wifi;$('#password-field').hidden=!secured;$('#wifi-password').disabled=!wifi||!secured;$('#wifi-password').required=wifi&&secured;ready=false;$('#download').disabled=true;$('#qr').hidden=true;$('#status').textContent='';}

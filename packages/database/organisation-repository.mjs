@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {createHash, randomBytes, randomUUID, scryptSync} from 'node:crypto';
 import registry from '../app-registry/index.js';
-import {OrganisationError} from './organisation-validation.mjs';
+import {capacity, licenceTimestamp, OrganisationError, text} from './organisation-validation.mjs';
 export {OrganisationError} from './organisation-validation.mjs';
 import {canProvisionOrganisation, canManageOrganisation} from '../auth/organisation-policy.mjs';
 import organisationSchema from './organisation-schema.cjs';
@@ -37,21 +37,6 @@ export function migrateOrganisationSchema(db) {
     return {applied: pending.length > 0, ids: pending.map(m => m.id)};
   });
 }
-function text(value, name, max) {
-  if (typeof value !== 'string' || !value.trim() || value.length > max) reject('invalid-input', `Invalid ${name}`);
-  return value.trim();
-}
-function capacity(value, minimum = 0) {
-  if (value !== null && (!Number.isSafeInteger(value) || value < minimum)) reject('invalid-input', 'Invalid seat allowance');
-  return value;
-}
-function timestamp(value) {
-  if (typeof value !== 'string') reject('invalid-input', 'Use an ISO UTC timestamp');
-  const parsed = Date.parse(value);
-  if (!Number.isFinite(parsed) || new Date(parsed).toISOString() !== value) reject('invalid-input', 'Use a canonical ISO UTC timestamp');
-  return parsed;
-}
-
 export class OrganisationRepository {
   // Internal service boundary: actorUserId must come from an authenticated
   // session, never a request-body field. No HTTP routes currently call this.
@@ -132,10 +117,10 @@ export class OrganisationRepository {
         if (!app || seen.has(app.id)) reject('invalid-input', 'Select unique available private apps');
         seen.add(app.id);
         if (!['Trial', 'Active', 'Scheduled'].includes(licence.status)) reject('invalid-input', 'Invalid initial licence status');
-        const start = timestamp(licence.startsAt);
-        const end = licence.endsAt === null ? Infinity : timestamp(licence.endsAt);
+        const start = licenceTimestamp(licence.startsAt);
+        const end = licence.endsAt === null ? Infinity : licenceTimestamp(licence.endsAt);
         if (end <= start) reject('invalid-input', 'Licence end must follow start');
-        if (licence.readOnlyUntil !== null && (end === Infinity || timestamp(licence.readOnlyUntil) <= end)) reject('invalid-input', 'Read-only deadline must follow licence end');
+        if (licence.readOnlyUntil !== null && (end === Infinity || licenceTimestamp(licence.readOnlyUntil) <= end)) reject('invalid-input', 'Read-only deadline must follow licence end');
         capacity(licence.staffLimit); capacity(licence.clientLimit);
       }
       const now = this.now(), organisationId = randomUUID(), token = randomBytes(32).toString('hex');

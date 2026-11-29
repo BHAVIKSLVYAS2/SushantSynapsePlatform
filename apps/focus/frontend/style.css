@@ -177,3 +177,6 @@ body[data-ui-app=focus] .dialog-actions {display:flex;justify-content:flex-end;g
   body[data-ui-app=focus] .priority-board {grid-template-columns:repeat(3,minmax(0,1fr))}
   body[data-ui-app=focus] .task-row {break-inside:avoid;box-shadow:none}
 }
+
+body[data-ui-app=focus] .focus-timer .current-task-wrap{margin-block:14px 0}
+@media(max-width:600px){body[data-ui-app=focus] .focus-timer h2{margin-bottom:12px}body[data-ui-app=focus] .timer-dial{min-height:150px;margin-block:14px}body[data-ui-app=focus] #focus-status{min-height:0;margin-top:10px}}

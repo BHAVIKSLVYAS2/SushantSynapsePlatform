@@ -27,7 +27,7 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 
 export function mountBirthApp(container,{now=()=>Date.now()}={}){
  if(!(container instanceof Element)||typeof now!=='function')throw new TypeError('Check birth interface options.');
- let dashaState=null,selectedSection='calculations',chartState={type:'D1',style:'north',selected:1};
+ let dashaState=null,selectedSection='overview',chartState={type:'D1',style:'north',selected:1};
  let language='en',reviewed=null,report=null,displayName='',revision=0,pending=null,chartHandle=null,dashaHandle=null,exportHandle=null,traditionHandle=null,timeMachineHandle=null,sensitivityHandle=null,rulesHandle=null,advancedHandle=null,readingHandle=null;
  const root=el('section',undefined,'vedic-birth-app'),heading=el('h1'),intro=el('p'),gate=el('p',undefined,'vedic-gate');
  const languageLabel=el('label'),languageSelect=el('select');languageSelect.id='birth-language';
@@ -46,10 +46,10 @@ export function mountBirthApp(container,{now=()=>Date.now()}={}){
  const reviewButton=el('button');reviewButton.type='submit';const clearButton=el('button');clearButton.type='button';reviewButton.id='birth-calculate';clearButton.id='birth-clear';const formActions=el('div',undefined,'kundli-form-actions');formActions.append(reviewButton,clearButton);form.append(formActions);formPanel.append(form,accuracyNote);root.append(formPanel);
  const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const reviewRegion=el('section');reviewRegion.id='birth-review';const results=el('section');results.id='birth-results';root.append(status,reviewRegion,results);container.replaceChildren(root);
- const library=el('details',undefined,'saved-kundlis');library.id='saved-kundlis';library.setAttribute('aria-labelledby','saved-kundlis-title');root.insertBefore(library,formPanel);
+ const library=el('details',undefined,'saved-kundlis');library.id='saved-kundlis';library.setAttribute('aria-labelledby','saved-kundlis-title');formPanel.after(library);
  const birthplace=mountBirthplace(controls.query,controls.place,hint,{location:true});
  function stopResults(){chartHandle?.destroy();dashaHandle?.destroy();exportHandle?.destroy();traditionHandle?.destroy();timeMachineHandle?.destroy();sensitivityHandle?.destroy();rulesHandle?.destroy();advancedHandle?.destroy();readingHandle?.destroy();readingHandle=null;chartHandle=dashaHandle=exportHandle=traditionHandle=timeMachineHandle=sensitivityHandle=rulesHandle=advancedHandle=null;results.replaceChildren();}
- function invalidate(){dashaState=null;selectedSection='calculations';chartState={type:'D1',style:chartState.style,selected:1,body:null,compare:false,context:false};root.classList.remove('has-results');reviewButton.disabled=false;root.removeAttribute('aria-busy');revision++;clearTimeout(pending);pending=null;reviewed=report=null;reviewRegion.replaceChildren();stopResults();status.textContent='';}
+ function invalidate(){dashaState=null;selectedSection='overview';chartState={type:'D1',style:chartState.style,selected:1,body:null,compare:false,context:false};root.classList.remove('has-results');reviewButton.disabled=false;root.removeAttribute('aria-busy');revision++;clearTimeout(pending);pending=null;reviewed=report=null;reviewRegion.replaceChildren();stopResults();status.textContent='';}
  function errorText(code){const t=locale(language);return code==='OUT_OF_RANGE'?t.outOfRange:code==='UNSTABLE_BIRTH_TIME'?t.unstable:t.error;}
  function placeholder(){controls.place.replaceChildren(el('option',locale(language).choose));controls.place.options[0].value='';}
  function updateAccuracy(){const unknown=accuracy.value==='unknown',approximate=accuracy.value==='approximate';

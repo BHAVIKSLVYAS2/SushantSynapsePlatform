@@ -1,7 +1,7 @@
 import {freeze} from '../../../packages/vedic/diagnostics.mjs';
 import {bodyName} from './locale.mjs';
 import {composeEveryday} from './rashifal-everyday.mjs';
-import {composeRashifalStory} from './rashifal-story.mjs';
+import {composeRashifalStory,composeDailyFocus} from './rashifal-story.mjs';
 
 export const outlookModel=freeze({id:'calculated-transit-outlook-4',
  scope:'Project-authored practical interpretation of calculated general Moon-sign transits; not classical life-event prose, a personal forecast or a probability model.'});
@@ -51,7 +51,7 @@ export const outlookText={
 };
 
 for(const [language,boundary]of Object.entries({en:time=>`Around ${time}, the reading becomes less settled near a change. Give yourself room to pause and reassess rather than rushing to a conclusion.`,hi:time=>`लगभग ${time} पर बदलाव के पास पाठ कम स्पष्ट होता है। जल्द निष्कर्ष निकालने के बजाय रुककर फिर विचार करने की जगह रखें।`,gu:time=>`લગભગ ${time}એ ફેરફાર પાસે લખાણ ઓછું સ્પષ્ટ થાય છે. ઉતાવળે નિષ્કર્ષ કાઢવાને બદલે થોભીને ફરી વિચારવાની જગ્યા રાખો.`}))outlookText[language].boundary=boundary;
-export function composeOutlook({grahas,timeline,language}){
+export function composeOutlook({grahas,timeline,language,periodKind,previous,earlier}){
  const t=outlookText[language],moon=grahas.find(g=>g.body==='Moon'),c=moon.counts;
  const mood=c.uncertain||c['rule-unresolved']?'uncertain':c.supportive===moon.sampleCount?'supportive':c.supportive?'mixed':c.obstructed?'obstructed':'neutral';
  const others=grahas.filter(g=>!['Moon','Rahu','Ketu'].includes(g.body));
@@ -69,7 +69,7 @@ export function composeOutlook({grahas,timeline,language}){
  }
  const meaningfulChange=timeline.status==='available'&&change&&change.affected.some(a=>a.body==='Moon'&&Object.hasOwn(t.turns,a.fromStatus)&&Object.hasOwn(t.turns,a.toStatus));
  const everyday=composeRashifalStory({base:composeEveryday({moon,mood,language}),grahas,mood,language,timing:meaningfulChange?timing:null});
- return freeze({modelId:outlookModel.id,mood,everyday,headline:t[mood][0],paragraphs:[t[mood][1],kind==='quiet'?t.quiet:t[kind](names),timing],
+ return freeze({modelId:outlookModel.id,mood,everyday,dailyFocus:periodKind==='daily'?composeDailyFocus(moon,language,previous,grahas,earlier):null,headline:t[mood][0],paragraphs:[t[mood][1],kind==='quiet'?t.quiet:t[kind](names),timing],
   trace:{moonCounts:c,focusKind:kind,focusBodies:focus.map(g=>g.body),timingUtc:timeline.status==='available'?event?.utcInstant??null:null,timingKind:timeline.status==='available'?event?.kind??null:null,timelineStatus:timeline.status},
   scope:outlookModel.scope});
 }

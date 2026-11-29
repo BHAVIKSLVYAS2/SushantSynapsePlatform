@@ -300,3 +300,7 @@ body.has-platform-shell[data-ui-app=japseva] #practice-back,body.has-platform-sh
 #main #client-create>summary{min-height:44px;align-content:center}
 #main #client-create[open]{grid-column:1/-1;grid-row:auto;order:-1}
 #main .setup-grid:has(#client-create[open]) #sankalp-form>label:first-of-type{grid-column:1/-1;grid-row:auto}
+
+#main .practice-entry-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#main #resume-practice{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on-accent)}
+#main #resume-practice:not([hidden])+#new-sankalp{background:var(--ui-solid);border-color:var(--ui-edge);color:var(--ui-ink)}

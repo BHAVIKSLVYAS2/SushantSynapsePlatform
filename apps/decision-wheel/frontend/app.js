@@ -1,5 +1,6 @@
 // Fullscreen is optional: a slow helper must not delay drawing the wheel.
 ﻿import {parseOptions,chooseIndex,landingRotation,presets} from './engine.mjs';
+import {copyOrShareText, selectCopyText} from '/shared/share-text.mjs';
 const $=s=>document.querySelector(s),svgNS='http://www.w3.org/2000/svg',motion=matchMedia('(prefers-reduced-motion: reduce)');
 $('#theme').outerHTML=window.SynapseTheme.control('id="theme"');
 function theme(){document.documentElement.dataset.theme=window.SynapseTheme.read();}
@@ -86,8 +87,10 @@ document.querySelectorAll('[data-preset]').forEach(button=>button.onclick=()=>{i
 $('#clear-history').onclick=()=>{history=[];renderHistory();$('#spin').focus();};
 $('#share').onclick=async()=>{
  if(!result||spinning)return;const text=`Picksy\n${result.title}\n${result.last?'Remaining option':'Selected'}: ${result.value}\nCreated with Sushant Synapse · Picksy\nTry your own wheel: ${location.origin}/picksy`;
- try{if(navigator.share){await navigator.share({title:'Picksy',text});return;}if(navigator.clipboard){await navigator.clipboard.writeText(text);$('#status').textContent='Result copied. Paste it wherever you like.';return;}}catch(error){if(error.name==='AbortError')return;}
- $('#share-text').value=text;$('#share-fallback').hidden=false;$('#share-text').focus();$('#share-text').select();$('#status').textContent='Copy the message below to share your result.';
+ const selected=result,outcome=await copyOrShareText(text,{title:'Picksy'});
+ if(result!==selected||spinning||outcome==='shared'||outcome==='cancelled')return;
+ if(outcome==='copied'){$('#status').textContent='Result copied. Paste it wherever you like.';return;}
+ $('#share-fallback').hidden=false;selectCopyText($('#share-text'),text);$('#status').textContent='Copy the message below to share your result.';
 };
 $('#options').value=presets.lunch.join('\n');update();renderHistory();
 const listTools=document.createElement('fieldset');

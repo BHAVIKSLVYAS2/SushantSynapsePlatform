@@ -1,5 +1,5 @@
 import {romanize,gujaratiScript} from './script-aids.mjs';
-import {cleanReadingText} from './chapter-meanings.mjs';
+import {cleanReadingText} from './script-aids.mjs';
 
 const copy={
  en:{roman:'Roman',gujarati:'Gujarati',meaning:'Meaning',hindi:'Meaning · Hindi',note:'Roman and Gujarati are script-based reading aids, not translations or a recording. Vedic pitch accents and teacher pronunciation review are not included.'},

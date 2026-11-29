@@ -1,4 +1,4 @@
-import {bodyName} from './locale.mjs';
+import {bodyName,signName} from './locale.mjs';
 import {transitReadingBasis} from './planet-reading.mjs';
 // Authored interpretations of existing calculated states. No random/date-based prose.
 const copy={
@@ -50,4 +50,87 @@ export function composeRashifalStory({base,grahas,mood,language,timing=null}){
  const planetaryBasis=transitReadingBasis(grahas,language,['Moon',...(pattern==='uncertain'?[]:[support?.body,block?.body])]);
  return {...base,modelId:'coherent-transit-reading-4',headline,summary,paragraphs:[summary,bridge],planetaryBasis,rhythm:takeaway,takeawayLabel:t.takeaway,timing:timing?{title:t.timing,text:timing}:null,
   narrative:{pattern,supportBody:pattern==='uncertain'?null:support?.body??null,obstructedBody:pattern==='uncertain'?null:block?.body??null}};
+}
+
+const dailyCopy={
+ en:{
+  basis:(time,sign,house)=>`At ${time} IST, the Moon is in ${sign}, house ${house} from your Moon sign.`,
+  shift:(time,action,anchor,sign)=>`The ${time} IST reading places the Moon in ${sign}, a different sign from the ${anchor} observation. ${action}`
+ },
+ hi:{
+  basis:(time,sign,house)=>`${time} बजे (IST) की गणना में चंद्रमा ${sign} राशि में है, आपकी चंद्र राशि से भाव ${house} में।`,
+  shift:(time,action,anchor,sign)=>`${time} बजे की गणना में चंद्रमा ${sign} राशि में है। ${anchor} बजे की गणना में राशि अलग है। ${action}`
+ },
+ gu:{
+  basis:(time,sign,house)=>`${time} વાગ્યાની (IST) ગણતરીમાં ચંદ્ર ${sign} રાશિમાં છે, તમારી ચંદ્ર રાશિથી ભાવ ${house}માં.`,
+  shift:(time,action,anchor,sign)=>`${time} વાગ્યાની ગણતરીમાં ચંદ્ર ${sign} રાશિમાં છે. ${anchor} વાગ્યાની ગણતરીમાં રાશિ જુદી છે. ${action}`
+ }
+};
+
+const followUp={
+ en:['Put the first step on your calendar and ask for any help you need.','Review one recurring expense and decide what to keep.','Follow up on the one message that needs a clear answer.','Agree who will handle one household task and when.','Share one draft and ask for feedback on a specific point.','Review what is still open and move one task to a realistic date.','Write down what each person agreed to do next.','Confirm the due date and who is responsible for a shared payment.','Try one suggestion you received and see what you learn.','Check with the person waiting on your work and agree on the next handoff.','Confirm a time or next step with the person you contacted.','Protect a short break and move one flexible task out of it.'],
+ hi:['पहला कदम कैलेंडर में लिखें और ज़रूरत हो तो मदद माँगें।','एक नियमित खर्च देखें और तय करें कि उसे जारी रखना है या नहीं।','जिस संदेश का जवाब ज़रूरी है, उस पर दोबारा बात करें।','घर के एक काम पर तय करें कि उसे कौन और कब करेगा।','अपना मसौदा साझा करें और किसी एक बात पर राय माँगें।','बचे काम देखें और एक काम के लिए सही तारीख तय करें।','लिख लें कि आगे किसे क्या करना है।','साझा भुगतान की तारीख और ज़िम्मेदारी पक्की करें।','मिली हुई एक सलाह आज़माएँ और देखें कि उससे क्या सीखते हैं।','जिसे आपके काम का इंतज़ार है, उससे अगला कदम तय करें।','जिससे बात की थी, उसके साथ समय या अगला कदम पक्का करें।','थोड़ा आराम तय करें और उस समय से एक लचीला काम हटा दें।'],
+ gu:['પહેલું પગલું કેલેન્ડરમાં લખો અને જરૂર હોય તો મદદ માગો.','એક નિયમિત ખર્ચ તપાસો અને તેને ચાલુ રાખવો કે નહીં તે નક્કી કરો.','જે સંદેશનો જવાબ જરૂરી છે તેના વિશે ફરી પૂછો.','ઘરનું એક કામ કોણ અને ક્યારે કરશે તે નક્કી કરો.','મુસદ્દો મોકલો અને એક ચોક્કસ મુદ્દા પર અભિપ્રાય માગો.','બાકી કામ જુઓ અને એક કામ માટે યોગ્ય તારીખ નક્કી કરો.','આગળ કોણ શું કરશે તે લખી લો.','સહિયારી ચુકવણીની તારીખ અને જવાબદારી નક્કી કરો.','મળેલી એક સલાહ અજમાવો અને જુઓ કે શું શીખવા મળે છે.','જે તમારા કામની રાહ જુએ છે તેની સાથે આગળનું પગલું નક્કી કરો.','જેની સાથે વાત કરી હતી તેની સાથે સમય અથવા આગળનું પગલું નક્કી કરો.','થોડો આરામ નક્કી કરો અને એ સમયમાંથી એક લવચીક કામ હટાવો.']
+};
+const reviewActions={
+ en:['Check what moved forward, then write down the next step.','Check what was paid and what is still outstanding.','Check whether the arrangement worked for everyone involved.','Keep the break that helped and shorten one task that can wait.'],
+ hi:['देखें क्या आगे बढ़ा, फिर अगला कदम लिखें।','लिख लें कि कितना भुगतान हुआ और कितना बाकी है।','देखें कि तय व्यवस्था सभी के लिए काम आई या नहीं।','जिस विराम से फ़ायदा हुआ उसे रखें और टल सकने वाला काम छोटा करें।'],
+ gu:['શું આગળ વધ્યું તે જુઓ અને આગળનું પગલું નોંધો.','કેટલી ચુકવણી થઈ અને કેટલું બાકી છે તે નોંધો.','નક્કી કરેલી વ્યવસ્થા બધાને કામ આવી કે નહીં તે તપાસો.','જે વિરામથી ફાયદો થયો તે રાખો અને થોભી શકે એવું એક કામ ટૂંકું કરો.']
+};
+const reviewTopic=[0,1,2,2,0,0,2,1,0,0,2,3];
+const continuation={
+ en:{
+  title:planet=>`What changes with ${planet}`,
+  sign:(planet,before,after)=>`At noon, ${planet} is in ${after}. The previous noon placed it in ${before}.`,
+  status:(planet,before,after)=>`${planet}’s noon transit reading goes from ${before} to ${after}.`,
+  states:{supportive:'supportive',obstructed:'obstructed','outside-favorable':'neutral'}
+ },
+ hi:{
+  title:planet=>`${planet} के गोचर में क्या बदला`,
+  sign:(planet,before,after)=>`दोपहर की गणना में ${planet} ${after} राशि में है। पिछले दिन दोपहर यह ${before} राशि में था।`,
+  status:(planet,before,after)=>`दोपहर की गणना में ${planet} का गोचर पहले ${before} था, अब ${after} है।`,
+  states:{supportive:'अनुकूल',obstructed:'बाधित','outside-favorable':'सामान्य'}
+ },
+ gu:{
+  title:planet=>`${planet}ના ગોચરમાં શું બદલાયું`,
+  sign:(planet,before,after)=>`બપોરની ગણતરીમાં ${planet} ${after} રાશિમાં છે. આગલા દિવસે બપોરે તે ${before} રાશિમાં હતો.`,
+  status:(planet,before,after)=>`બપોરની ગણતરીમાં ${planet}નો ગોચર પહેલાં ${before} હતો, હવે ${after} છે.`,
+  states:{supportive:'અનુકૂળ',obstructed:'અવરોધિત','outside-favorable':'સામાન્ય'}
+ }
+};
+export function composeDailyFocus(moon,language,previous=[],grahas=[],earlier=[]){
+ const t=copy[language],text=dailyCopy[language];
+ const stable=moon.observations?.filter(sample=>!sample.nearBoundary&&t.actions[sample.relativeHouse-1])||[];
+ // Anchor the editorial focus to a real observation, including when noon is near a boundary.
+ const anchor=stable.find(sample=>sample.localTime==='12:00')||stable[Math.floor(stable.length/2)];
+ if(!anchor)return null;
+ const house=anchor.relativeHouse;
+ const other=stable.find(sample=>sample.relativeHouse!==house);
+ const priorMoon=previous.find(row=>row.body==='Moon'&&!row.nearBoundary);
+ const continuing=anchor.localTime==='12:00'&&priorMoon?.relativeHouse===house;
+ const reviewing=continuing&&earlier.some(row=>row.body==='Moon'&&!row.nearBoundary&&row.relativeHouse===house);
+ const phrases=continuation[language];
+ let change=null;
+ if(continuing){
+  for(const body of ['Mercury','Venus','Mars','Jupiter','Saturn','Sun']){
+   const now=grahas.find(g=>g.body===body)?.observations.find(o=>o.localTime==='12:00'&&!o.nearBoundary);
+   const prior=previous.find(o=>o.body===body&&!o.nearBoundary);
+   if(!now||!prior)continue;
+   const planet=bodyName(body,language);
+   if(now.rashi!==prior.rashi){
+    change={planet,comparison:phrases.sign(planet,signName(prior.rashi,language),signName(now.rashi,language))};
+    break;
+   }
+   const before=phrases.states[prior.status],after=phrases.states[now.status];
+   if(!change&&before&&after&&before!==after)change={planet,comparison:phrases.status(planet,before,after)};
+  }
+ }
+ return {
+  headline:change?phrases.title(change.planet):t.headlines[house-1][continuing?1:0],
+  action:reviewing?reviewActions[language][reviewTopic[house-1]]:(continuing?followUp[language]:t.actions)[house-1],
+  comparison:change?.comparison||null,
+  basis:text.basis(anchor.localTime,signName(anchor.rashi,language),house),
+  shift:other?text.shift(other.localTime,t.actions[other.relativeHouse-1],anchor.localTime,signName(other.rashi,language)):null,
+  house,sampledAt:anchor.utcInstant
+ };
 }

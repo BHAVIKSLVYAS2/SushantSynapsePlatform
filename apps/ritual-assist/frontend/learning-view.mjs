@@ -1,10 +1,7 @@
-import {readingPacks,readingRights,mountReader} from './readings.mjs';
-import {learningFor} from './learning-content.mjs';
+import {downloadWithLink} from '/shared/download.mjs';
+import {readingPacks,mountReader} from './readings.mjs';
+import {learningFor,learningText} from './learning-content.mjs';
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
-export function learningText(guide,language){
- const content=learningFor(guide),hi=language==='hi';
- return [guide.title[language],hi?'चरण, मंत्र और भावार्थ':'Steps, prayers and meanings',content.sequenceTitle[language],content.note[language],'',...content.steps.flatMap((s,i)=>[(i+1)+'. '+s.title[language],s.body[language], '']),...content.prayers.flatMap(prayer=>[prayer.title[language],prayer.sanskrit,prayer.iast,prayer.meaning[language],prayer.use[language],'']),...(readingPacks[guide.id]?[readingPacks[guide.id].title[language],readingPacks[guide.id].note[language],...readingPacks[guide.id].chapters.flatMap(c=>[c.title[language],c.body[language], '']),readingRights[language]]:[]),'Sushant Synapse · Ritual Assist'].join('\n');
-}
 export function renderLearning(parent,{guide,language,onChoose}){
  const hi=language==='hi',content=learningFor(guide),text=(en,hin)=>hi?hin:en;parent.replaceChildren();
 
@@ -27,6 +24,6 @@ export function renderLearning(parent,{guide,language,onChoose}){
   const meaning=node('p',prayer.meaning[language]);meaning.lang=language;const verse=prayer.source==='offering'?'Bhagavad Gita 9.26':prayer.source==='self'?'Bhagavad Gita 2.20':null;
   card.append(sanskrit,iast,meaning,node('p',prayer.use[language],'fine'));if(verse)card.append(node('p',verse,'learning-citation'));sections.mantras.append(card);
  }
- const download=node('button',text('Download learning notes','सीखने के नोट डाउनलोड करें'));download.type='button';download.className='learning-download';download.onclick=()=>{const url=URL.createObjectURL(new Blob(['\uFEFF'+learningText(guide,language)],{type:'text/plain;charset=utf-8'})),a=node('a');a.href=url;a.download='ritual-learning-'+guide.id+'-'+language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);};parent.append(download);
+ const download=node('button',text('Download learning notes','सीखने के नोट डाउनलोड करें'));download.type='button';download.className='learning-download';download.onclick=()=>downloadWithLink(new Blob(['\uFEFF'+learningText(guide,language)],{type:'text/plain;charset=utf-8'}),'ritual-learning-'+guide.id+'-'+language+'.txt');parent.append(download);
  return {select(id){for(const key of Object.keys(sections)){const active=key===id;sections[key].hidden=!active;buttons[key].setAttribute('aria-selected',String(active));buttons[key].tabIndex=active?0:-1;}}};
 }

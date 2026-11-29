@@ -1,5 +1,6 @@
 // Classical texts are public domain. Meanings and learning notes are original.
 // Source-text checks are documented in docs/RITUAL_LEARNING_REVIEW_2026-10-31.md.
+import {readingPacks,readingRights} from './readings.mjs';
 const p=(en,hi)=>({en,hi});
 export const reviewedOn='2026-10-31';
 export const learningSources={
@@ -63,4 +64,9 @@ export function learningFor(guide){
  const steps=guide.id==='daily-puja'?homeSteps:guide.id==='ganesh-puja'?ganeshaSteps:guide.id==='lakshmi-puja'?lakshmiSteps:guide.steps.map((body,i)=>({title:p('Preparation step '+(i+1),'तैयारी का चरण '+(i+1)),body}));
  const sourceIds=[...new Set([...(simple?[guide.id==='daily-puja'?'home':guide.id==='ganesh-puja'?'ganesha':'lakshmi']:[]),...ids.map(id=>prayers[id].source)])];
  return {mode:remembrance?'remembrance':simple?'home':'guided',note,sequenceTitle,steps,prayers:ids.map(id=>({id,...prayers[id]})),sources:sourceIds.map(id=>({id,...learningSources[id]})),reviewedOn};
+}
+
+export function learningText(guide,language){
+ const content=learningFor(guide),hi=language==='hi';
+ return [guide.title[language],hi?'चरण, मंत्र और भावार्थ':'Steps, prayers and meanings',content.sequenceTitle[language],content.note[language],'',...content.steps.flatMap((s,i)=>[(i+1)+'. '+s.title[language],s.body[language], '']),...content.prayers.flatMap(prayer=>[prayer.title[language],prayer.sanskrit,prayer.iast,prayer.meaning[language],prayer.use[language],'']),...(readingPacks[guide.id]?[readingPacks[guide.id].title[language],readingPacks[guide.id].note[language],...readingPacks[guide.id].chapters.flatMap(c=>[c.title[language],c.body[language], '']),readingRights[language]]:[]),'Sushant Synapse · Ritual Assist'].join('\n');
 }

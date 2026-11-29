@@ -65,7 +65,7 @@ const BatchFeeStorage = (() => {
     }
     if (revision !== current.revision) throw new Error('Data changed in another tab. Refresh before saving again.');
     if (!current.state.profile && !['profile', 'sync'].includes(type)) throw new Error('Set up your academy first.');
-    const data = { id: requestId, type, input, day: today() };
+    const data = { id: requestId, type, input, day: today(), deferOneTime: true };
     const before = type === 'sync' ? JSON.stringify(current.state) : null;
     apply(current.state, data, data.day);
     if (before !== JSON.stringify(current.state)) {

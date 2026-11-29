@@ -13,4 +13,4 @@ export function chapterMeaningPairs(chapter){
  if(!validateChapterMapping(chapter,entry))return null;
  return entry.pairs.map(pair=>({sanskrit:chapter.text.slice(pair.start,pair.end),meaning:{hi:pair.hi},reviewStatus:'ai-assisted'}));
 }
-export const cleanReadingText=text=>text.replace(/^thumb\|[^\n]*(?:\n|$)/gm,'').replace(/^_+\s*$/gm,'');
+export {cleanReadingText} from './script-aids.mjs';

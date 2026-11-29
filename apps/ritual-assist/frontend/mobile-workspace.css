@@ -1,4 +1,11 @@
 /* One task hierarchy across all three screens. Themes remain token-driven. */
+@media(max-width:600px){
+ body[data-ui-app=ritual-assist] main .ritual-task-header{gap:8px;padding:10px 0}
+ body[data-ui-app=ritual-assist] main .ritual-task-header h1{font-size:clamp(18px,5vw,22px);margin-bottom:4px}
+ body[data-ui-app=ritual-assist] main .ritual-calendar-icon{width:48px;height:48px;flex-basis:48px}
+ body[data-ui-app=ritual-assist] main .ritual-task-tabs{margin-bottom:10px}
+ body[data-ui-app=ritual-assist] .observance-form>h2,body[data-ui-app=ritual-assist] #form-title{margin-bottom:8px}
+}
 body[data-ui-app=ritual-assist] #observance-output{scroll-margin-top:150px}
 body[data-ui-app=ritual-assist] .observance-result-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin:4px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 body[data-ui-app=ritual-assist] .observance-result-tabs button{min-height:48px;padding:10px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
