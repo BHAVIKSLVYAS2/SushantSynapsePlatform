@@ -62,7 +62,7 @@ Teacher workload|शिक्षक का कार्यभार|શિક્
 Based on your allocations and available teaching slots. Holiday annotations do not change recurring workload.|आवंटन और उपलब्ध समय पर आधारित। छुट्टी की टिप्पणियाँ नियमित कार्यभार नहीं बदलतीं।|ફાળવણી અને ઉપલબ્ધ સમય પર આધારિત. રજાની નોંધ નિયમિત કાર્યભાર બદલતી નથી.
 Creates an optional, dated cover sheet using qualified, available teachers. The weekly timetable stays unchanged. Review suggestions before sharing; uncovered lessons are clearly marked.|योग्य उपलब्ध शिक्षकों से वैकल्पिक, तारीख वाली प्रतिस्थापन सूची बनती है। साप्ताहिक सारणी नहीं बदलती। साझा करने से पहले सुझाव देखें; बिना शिक्षक के पाठ स्पष्ट हैं।|લાયક ઉપલબ્ધ શિક્ષકોથી વૈકલ્પિક, તારીખવાળી અવેજી યાદી બને છે. સાપ્તાહિક સમયપત્રક બદલાતું નથી. શેર કરતાં પહેલાં સૂચનો જુઓ; શિક્ષક વિનાના પાઠ સ્પષ્ટ છે.
 `,m=Object.freeze(Object.fromEntries(S.trim().split(`
-`).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete planning interface translation");return[e[0],e.slice(1)]})));var k=`
+`).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete planning interface translation");return[e[0],e.slice(1)]})));var v=`
 60 SECONDS|60 सेकंड|60 સેકન્ડ
 Turn over two cards and find six matching pairs. “Minute” is a little break, not a time limit.|दो पत्ते पलटकर छह जोड़ियाँ खोजें। “Minute” छोटे विराम का नाम है, समय सीमा नहीं।|બે પત્તાં ફેરવી છ જોડીઓ શોધો. “Minute” નાનો વિરામ છે, સમયમર્યાદા નહીં.
 Picksy · Free to use · Sushant Synapse|Picksy · मुफ़्त उपयोग · Sushant Synapse|Picksy · મફત વાપરો · Sushant Synapse
@@ -209,8 +209,8 @@ on lines|इन पंक्तियों में|આ લીટીઓમા�
 Remove or rename repeats. Each unique option gets one equal slice.|दोहराव हटाएँ या नाम बदलें। हर अलग विकल्प का समान हिस्सा है।|પુનરાવર્તન કાઢો કે નામ બદલો. દરેક જુદા વિકલ્પનો સરખો ભાગ છે.
 Edit the list, then spin again.|सूची बदलें, फिर घुमाएँ।|યાદી બદલો, પછી ફરી ફેરવો.
 Keep the list to 4,096 characters or fewer.|सूची अधिकतम 4,096 अक्षर की रखें।|યાદી વધુમાં વધુ 4,096 અક્ષરની રાખો.
-`,g=Object.freeze(Object.fromEntries(k.trim().split(`
-`).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete workflow interface translation");return[e[0],e.slice(1)]})));var v=`
+`,g=Object.freeze(Object.fromEntries(v.trim().split(`
+`).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete workflow interface translation");return[e[0],e.slice(1)]})));var k=`
 Filters|फ़िल्टर|ફિલ્ટર
 New game|नया खेल|નવી રમત
 Options|विकल्प|વિકલ્પો
@@ -349,7 +349,7 @@ Finish the entries to see the split.|बँटवारा देखने क�
 Add everyone's name and a valid expense amount.|सभी के नाम और सही खर्च राशि भरें।|બધાનાં નામ અને યોગ્ય ખર્ચની રકમ ભરો.
 Expenses are shared equally by everyone unless you change who shares them.|खर्च सभी में बराबर बँटता है; आप साझा करने वाले बदल सकते हैं।|ખર્ચ બધા વચ્ચે સરખો વહેંચાય છે; તમે વહેંચનારા બદલી શકો છો.
 Add names and an expense to get started.|शुरू करने के लिए नाम और एक खर्च जोड़ें।|શરૂ કરવા નામ અને એક ખર્ચ ઉમેરો.
-Names and expenses stay in this tab. Refresh clears them. No money is transferred.|नाम और खर्च इसी टैब में रहते हैं। रीफ़्रेश करने पर मिटते हैं। पैसे नहीं भेजे जाते।|નામ અને ખર્ચ આ ટેબમાં રહે છે. રિફ્રેશ કરતાં ભૂંસાઈ જાય છે. પૈસા મોકલાતા નથી.
+Your draft is saved in this browser. No money is transferred.|आपका ड्राफ़्ट इसी ब्राउज़र में सहेजा जाता है। पैसे नहीं भेजे जाते।|તમારો ડ્રાફ્ટ આ બ્રાઉઝરમાં સચવાય છે. પૈસા મોકલાતા નથી.
 Add up to 100 expenses.|अधिकतम 100 खर्च जोड़ें।|વધુમાં વધુ 100 ખર્ચ ઉમેરો.
 Add up to 20 people.|अधिकतम 20 लोग जोड़ें।|વધુમાં વધુ 20 વ્યક્તિ ઉમેરો.
 Keep at least two people.|कम से कम दो लोग रखें।|ઓછામાં ઓછી બે વ્યક્તિ રાખો.
@@ -448,7 +448,7 @@ Digitally generated; not independently verified. Issuer is responsible for conte
 Save up to 10 organisation names and logos in this browser. Others using this browser profile can access them. Clearing site data removes them; signatures and recipients are not saved.|इस ब्राउज़र में अधिकतम 10 संस्था नाम और लोगो सहेजें। इस प्रोफ़ाइल के दूसरे उपयोगकर्ता इन्हें देख सकते हैं। साइट डेटा मिटाने पर हटते हैं; हस्ताक्षर और प्राप्तकर्ता सहेजे नहीं जाते।|આ બ્રાઉઝરમાં વધુમાં વધુ 10 સંસ્થાનાં નામ અને લોગો સાચવો. આ પ્રોફાઇલના અન્ય વપરાશકર્તા તે જોઈ શકે છે. સાઇટનો ડેટા સાફ કરતાં તે દૂર થાય છે; સહી અને પ્રાપ્તકર્તા સાચવાતા નથી.
 Import up to 20 recipients. CSV headings: recipient,description. The current design, organisation, signature and platform branding apply to every certificate. Details stay in this tab.|अधिकतम 20 प्राप्तकर्ता आयात करें। CSV शीर्षक: recipient,description। मौजूदा डिज़ाइन, संस्था, हस्ताक्षर और प्लेटफ़ॉर्म ब्रांड हर प्रमाणपत्र पर लागू हैं। विवरण इसी टैब में रहता है।|વધુમાં વધુ 20 પ્રાપ્તકર્તા આયાત કરો. CSV શીર્ષક: recipient,description. હાલની ડિઝાઇન, સંસ્થા, સહી અને પ્લેટફોર્મનું બ્રાન્ડિંગ દરેક પ્રમાણપત્ર પર લાગુ પડે છે. વિગતો આ ટેબમાં રહે છે.
 ♧ Certificate details stay in this tab. Organisation names and logos are stored in this browser only when you choose Save organisation.|♧ प्रमाणपत्र विवरण इसी टैब में रहता है। संस्था का नाम और लोगो केवल संस्था सहेजें चुनने पर इस ब्राउज़र में रहता है।|♧ પ્રમાણપત્રની વિગતો આ ટેબમાં રહે છે. સંસ્થાનું નામ અને લોગો માત્ર સંસ્થા સાચવો પસંદ કરતાં આ બ્રાઉઝરમાં રહે છે.
-`,d=Object.freeze({...Object.fromEntries(v.trim().split(`
+`,d=Object.freeze({...Object.fromEntries(k.trim().split(`
 `).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete public interface translation");return[e[0],e.slice(1)]})),...m,...g});var P=`
 Free for now · No login needed|फिलहाल मुफ़्त · लॉगिन की ज़रूरत नहीं|હાલ મફત · લૉગિનની જરૂર નથી
 Tournaments save in this browser only. Clearing browser data removes them. Download a backup to keep a copy. Live viewer links are unavailable in this version.|टूर्नामेंट केवल इसी ब्राउज़र में सहेजे जाते हैं। ब्राउज़र डेटा मिटाने पर ये भी मिट जाएँगे। एक कॉपी रखने के लिए बैकअप डाउनलोड करें। इस संस्करण में लाइव व्यूअर लिंक उपलब्ध नहीं हैं।|ટુર્નામેન્ટ ફક્ત આ બ્રાઉઝરમાં સાચવાય છે. બ્રાઉઝર ડેટા સાફ કરવાથી તે પણ દૂર થશે. નકલ રાખવા બેકઅપ ડાઉનલોડ કરો. આ સંસ્કરણમાં લાઇવ દર્શક લિંક ઉપલબ્ધ નથી.

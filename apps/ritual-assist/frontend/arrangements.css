@@ -67,7 +67,6 @@ body.ritual-landing .puja-checklist .item-edit{display:grid;place-items:center;w
 body.ritual-landing .puja-checklist .item-edit:hover{background:var(--soft);color:var(--accent)}
 body.ritual-landing .puja-checklist .checklist-action-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin:16px 0 8px}
 body.ritual-landing .puja-checklist .checklist-action-row button{width:auto;min-height:48px;margin:0;padding:8px 4px;font-size:12px;border-radius:10px;line-height:1.4}
-body.ritual-landing .puja-checklist .checklist-action-hint{font-size:11px;line-height:1.6;margin:6px 0 12px}
 body.ritual-landing .puja-checklist .checklist-saving{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:12px 0 0;padding:12px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
 body.ritual-landing .puja-checklist .checklist-settings{flex:1 1 100%;margin:0}
 body.ritual-landing #guide .checklist-guidance{margin:12px 0;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -76,4 +75,4 @@ body.ritual-landing .checklist-guidance .ritual-learning{box-shadow:none;margin:
 body.ritual-landing .checklist-guidance h3{font-size:15px}
 .item-editor .item-editor-actions{flex-wrap:wrap}
 .item-editor .item-remove{background:var(--surface);color:var(--text);border:1px solid var(--line)}
-@media print{.checklist-action-row,#undo-clear-checks,.checklist-action-hint,.item-edit,.checklist-guidance{display:none!important}}
+@media print{.checklist-action-row,#undo-clear-checks,.item-edit,.checklist-guidance{display:none!important}}

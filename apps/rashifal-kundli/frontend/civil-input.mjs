@@ -7,16 +7,16 @@ const copy={
 };
 const digits=value=>value.replace(/[०-९૦-૯]/g,c=>String(c.charCodeAt(0)-(c>='૦'?0xae6:0x966)));
 const pad=value=>String(value).padStart(2,'0');
-export function installCivilInputs(root){
+export function installCivilInputs(root,{showDateExample=true}={}){
  const widgets=[...root.querySelectorAll('input[type=date],input[type=time]')].map(input=>{
-  const date=input.type==='date',old=input.parentElement,caption=old.firstChild;
+  const date=input.type==='date',hasHelp=!date||showDateExample,old=input.parentElement,caption=old.firstChild;
   const box=document.createElement('fieldset'),legend=document.createElement('legend'),row=document.createElement('div'),help=document.createElement('p');
-  box.className='civil-input';row.className='civil-input-row';help.className='civil-input-help';help.id=input.id+'-help';legend.append(caption);box.append(legend,row,help,input);old.replaceWith(box);
+  box.className='civil-input';row.className='civil-input-row';help.className='civil-input-help';help.id=input.id+'-help';legend.append(caption);box.append(legend,row);if(hasHelp)box.append(help);box.append(input);old.replaceWith(box);
   input.type='hidden';const fields={},labels={};let language='en',writing=false;
   for(const key of date?['day','month','year']:['hour','minute','period']){
    const label=document.createElement('label'),span=document.createElement('span'),control=document.createElement(key==='month'||key==='period'?'select':'input');
    control.id=input.id+'-'+key;label.htmlFor=control.id;label.append(span,control);row.append(label);fields[key]=control;labels[key]=span;
-   control.setAttribute('aria-describedby',help.id);control.autocomplete='off';
+   if(hasHelp)control.setAttribute('aria-describedby',help.id);control.autocomplete='off';
    if(control.tagName==='INPUT'){control.type='text';control.inputMode='numeric';control.maxLength=key==='year'?4:2;control.pattern=key==='year'?'[0-9]{4}':'[0-9]{1,2}';control.placeholder=key==='year'?'YYYY':key==='day'?'DD':key==='minute'?'00':'hh';}
    else{const empty=new Option('', '');control.append(empty);for(let n=1;n<=(key==='month'?12:2);n++)control.append(new Option(key==='period'?(n===1?'AM':'PM'):'',key==='period'?(n===1?'AM':'PM'):String(n)));}
   }

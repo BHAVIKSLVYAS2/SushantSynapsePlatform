@@ -140,7 +140,7 @@ Finish the entries to see the split.|बँटवारा देखने क�
 Add everyone's name and a valid expense amount.|सभी के नाम और सही खर्च राशि भरें।|બધાનાં નામ અને યોગ્ય ખર્ચની રકમ ભરો.
 Expenses are shared equally by everyone unless you change who shares them.|खर्च सभी में बराबर बँटता है; आप साझा करने वाले बदल सकते हैं।|ખર્ચ બધા વચ્ચે સરખો વહેંચાય છે; તમે વહેંચનારા બદલી શકો છો.
 Add names and an expense to get started.|शुरू करने के लिए नाम और एक खर्च जोड़ें।|શરૂ કરવા નામ અને એક ખર્ચ ઉમેરો.
-Names and expenses stay in this tab. Refresh clears them. No money is transferred.|नाम और खर्च इसी टैब में रहते हैं। रीफ़्रेश करने पर मिटते हैं। पैसे नहीं भेजे जाते।|નામ અને ખર્ચ આ ટેબમાં રહે છે. રિફ્રેશ કરતાં ભૂંસાઈ જાય છે. પૈસા મોકલાતા નથી.
+Your draft is saved in this browser. No money is transferred.|आपका ड्राफ़्ट इसी ब्राउज़र में सहेजा जाता है। पैसे नहीं भेजे जाते।|તમારો ડ્રાફ્ટ આ બ્રાઉઝરમાં સચવાય છે. પૈસા મોકલાતા નથી.
 Add up to 100 expenses.|अधिकतम 100 खर्च जोड़ें।|વધુમાં વધુ 100 ખર્ચ ઉમેરો.
 Add up to 20 people.|अधिकतम 20 लोग जोड़ें।|વધુમાં વધુ 20 વ્યક્તિ ઉમેરો.
 Keep at least two people.|कम से कम दो लोग रखें।|ઓછામાં ઓછી બે વ્યક્તિ રાખો.
