@@ -473,7 +473,7 @@ Download cover CSV|व्यवस्था की CSV डाउनलोड क
 Export backup|बैकअप डाउनलोड करें|બૅકઅપ ડાઉનલોડ કરો
 Import backup|बैकअप लाएँ|બૅકઅપ લાવો
 Save institute & days|संस्थान और दिन सहेजें|સંસ્થા અને દિવસ સાચવો
-Make room for a great week|अच्छे सप्ताह की तैयारी करें|સારા અઠવાડિયાની તૈયારી કરો
+Institute schedule|संस्था की समय-सारणी|સંસ્થાનું સમયપત્રક
 Start with your institute and its working days.|अपने संस्थान और उसके काम के दिनों से शुरू करें।|તમારી સંસ્થા અને તેના કામના દિવસોથી શરૂ કરો.
 Mon|सोम|સોમ
 Tue|मंगल|મંગળ
@@ -884,8 +884,6 @@ Clear search|खोज हटाएँ|શોધ સાફ કરો
 Comfortable|सहज|સહજ
 Large|बड़ा|મોટું
 Extra large|बहुत बड़ा|ખૂબ મોટું
-LESS ADMIN. MORE LEARNING.|कम प्रशासन। अधिक सीखना।|ઓછું વહીવટ. વધુ શીખવું.
-A well-planned week starts here.|सुव्यवस्थित सप्ताह की शुरुआत यहाँ।|સુવ્યવસ્થિત અઠવાડિયાની શરૂઆત અહીં.
 No login. Your device. Your timetable.|बिना लॉगिन। आपका उपकरण। आपकी समय-सारणी।|લૉગિન વગર. તમારું ઉપકરણ. તમારું સમયપત્રક.
 Saved locally as you work|काम करते ही उपकरण पर सुरक्षित|કામ કરતાં જ ઉપકરણ પર સાચવેલું
 Help, browser storage & sample document|मदद, ब्राउज़र स्टोरेज और उदाहरण|મદદ, બ્રાઉઝર સંગ્રહ અને ઉદાહરણ

@@ -11,6 +11,16 @@ test('setup steps fit narrow screens and keep all six steps available',async({pa
  await page.goto(base+'/timetable-lite');
  for(const width of [320,390,768,1440])for(const theme of ['light','dark']){await page.setViewportSize({width,height:900});await setTheme(page,theme);await expect(page.locator('#steps button')).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.setViewportSize({width:320,height:900});await page.locator('#steps').screenshot({path:'.publish/ui-ux-audit/timetable-steps-after.png'});
+ const builder=page.locator('#period-builder'),notice=page.locator('#period-build-note');
+ await expect(notice).toBeHidden();
+ for(const field of ['lunchStart','lunchEnd','breakStart','breakEnd'])await builder.locator('[name='+field+']').fill('');
+ await builder.locator('[name=end]').fill('09:30');await builder.getByRole('button',{name:'Build periods'}).click();
+ await expect(notice).toBeHidden();
+ for(const field of ['lunchStart','lunchEnd','breakStart','breakEnd'])await builder.locator('[name='+field+']').fill('');
+ await builder.locator('[name=end]').fill('09:40');page.once('dialog',dialog=>dialog.accept());
+ await builder.getByRole('button',{name:'Build periods'}).click();
+ await expect(notice).toBeVisible();await expect(notice).toContainText('Some periods are shorter than requested');
+
 });
 test('help and sample downloads preserve work; complete browser state survives reopening and backup restore',async({page,context})=>{
  page.on('dialog',d=>d.accept());await page.goto(base+'/timetable-lite');

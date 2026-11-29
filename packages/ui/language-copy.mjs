@@ -12,7 +12,7 @@ Export backup downloads the complete current setup and timetable as JSON. PDF an
 Download sample document provides fictional Sample Academy data: two classes, two subjects, two teachers, five working days, a break and 20 generated lessons. Downloading does not change your work. Export your own backup first, then use Import backup to open the sample JSON.|नमूना दस्तावेज़ में काल्पनिक Sample Academy के दो वर्ग, दो विषय, दो शिक्षक, पाँच कार्यदिवस, एक विराम और 20 पाठ हैं। डाउनलोड से आपका काम नहीं बदलता। पहले अपना बैकअप लें, फिर नमूना JSON आयात करें।|નમૂના દસ્તાવેજમાં કાલ્પનિક Sample Academyના બે વર્ગ, બે વિષય, બે શિક્ષક, પાંચ કામના દિવસ, એક વિરામ અને 20 પાઠ છે. ડાઉનલોડથી તમારું કામ બદલાતું નથી. પહેલાં તમારું બેકઅપ લો, પછી નમૂનાનું JSON આયાત કરો.
 If generation fails, check weekly totals, teacher availability, daily limits and double-period rules. A search-limit result does not prove the setup is impossible. Holidays annotate the selected calendar week; they do not cancel or reschedule recurring lessons.|सारणी न बने तो साप्ताहिक योग, शिक्षक उपलब्धता, दैनिक सीमा और दोहरे पीरियड के नियम जाँचें। खोज की सीमा आने से सेटअप असंभव सिद्ध नहीं होता। छुट्टियाँ चुने सप्ताह पर टिप्पणी हैं; वे नियमित पाठ रद्द या पुनर्निर्धारित नहीं करतीं।|સમયપત્રક ન બને તો સાપ્તાહિક સરવાળો, શિક્ષકની ઉપલબ્ધતા, દૈનિક મર્યાદા અને જોડિયા પિરિયડના નિયમ તપાસો. શોધની મર્યાદા આવવાથી સેટઅપ અશક્ય સાબિત થતો નથી. રજાઓ પસંદ કરેલા અઠવાડિયાની નોંધ છે; નિયમિત પાઠ રદ કે ફરી ગોઠવાતાં નથી.
 Create periods automatically, then edit individual rows below. Breaks are always protected.|पीरियड अपने-आप बनाएँ, फिर नीचे पंक्तियाँ बदलें। विराम हमेशा सुरक्षित रहते हैं।|પિરિયડ આપમેળે બનાવો, પછી નીચે પંક્તિઓ બદલો. વિરામ હંમેશાં સુરક્ષિત રહે છે.
-A period is shortened if it reaches a break or the end of the day. Review the rows before continuing.|विराम या दिन के अंत तक पहुँचने पर पीरियड छोटा होता है। आगे बढ़ने से पहले पंक्तियाँ जाँचें।|વિરામ કે દિવસના અંત સુધી પહોંચતાં પિરિયડ ટૂંકો થાય છે. આગળ વધતાં પહેલાં પંક્તિઓ તપાસો.
+Some periods are shorter than requested to fit around breaks or the end of the day. Review the times below.|कुछ पीरियड विराम या दिन के अंत के कारण छोटे हैं। नीचे समय जाँचें।|વિરામ અથવા દિવસના અંતને કારણે કેટલાક પિરિયડ ટૂંકા છે. નીચે સમય તપાસો.
 Holidays annotate the selected calendar week. Your recurring weekly timetable stays intact.|छुट्टियाँ चुने सप्ताह पर नोट हैं। नियमित साप्ताहिक सारणी नहीं बदलती।|રજાઓ પસંદ કરેલા અઠવાડિયાની નોંધ છે. નિયમિત સાપ્તાહિક સમયપત્રક બદલાતું નથી.
 Your classes & batches|आपकी कक्षाएँ और बैच|તમારા વર્ગ અને બેચ
 From Class 6-A to NEET Morning. Use the names that work for you.|कक्षा 6-A से NEET Morning तक। अपने अनुसार नाम रखें।|વર્ગ 6-Aથી NEET Morning સુધી. તમારા અનુકૂળ નામ રાખો.
@@ -62,7 +62,7 @@ Teacher workload|शिक्षक का कार्यभार|શિક્
 Based on your allocations and available teaching slots. Holiday annotations do not change recurring workload.|आवंटन और उपलब्ध समय पर आधारित। छुट्टी की टिप्पणियाँ नियमित कार्यभार नहीं बदलतीं।|ફાળવણી અને ઉપલબ્ધ સમય પર આધારિત. રજાની નોંધ નિયમિત કાર્યભાર બદલતી નથી.
 Creates an optional, dated cover sheet using qualified, available teachers. The weekly timetable stays unchanged. Review suggestions before sharing; uncovered lessons are clearly marked.|योग्य उपलब्ध शिक्षकों से वैकल्पिक, तारीख वाली प्रतिस्थापन सूची बनती है। साप्ताहिक सारणी नहीं बदलती। साझा करने से पहले सुझाव देखें; बिना शिक्षक के पाठ स्पष्ट हैं।|લાયક ઉપલબ્ધ શિક્ષકોથી વૈકલ્પિક, તારીખવાળી અવેજી યાદી બને છે. સાપ્તાહિક સમયપત્રક બદલાતું નથી. શેર કરતાં પહેલાં સૂચનો જુઓ; શિક્ષક વિનાના પાઠ સ્પષ્ટ છે.
 `,m=Object.freeze(Object.fromEntries(S.trim().split(`
-`).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete planning interface translation");return[e[0],e.slice(1)]})));var k=`
+`).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete planning interface translation");return[e[0],e.slice(1)]})));var v=`
 60 SECONDS|60 सेकंड|60 સેકન્ડ
 Turn over two cards and find six matching pairs. “Minute” is a little break, not a time limit.|दो पत्ते पलटकर छह जोड़ियाँ खोजें। “Minute” छोटे विराम का नाम है, समय सीमा नहीं।|બે પત્તાં ફેરવી છ જોડીઓ શોધો. “Minute” નાનો વિરામ છે, સમયમર્યાદા નહીં.
 Picksy · Free to use · Sushant Synapse|Picksy · मुफ़्त उपयोग · Sushant Synapse|Picksy · મફત વાપરો · Sushant Synapse
@@ -209,8 +209,8 @@ on lines|इन पंक्तियों में|આ લીટીઓમા�
 Remove or rename repeats. Each unique option gets one equal slice.|दोहराव हटाएँ या नाम बदलें। हर अलग विकल्प का समान हिस्सा है।|પુનરાવર્તન કાઢો કે નામ બદલો. દરેક જુદા વિકલ્પનો સરખો ભાગ છે.
 Edit the list, then spin again.|सूची बदलें, फिर घुमाएँ।|યાદી બદલો, પછી ફરી ફેરવો.
 Keep the list to 4,096 characters or fewer.|सूची अधिकतम 4,096 अक्षर की रखें।|યાદી વધુમાં વધુ 4,096 અક્ષરની રાખો.
-`,g=Object.freeze(Object.fromEntries(k.trim().split(`
-`).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete workflow interface translation");return[e[0],e.slice(1)]})));var v=`
+`,g=Object.freeze(Object.fromEntries(v.trim().split(`
+`).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete workflow interface translation");return[e[0],e.slice(1)]})));var k=`
 Filters|फ़िल्टर|ફિલ્ટર
 New game|नया खेल|નવી રમત
 Options|विकल्प|વિકલ્પો
@@ -448,7 +448,7 @@ Digitally generated; not independently verified. Issuer is responsible for conte
 Save up to 10 organisation names and logos in this browser. Others using this browser profile can access them. Clearing site data removes them; signatures and recipients are not saved.|इस ब्राउज़र में अधिकतम 10 संस्था नाम और लोगो सहेजें। इस प्रोफ़ाइल के दूसरे उपयोगकर्ता इन्हें देख सकते हैं। साइट डेटा मिटाने पर हटते हैं; हस्ताक्षर और प्राप्तकर्ता सहेजे नहीं जाते।|આ બ્રાઉઝરમાં વધુમાં વધુ 10 સંસ્થાનાં નામ અને લોગો સાચવો. આ પ્રોફાઇલના અન્ય વપરાશકર્તા તે જોઈ શકે છે. સાઇટનો ડેટા સાફ કરતાં તે દૂર થાય છે; સહી અને પ્રાપ્તકર્તા સાચવાતા નથી.
 Import up to 20 recipients. CSV headings: recipient,description. The current design, organisation, signature and platform branding apply to every certificate. Details stay in this tab.|अधिकतम 20 प्राप्तकर्ता आयात करें। CSV शीर्षक: recipient,description। मौजूदा डिज़ाइन, संस्था, हस्ताक्षर और प्लेटफ़ॉर्म ब्रांड हर प्रमाणपत्र पर लागू हैं। विवरण इसी टैब में रहता है।|વધુમાં વધુ 20 પ્રાપ્તકર્તા આયાત કરો. CSV શીર્ષક: recipient,description. હાલની ડિઝાઇન, સંસ્થા, સહી અને પ્લેટફોર્મનું બ્રાન્ડિંગ દરેક પ્રમાણપત્ર પર લાગુ પડે છે. વિગતો આ ટેબમાં રહે છે.
 Certificate details stay in this tab.|प्रमाणपत्र विवरण इसी टैब में रहता है।|પ્રમાણપત્રની વિગતો આ ટેબમાં રહે છે.
-`,d=Object.freeze({...Object.fromEntries(v.trim().split(`
+`,d=Object.freeze({...Object.fromEntries(k.trim().split(`
 `).map(a=>{let e=a.split("|");if(e.length!==3||e.some(t=>!t))throw Error("Incomplete public interface translation");return[e[0],e.slice(1)]})),...m,...g});var P=`
 Free for now · No login needed|फिलहाल मुफ़्त · लॉगिन की ज़रूरत नहीं|હાલ મફત · લૉગિનની જરૂર નથી
 Tournaments save in this browser only. Clearing browser data removes them. Download a backup to keep a copy. Live viewer links are unavailable in this version.|टूर्नामेंट केवल इसी ब्राउज़र में सहेजे जाते हैं। ब्राउज़र डेटा मिटाने पर ये भी मिट जाएँगे। एक कॉपी रखने के लिए बैकअप डाउनलोड करें। इस संस्करण में लाइव व्यूअर लिंक उपलब्ध नहीं हैं।|ટુર્નામેન્ટ ફક્ત આ બ્રાઉઝરમાં સાચવાય છે. બ્રાઉઝર ડેટા સાફ કરવાથી તે પણ દૂર થશે. નકલ રાખવા બેકઅપ ડાઉનલોડ કરો. આ સંસ્કરણમાં લાઇવ દર્શક લિંક ઉપલબ્ધ નથી.
@@ -921,7 +921,7 @@ Download cover CSV|व्यवस्था की CSV डाउनलोड क
 Export backup|बैकअप डाउनलोड करें|બૅકઅપ ડાઉનલોડ કરો
 Import backup|बैकअप लाएँ|બૅકઅપ લાવો
 Save institute & days|संस्थान और दिन सहेजें|સંસ્થા અને દિવસ સાચવો
-Make room for a great week|अच्छे सप्ताह की तैयारी करें|સારા અઠવાડિયાની તૈયારી કરો
+Institute schedule|संस्था की समय-सारणी|સંસ્થાનું સમયપત્રક
 Start with your institute and its working days.|अपने संस्थान और उसके काम के दिनों से शुरू करें।|તમારી સંસ્થા અને તેના કામના દિવસોથી શરૂ કરો.
 Mon|सोम|સોમ
 Tue|मंगल|મંગળ
@@ -1332,8 +1332,6 @@ Clear search|खोज हटाएँ|શોધ સાફ કરો
 Comfortable|सहज|સહજ
 Large|बड़ा|મોટું
 Extra large|बहुत बड़ा|ખૂબ મોટું
-LESS ADMIN. MORE LEARNING.|कम प्रशासन। अधिक सीखना।|ઓછું વહીવટ. વધુ શીખવું.
-A well-planned week starts here.|सुव्यवस्थित सप्ताह की शुरुआत यहाँ।|સુવ્યવસ્થિત અઠવાડિયાની શરૂઆત અહીં.
 No login. Your device. Your timetable.|बिना लॉगिन। आपका उपकरण। आपकी समय-सारणी।|લૉગિન વગર. તમારું ઉપકરણ. તમારું સમયપત્રક.
 Saved locally as you work|काम करते ही उपकरण पर सुरक्षित|કામ કરતાં જ ઉપકરણ પર સાચવેલું
 Help, browser storage & sample document|मदद, ब्राउज़र स्टोरेज और उदाहरण|મદદ, બ્રાઉઝર સંગ્રહ અને ઉદાહરણ
