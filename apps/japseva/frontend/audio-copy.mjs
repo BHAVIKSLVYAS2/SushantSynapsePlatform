@@ -16,6 +16,7 @@ const copy={
  'Start auto play':['स्वतः सुनना शुरू करें','આપમેળે સાંભળવાનું શરૂ કરો'],
  'Pause auto play':['स्वतः सुनना रोकें','આપમેળે સાંભળવાનું થોભાવો'],
  'Reset audio count':['ऑडियो गिनती रीसेट करें','ઑડિયો ગણતરી ફરી શૂન્ય કરો'],
+ 'Listening count is shared across sankalps using this mantra. Japa is counted separately.':['इस मंत्र के संकल्पों में सुनने की गिनती साझा है। जप की गिनती अलग है।','આ મંત્રના સંકલ્પોમાં સાંભળવાની ગણતરી સહિયારી છે. જપની ગણતરી અલગ છે.'],
  'audio plays':['बार सुना','વખત સાંભળ્યું'],
  'One completed recording = one audio play.':['पूरी रिकॉर्डिंग सुनने पर एक बार गिना जाता है।','પૂર્ણ રેકોર્ડિંગ સાંભળતાં એક વખત ગણાય છે.'],
  'Audio plays are saved separately from your chanting count and do not complete client certificates. Playback pauses when you leave this page or switch sections.':['ऑडियो गिनती जप से अलग सहेजी जाती है और इससे ग्राहक का प्रमाणपत्र पूरा नहीं होता। पृष्ठ या अनुभाग बदलने पर सुनना रुक जाता है।','ઑડિયો ગણતરી જપથી અલગ સાચવાય છે અને તેનાથી ગ્રાહકનું પ્રમાણપત્ર પૂર્ણ થતું નથી. પાનું કે વિભાગ બદલતાં સાંભળવાનું અટકે છે.'],

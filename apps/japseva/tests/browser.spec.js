@@ -214,7 +214,7 @@ test('practice repeat audio survives counting and language changes without alter
  const panel=page.locator('#practice-audio'),audio=panel.locator('audio');await expect(audio).toHaveCount(1);await expect(page.locator('audio')).toHaveCount(1);
  await panel.locator('.practice-audio-settings>summary').click();await panel.getByLabel('Audio repeat target').fill('2');await audio.evaluate(a=>{window.practicePlayer=a;a.playbackRate=4;});
  await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(.2);
- await page.getByRole('button',{name:'\uff0b 1',exact:true}).click();await expect(page.locator('.practice-dial .count')).toHaveText('1 / 1,080');
+ await page.locator('.practice-dial').click();await expect(page.locator('.practice-dial .count')).toHaveText('1 / 1,080');
  expect(await audio.evaluate(a=>a===window.practicePlayer&&!a.paused)).toBe(true);
  await page.evaluate(()=>SynapseLanguage.set('gu'));expect(await audio.evaluate(a=>a===window.practicePlayer&&!a.paused)).toBe(true);await page.evaluate(()=>SynapseLanguage.set('en'));
  await expect(panel.locator('output')).toHaveText('2 / 2 audio plays',{timeout:30000});expect(await audio.evaluate(a=>a.paused)).toBe(true);await expect(page.locator('.practice-dial .count')).toHaveText('1 / 1,080');await expect(page.locator('#certificate')).toBeHidden();
@@ -225,7 +225,7 @@ test('separate request, ongoing and history views remain usable on phones with r
  await page.setViewportSize({width:320,height:740});await page.emulateMedia({reducedMotion:'reduce'});await create(page,1);
  await expect(page.locator('#setup')).toBeHidden();await expect(page.locator('.practice-card')).toHaveCount(1);
  await page.locator('[data-tab=history]').click();await expect(page.locator('.practice-card')).toHaveCount(0);await expect(page.getByText('No completed requests yet.',{exact:true})).toBeVisible();
- await page.locator('[data-tab=practice]').click();await page.locator('.request-open').click();await page.getByRole('button',{name:'＋ 1',exact:true}).click();
+ await page.locator('[data-tab=practice]').click();await page.locator('.request-open').click();await page.locator('.practice-dial').click();
  await expect(page.locator('[data-tab=history]')).toHaveAttribute('aria-pressed','true');await expect(page.getByRole('button',{name:'View completion certificate'})).toBeVisible();
  await page.locator('[data-tab=practice]').click();await expect(page.locator('.practice-card')).toHaveCount(0);
  await page.locator('[data-tab=new]').click();await expect(page.locator('#sankalp-form')).toBeVisible();await expect(page.locator('#sankalps')).toBeHidden();
@@ -256,7 +256,7 @@ test('no-login journey saves across reload, produces PDF and transfers backup to
  expect(errors).toEqual([]);expect(requests).toEqual([]);await page.locator('#certificate-canvas').screenshot({path:'.publish/japseva-certificate.png'});
 });
 test('stale tabs and malformed imports cannot overwrite saved counts',async({page})=>{
- await create(page,3);const other=await page.context().newPage();await other.goto(base+'/japseva');await expect(other.locator('.count')).toContainText('0');await other.evaluate(async()=>{window.old=await(await import('/japseva/storage.mjs')).read();});await page.getByRole('button',{name:'＋ 1',exact:true}).click();await expect(page.locator('.count')).toContainText('1');
+ await create(page,3);const other=await page.context().newPage();await other.goto(base+'/japseva');await expect(other.locator('.count')).toContainText('0');await other.evaluate(async()=>{window.old=await(await import('/japseva/storage.mjs')).read();});await page.locator('.practice-dial').click();await expect(page.locator('.count')).toContainText('1');
  const message=await other.evaluate(async()=>{const {write,command}=await import('/japseva/storage.mjs');try{await write(command(window.old,'/'+window.old.sankalps[0].id+'/count',{amount:1}),window.old.version);return 'saved';}catch(e){return e.message;}});expect(message).toContain('another tab');await other.close();await page.reload();await expect(page.locator('.count')).toContainText('1');
  await page.getByText('Browser storage & backups',{exact:true}).click();await page.locator('#import-backup').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":"not-japseva"}')});await expect(page.locator('#notice')).toContainText('Could not import');await page.reload();await expect(page.locator('.count')).toContainText('1');
 });
@@ -275,7 +275,7 @@ test('focused practice, search, mala setup and audited correction work on mobile
  await page.setViewportSize({width:390,height:844});await create(page,2);
  await page.locator('.platform-back').click();await expect(page.locator('.request-open')).toBeVisible();await expect(page.locator('.counter-actions')).toHaveCount(0);
  await page.getByRole('searchbox').fill('missing client');await expect(page.getByText('No matching requests.',{exact:true})).toBeVisible();await page.getByRole('searchbox').fill('Meera');await page.locator('.request-open').click();
- await page.getByRole('button',{name:'\uff0b 1',exact:true}).click();await page.getByRole('button',{name:'\uff0b 1',exact:true}).click();await expect(page.locator('[data-tab=history]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('.practice-dial').click();await page.locator('.practice-dial').click();await expect(page.locator('[data-tab=history]')).toHaveAttribute('aria-pressed','true');
  await page.getByRole('button',{name:'View completion certificate',exact:true}).click();await expect(page.locator('#certificate')).toBeVisible();await page.getByText('Correct an accidental count',{exact:true}).click();await page.getByLabel('Repetitions to remove').fill('1');await page.getByLabel('Reason for correction').fill('Accidental tap');page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Confirm correction'}).click();await expect(page.locator('.count')).toContainText('1 / 2');await expect(page.locator('#certificate')).toBeHidden();await expect(page.getByRole('button',{name:'View completion certificate'})).toHaveCount(0);
  await page.getByText('Count corrections',{exact:true}).click();await expect(page.locator('.history').first()).toContainText('Accidental tap');await page.reload();await page.locator('.request-open').click();await expect(page.locator('.count')).toContainText('1 / 2');
  for(const theme of ['light','dark']){await page.evaluate(t=>SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:'.publish/japseva-focus-'+theme+'.png',fullPage:true});}
@@ -299,18 +299,18 @@ test('Navagraha guides translate, filter and create a persistent client practice
  for(const query of ['navgrah','nav grah','Navagraha']){await page.locator('#mantra-search').fill(query);await expect(page.locator('#library article:visible')).toHaveCount(20);}
  await openGuide(page,'navagraha-surya');const card=page.locator('[data-mantra-id=navagraha-surya]');
  for(const language of ['en','hi','gu']){await page.evaluate(l=>SynapseLanguage.set(l),language);await expect(page.locator('#pronunciation-script')).toBeHidden();await expect(card.locator('.verse-pairs')).toBeVisible();await expect(card.locator('.reading-aid')).not.toBeEmpty();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
- await page.evaluate(()=>SynapseLanguage.set('en'));await card.locator('.library-use').click();await expect(page.locator('[name=mantraId]')).toHaveValue('navagraha-surya');await page.locator('#sankalp-form button').click();await page.getByRole('button',{name:'\uff0b 1',exact:true}).click();await page.reload();
+ await page.evaluate(()=>SynapseLanguage.set('en'));await card.locator('.library-use').click();await expect(page.locator('[name=mantraId]')).toHaveValue('navagraha-surya');await page.locator('#sankalp-form button').click();await page.locator('.practice-dial').click();await page.reload();
  const saved=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());const request=saved.sankalps.find(s=>s.mantraId==='navagraha-surya');expect(request.count).toBe(1);expect(request.mantra).toContain('सूर्याय');expect(saved.sankalps).toHaveLength(2);
  await page.locator('[data-tab=learn]').click();await page.locator('#mantra-search').fill('Dhanvantari');await openGuide(page,'gayatri-dhanvantari');
  await page.locator('[data-mantra-id=gayatri-dhanvantari] .library-use').click();await expect(page.locator('[name=mantraId]')).toHaveValue('gayatri-dhanvantari');
- await page.locator('#sankalp-form button').click();await page.getByRole('button',{name:'\uff0b 1',exact:true}).click();await page.reload();
+ await page.locator('#sankalp-form button').click();await page.locator('.practice-dial').click();await page.reload();
  const expanded=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());const newPractice=expanded.sankalps.find(s=>s.mantraId==='gayatri-dhanvantari');expect(newPractice.count).toBe(1);expect(newPractice.mantra).toContain('अमृतकलशहस्ताय');expect(expanded.sankalps).toHaveLength(3);
  await page.locator('[data-tab=learn]').click();await page.locator('#mantra-search').fill('Rudrabhishek');await expect(page.locator('#library article:visible')).toHaveCount(5);
  await openGuide(page,'rudram-namakam-opening');await expect(page.locator('[data-mantra-id=rudram-namakam-opening]')).toContainText('not the complete Shri Rudram');
  await openGuide(page,'rudra-invocation');const rudra=page.locator('[data-mantra-id=rudra-invocation]');
  for(const language of ['en','hi','gu']){await page.evaluate(l=>SynapseLanguage.set(l),language);await expect(rudra.locator('.reading-aid')).not.toBeEmpty();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.evaluate(()=>SynapseLanguage.set('en'));await rudra.locator('.library-use').click();await expect(page.locator('[name=mantraId]')).toHaveValue('rudra-invocation');
- await page.locator('#sankalp-form button').click();await page.getByRole('button',{name:'\uff0b 1',exact:true}).click();await page.reload();
+ await page.locator('#sankalp-form button').click();await page.locator('.practice-dial').click();await page.reload();
  const rudraState=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());expect(rudraState.sankalps.find(s=>s.mantraId==='rudra-invocation').count).toBe(1);expect(rudraState.sankalps).toHaveLength(4);
 });
 
@@ -326,11 +326,30 @@ test('complete Rudram reader covers both books, preserves chapter selection and 
  await page.evaluate(()=>{SynapseLanguage.set('en');SynapseTheme.write('light');});await chapter.selectOption('0');await page.locator('.book-reading-script select').selectOption('hi');await page.screenshot({path:'.publish/japseva-full-rudram-mobile.png',fullPage:true});
  const before=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());expect(before.sankalps).toHaveLength(1);expect(before.sankalps[0].count).toBe(0);
  await card.locator('.library-use').click();await expect(page.locator('[name=mantraId]')).toHaveValue('rudram-complete');await expect(page.locator('[name=mantra]')).toHaveJSProperty('readOnly',true);await expect(page.locator('[name=target]')).toHaveValue('1');await expect(page.locator('#target-unit option[value=malas]')).toHaveJSProperty('disabled',true);await page.locator('[name=target]').fill('2');await page.locator('#sankalp-form button').click();
- await expect(page.locator('.practice-card')).toContainText('2 complete recitations remaining');await expect(page.getByRole('button',{name:'＋ 1 mala · 108',exact:true})).toHaveCount(0);await page.locator('.mantra-disclosure>summary').click();await page.locator('.mantra-disclosure .chapter-reader select').first().selectOption('15');
- await page.getByRole('button',{name:'＋ 1',exact:true}).click();await expect(page.locator('.mantra-disclosure .chapter-reader select').first()).toHaveValue('15');await page.reload();
+ await expect(page.getByRole('button',{name:'Mark one paath complete'})).toBeVisible();await expect(page.locator('.practice-card')).toContainText('2 complete recitations remaining');await expect(page.getByRole('button',{name:'＋ 1 mala · 108',exact:true})).toHaveCount(0);await page.locator('.mantra-disclosure>summary').click();await page.locator('.mantra-disclosure .chapter-reader select').first().selectOption('15');
+ await page.locator('.practice-dial').click();await expect(page.locator('.mantra-disclosure .chapter-reader select').first()).toHaveValue('15');await page.reload();
  const saved=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());const practice=saved.sankalps.find(s=>s.mantraId==='rudram-complete');expect(practice.count).toBe(1);expect(practice.mantra.length).toBeLessThan(1000);expect(practice.mantra).toContain('चमकम्');
- await page.locator('.request-row').filter({hasText:'नमकम्'}).locator('.request-open').click();await page.getByRole('button',{name:'＋ 1',exact:true}).click();await page.getByRole('button',{name:'View completion certificate',exact:true}).click();await expect(page.locator('#certificate-canvas')).toBeVisible();
+ await page.locator('.request-row').filter({hasText:'नमकम्'}).locator('.request-open').click();await page.locator('.practice-dial').click();await page.getByRole('button',{name:'View completion certificate',exact:true}).click();await expect(page.locator('#certificate-canvas')).toBeVisible();
  const cert=await page.evaluate(async()=>{const {read,certificate}=await import('/japseva/storage.mjs');const state=await read();return certificate(state,state.sankalps.find(s=>s.mantraId==='rudram-complete').id);});expect(cert.count).toBe(2);expect(cert.mantra).toContain('नमकम्');
 });
 
 async function openGuide(page,id,audio=false){const row=page.locator('[data-mantra-id='+id+']');await row.waitFor({state:'attached'});if(await page.locator('.book-reading').count()&&await row.locator('.library-guide').getAttribute('open')===null)await page.locator('.platform-back').click();const group=row.locator('xpath=ancestor::details[contains(@class,"library-index-group")]');if(await group.count()&&await group.getAttribute('open')===null)await group.locator(':scope>summary').click();if(await row.locator('.library-guide').getAttribute('open')===null)await row.locator('.library-guide>summary').click();}
+
+test('personal sankalp counts rapid presses and offers its certificate immediately',async({page})=>{
+ await page.setViewportSize({width:320,height:740});await page.goto(base+'/japseva');
+ await expect(page.locator('#workspace')).toBeVisible();await expect(page.locator('#request-search')).toBeHidden();
+ await page.locator('[data-tab=new]').click();
+ await expect(page.locator('[name=clientId]')).toHaveValue('self');await expect(page.locator('#client-form')).toBeHidden();
+ await page.locator('[name=practitioner]').fill('Personal Practice');await page.locator('[name=target]').fill('3');
+ await page.locator('#sankalp-form button').click();
+ const dial=page.getByRole('button',{name:'Add one repetition',exact:true});
+ await dial.evaluate(button=>{button.click();button.click();});
+ await expect(dial.locator('.count')).toHaveText('2 / 3');
+ await page.reload();await expect(page.locator('#resume-practice')).toContainText('2 of 3');await page.locator('#resume-practice').click();
+ await dial.evaluate(button=>{button.click();button.click();});
+ const completion=page.locator('#completion');await expect(completion).toContainText('Personal Practice');
+ await completion.getByRole('button',{name:'View certificate',exact:true}).click();
+ await expect(page.locator('#certificate')).toBeVisible();
+ const saved=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());
+ expect(saved.clients.map(c=>c.name)).toEqual(['Personal Practice']);expect(saved.sankalps[0].count).toBe(3);
+});

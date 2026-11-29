@@ -11,7 +11,7 @@ export function validate(input){
  const s=empty();s.version=int(input.version,Number.MAX_SAFE_INTEGER,'Version',0);
  if(input.audioPlays!==undefined){if(!input.audioPlays||typeof input.audioPlays!=='object'||Array.isArray(input.audioPlays)||Object.keys(input.audioPlays).some(k=>!audioMantraIds.includes(k)))fail('Invalid audio practice.');for(const [key,r]of Object.entries(input.audioPlays)){const target=int(r.target,1000000,'Audio target');s.audioPlays[key]={target,count:int(r.count,target,'Audio plays',0)};}}
  if(!Array.isArray(input.clients)||input.clients.length>200||!Array.isArray(input.sankalps)||input.sankalps.length>200)fail('Invalid workspace record limits.');
- s.clients=input.clients.map(c=>({id:id(c.id),name:text(c.name,'Client name'),createdAt:date(c.createdAt)}));
+ s.clients=input.clients.map(c=>({id:id(c.id),name:text(c.name,'Client name'),createdAt:date(c.createdAt),...(c.personal===true?{personal:true}:{})}));
  const ids=new Set(s.clients.map(c=>c.id));if(ids.size!==s.clients.length)fail('Duplicate client IDs.');
  s.sankalps=input.sankalps.map(r=>{
   if(!ids.has(r.clientId)||!Array.isArray(r.history)||r.history.length>5000)fail('Invalid client or practice history.');
@@ -33,8 +33,16 @@ export function command(state,path,b,now=new Date().toISOString()){
   else if(b.action==='reset')r.count=0;else fail('Unknown audio action.');s.audioPlays[key]=r;
  }else if(path==='/clients'){if(s.clients.length>=200)fail('Maximum 200 clients.');s.clients.push({id:crypto.randomUUID(),name:text(b.name,'Client name'),createdAt:now});}
  else if(path==='/sankalps'){
-  if(s.sankalps.length>=200)fail('Maximum 200 sankalps.');if(!s.clients.some(c=>c.id===b.clientId))fail('Choose one of your clients.');
-  s.sankalps.push({id:crypto.randomUUID(),clientId:b.clientId,mantra:text(b.mantra,'Mantra',1000),mantraId:b.mantraId||'',practitioner:text(b.practitioner,'Practitioner name'),target:int(b.target,100000000,'Target'),count:0,createdAt:now,completedAt:null,history:[],corrections:[]});
+  if(s.sankalps.length>=200)fail('Maximum 200 sankalps.');
+  const practitioner=text(b.practitioner,'Practitioner name');
+  let clientId=b.clientId;
+  if(clientId==='self'){
+   let client=s.clients.find(c=>c.personal&&c.name===practitioner);
+   if(!client){if(s.clients.length>=200)fail('Maximum 200 clients.');client={id:crypto.randomUUID(),name:practitioner,createdAt:now,personal:true};s.clients.push(client);}
+   clientId=client.id;
+  }
+  if(!s.clients.some(c=>c.id===clientId))fail('Choose one of your clients.');
+  s.sankalps.push({id:crypto.randomUUID(),clientId,mantra:text(b.mantra,'Mantra',1000),mantraId:b.mantraId||'',practitioner,target:int(b.target,100000000,'Target'),count:0,createdAt:now,completedAt:null,history:[],corrections:[]});
  }else if(/^\/[a-f0-9-]{36}\/count$/.test(path)){
   const r=s.sankalps.find(r=>r.id===path.split('/')[1]);if(!r)fail('Sankalp not found.');const amount=int(b.amount,1000000,'Repetitions');if(r.count+amount>r.target)fail('This count exceeds the remaining target.');
   const day=new Date(Date.parse(now)+19800000).toISOString().slice(0,10),previous=r.history.find(h=>h.day===day);if(previous){previous.amount+=amount;previous.at=now;}else r.history.push({day,at:now,amount});r.count+=amount;if(r.count===r.target)r.completedAt=now;
@@ -51,7 +59,18 @@ export async function open(){
  return new Promise((resolve,reject)=>{const req=indexedDB.open('synapse-japseva',3);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('workspace'))req.result.createObjectStore('workspace');};req.onerror=()=>reject(req.error||Error('Could not open browser storage.'));req.onblocked=()=>reject(Error('Close other JapSeva tabs and retry.'));req.onsuccess=()=>{database=req.result;database.onversionchange=()=>{database.close();database=null;};resolve(database);};});
 }
 export async function read(){const db=await open();return new Promise((resolve,reject)=>{const tx=db.transaction('workspace'),req=tx.objectStore('workspace').get('state');tx.oncomplete=()=>{try{resolve(req.result?validate(req.result):empty());}catch(e){reject(e);}};tx.onerror=()=>reject(tx.error);});}
+async function updateWorkspace(change){
+ const db=await open();return new Promise((resolve,reject)=>{let failure,checked;const tx=db.transaction('workspace','readwrite'),store=tx.objectStore('workspace'),req=store.get('state');req.onsuccess=()=>{try{checked=change(req.result);if(checked)store.put(checked,'state');}catch(error){failure=error;tx.abort();}};tx.oncomplete=()=>resolve(checked);tx.onerror=()=>{};tx.onabort=()=>reject(failure||tx.error||Error('Could not save in this browser.'));});
+}
 export async function write(next,expected){
- const checked=validate(next),db=await open();return new Promise((resolve,reject)=>{let conflict=false;const tx=db.transaction('workspace','readwrite'),store=tx.objectStore('workspace'),req=store.get('state');req.onsuccess=()=>{if((req.result?.version||0)!==expected){conflict=true;tx.abort();return;}store.put(checked,'state');};tx.oncomplete=()=>resolve(checked);tx.onerror=()=>{};tx.onabort=()=>reject(conflict?Error('Progress changed in another tab. Refresh before saving again.'):tx.error||Error('Could not save in this browser.'));});
+ const checked=validate(next);
+ return updateWorkspace(current=>{if((current?.version||0)!==expected)fail('Progress changed in another tab. Refresh before saving again.');return checked;});
+}
+export function commitPracticeCommand(path,body){
+ return updateWorkspace(current=>{
+  const state=current?validate(current):empty();
+  if(path.endsWith('/count')&&body.amount===1&&state.sankalps.some(s=>s.id===path.split('/')[1]&&s.completedAt))return state;
+  return command(state,path,body);
+ });
 }
 export async function restore(input,expected){const next=validate(input);next.version=expected+1;return write(next,expected);}
