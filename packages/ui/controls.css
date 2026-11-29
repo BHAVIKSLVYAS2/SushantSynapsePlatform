@@ -67,3 +67,26 @@ dialog.shared-dialog::backdrop {
 @media print {
   .skip-link { display: none; }
 }
+
+@media screen and (min-width: 760px) {
+  #main #app-nav.ledger-tabs {
+    position: static;
+    transform: none;
+    width: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-block-end: 22px;
+    padding: 6px;
+    border: 1px solid var(--ui-edge);
+    border-radius: 14px;
+    box-shadow: none;
+  }
+  #main #app-nav.ledger-tabs :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 8px 13px;
+  }
+}

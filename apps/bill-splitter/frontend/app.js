@@ -1,9 +1,11 @@
 const confirmLocalized=message=>window.confirm(window.SynapseLanguage?.text(message)||message);
 import {$,init,copy} from '/shared/local-tools.mjs?v=20261016-wins';
 import {splitGroup,money} from './engine.mjs?v=20261107-simple';
+import {browserDraft} from '/shared/browser-draft.mjs';
 init();
 const uiText=value=>window.SynapseLanguage?.text(value)||value;
-let result=null,example=false,showErrors=false;
+const draft=browserDraft('synapse.bill-splitter.draft.v1');
+let result=null,example=false,showErrors=false,restoring=false;
 const people=()=>[...$('#people').children];
 const expenses=()=>[...document.querySelectorAll('.expense-row')];
 const nameOf=card=>card.querySelector('[data-name]').value.trim();
@@ -41,14 +43,55 @@ function updateSharing(){
   if(focused>=0)list.querySelectorAll('input')[focused]?.focus({preventScroll:true});
  }
 }
-function changed(){example=false;$('#example-notice').hidden=true;calculate();}
+function saveDraft(){
+ const cards=people(),indices=new Map(cards.map((card,index)=>[card.dataset.id,index]));
+ const names=cards.map(card=>card.querySelector('[data-name]').value);
+ const entries=expenses().map(row=>({
+  payer:indices.get(row.closest('.person-card').dataset.id),
+  title:row.querySelector('[data-title]').value,
+  amount:row.querySelector('[data-amount]').value,
+  members:row.shared?.map(id=>indices.get(id))??null
+ }));
+ const hasEntries=names.some(name=>name.trim())||entries.some(row=>row.title.trim()||row.amount.trim());
+ try{
+  draft.write(hasEntries?{version:1,names,entries}:null);
+  $('#draft-status').textContent=hasEntries?'Draft saved in this browser.':'';
+ }catch(error){
+  $('#draft-status').textContent=error.code==='draft-conflict'?error.message:'Could not save the draft. Keep this tab open to retain your entries.';
+ }
+}
+function restoreDraft(){
+ try{
+  const saved=draft.read();
+  if(saved===null)return false;
+  const {names,entries}=saved;
+  const validText=(value,max)=>typeof value==='string'&&value.length<=max;
+  const person=index=>Number.isInteger(index)&&index>=0&&index<names.length;
+  if(saved.version!==1||!Array.isArray(names)||names.length<2||names.length>20||!names.every(name=>validText(name,50))||
+     !Array.isArray(entries)||entries.length>100||!entries.every(row=>row&&person(row.payer)&&validText(row.title,80)&&validText(row.amount,11)&&
+       (row.members===null||Array.isArray(row.members)&&row.members.length<=names.length&&new Set(row.members).size===row.members.length&&row.members.every(person))))throw Error('Invalid draft');
+  restoring=true;
+  const cards=names.map(name=>addPerson(name,false));
+  for(const row of entries)addExpense(cards[row.payer],{...row,members:row.members?.map(index=>cards[index].dataset.id)??null},false);
+  restoring=false;
+  updateSharing();calculate();
+  $('#draft-status').textContent='Draft restored from this browser.';
+  return true;
+ }catch{
+  restoring=false;
+  $('#people').replaceChildren();
+  $('#draft-status').textContent='Could not open the saved draft.';
+  return false;
+ }
+}
+function changed(){example=false;$('#example-notice').hidden=true;calculate();saveDraft();}
 function addExpense(card,values={},focus=true){
  if(expenses().length>=100){$('#status').textContent='Add up to 100 expenses.';return;}
  const row=node('div','expense-row');row.shared=values.members??null;
  const titleLabel=node('label','','What was it for?'),title=node('input','');title.dataset.title='';title.placeholder='e.g. Dinner';title.maxLength=80;title.value=values.title||'';titleLabel.append(title);
  const amountLabel=node('label','','Amount (\u20b9)'),amount=node('input','');amount.dataset.amount='';amount.inputMode='decimal';amount.maxLength=11;amount.placeholder='0.00';amount.value=values.amount||'';amountLabel.append(amount);
  const details=node('details','sharing');details.append(node('summary','','Shared by everyone'),node('div','shared-people'));
- row.append(titleLabel,amountLabel,button('Remove expense',()=>{row.remove();changed();},'remove-expense'),details);card.querySelector('.person-expenses').append(row);updateSharing();calculate();if(focus)title.focus();return row;
+ row.append(titleLabel,amountLabel,button('Remove expense',()=>{row.remove();changed();},'remove-expense'),details);card.querySelector('.person-expenses').append(row);if(!restoring){updateSharing();calculate();}if(focus)title.focus();return row;
 }
 function addPerson(name='',focus=true){
  if(people().length>=20){$('#status').textContent='Add up to 20 people.';return;}
@@ -61,7 +104,7 @@ function addPerson(name='',focus=true){
   card.remove();for(const row of expenses())if(row.shared!==null)row.shared=row.shared.filter(id=>id!==card.dataset.id);
   changed();updateSharing();$('#add').focus();
  },'remove-person');
- header.append(label,remove);card.append(header,node('div','person-expenses'),button('Add expense',()=>addExpense(card),'add-expense'));$('#people').append(card);updateSharing();calculate();if(focus)input.focus();return card;
+ header.append(label,remove);card.append(header,node('div','person-expenses'),button('Add expense',()=>{if(addExpense(card))changed();},'add-expense'));$('#people').append(card);if(!restoring){updateSharing();calculate();}if(focus)input.focus();return card;
 }
 $('#editor').addEventListener('input',event=>{if(event.target.type==='checkbox')return;changed();if(event.target.hasAttribute('data-name'))updateSharing();});
 $('#editor').onsubmit=event=>{event.preventDefault();calculate(true);};
@@ -73,8 +116,9 @@ function reset(sample=false,initial=false){
  $('#people').replaceChildren();showErrors=false;
  if(sample){const a=addPerson('Aarav',false),b=addPerson('Meera',false);addPerson('Neel',false);addExpense(a,{title:'Dinner',amount:'1200'},false);addExpense(b,{title:'Taxi',amount:'300'},false);}
  else {const a=addPerson('',false);addPerson('',false);addExpense(a,{},false);}
- example=sample;$('#example-notice').hidden=!sample;calculate();if(!initial)people()[0].querySelector('[data-name]').focus();
+ example=sample;$('#example-notice').hidden=!sample;calculate();
+ if(!initial){if(!sample)saveDraft();people()[0].querySelector('[data-name]').focus();}
 }
 $('#fresh').onclick=()=>reset();$('#example').onclick=()=>reset(true);
 window.addEventListener('synapse-language-change',()=>{if(result)calculate();});
-reset(false,true);
+if(!restoreDraft())reset(false,true);

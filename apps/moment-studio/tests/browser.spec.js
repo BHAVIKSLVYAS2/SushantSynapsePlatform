@@ -1,6 +1,28 @@
 ﻿const {test,expect}=require('../../../tests/browser-fixture.js');const {spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');let child,base,dir;
 test.beforeEach(async({page})=>{page.on('dialog',dialog=>dialog.accept());});
 
+test('certificate template control is visible on phones and opens by keyboard',async({page})=>{
+ await page.setViewportSize({width:320,height:844});
+ await page.goto(base+'/moment-studio/certificates');
+ const picker=page.locator('.template-picker'),control=picker.locator(':scope > summary');
+ const generate=page.getByRole('button',{name:/Generate certificate/});
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  await expect(control).toBeInViewport({ratio:1});
+  await expect(generate).toBeInViewport({ratio:1});
+ }
+ await expect(control).toContainText('Change template');
+ await expect(picker).not.toHaveAttribute('open','');
+ await page.locator('[name=recipient]').fill('Meera Sharma');
+ await control.press('Enter');
+ await expect(picker).toHaveAttribute('open','');
+ await page.getByRole('radio',{name:'Summit',exact:true}).check();
+ await expect(page.locator('#template-current')).toHaveText('Summit');
+ await expect(page.locator('[name=recipient]')).toHaveValue('Meera Sharma');
+ await control.press('Enter');
+ await expect(picker).not.toHaveAttribute('open','');
+});
+
 test('reference workspace keeps the artboard visible while controls scroll and exports directly',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto(base+'/moment-studio');
  await expect(page.locator('#quick-png')).toBeInViewport();await expect(page.locator('#quick-pdf')).toBeInViewport();

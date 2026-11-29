@@ -41,4 +41,30 @@ function apply(s,c,day){date(day);if(!c||typeof c!=='object')fail(400,'Invalid c
  }generate(s,day,c.deferOneTime===true);return s;
 }
 function view(s,day=today()){const t=totals(s);return {...s,today:day,fees:s.fees.map(f=>{const p=t.fees.get(f.id)||0,left=f.amount-f.waived-p;return {...f,paid:p,balance:left,status:!left?(f.waived?'Waived':'Paid'):p?'Partially Paid':f.due<day?'Overdue':f.due===day?'Due':'Upcoming'};}),payments:s.payments.map(p=>({...p,credit:p.reversed?0:p.amount-(t.allocated.get(p.id)||0)}))};}
-module.exports={empty,apply,view,today,date,frequencies,modes};
+function paymentPreview(state,studentId,value,day=state.today??today()){
+ const amount=money(value);
+ const payments=state.payments.filter(payment=>payment.studentId===studentId);
+ const paymentIds=new Set(payments.map(payment=>payment.id));
+ const preview={
+  batches:state.batches,
+  students:[structuredClone(get(state.students,studentId))],
+  fees:state.fees.filter(fee=>fee.studentId===studentId),
+  payments,
+  allocations:state.allocations.filter(allocation=>paymentIds.has(allocation.paymentId))
+ };
+ generate(preview,day,true);
+ const payment={id:Symbol('payment preview'),studentId,amount,reversed:null};
+ preview.payments.push(payment);
+ allocate(preview);
+ const batches=new Map();
+ const fees=new Map(preview.fees.map(fee=>[fee.id,fee]));
+ for(const allocation of preview.allocations){
+  if(allocation.paymentId!==payment.id)continue;
+  const fee=fees.get(allocation.feeId);
+  const row=batches.get(fee.batchId)||{batchId:fee.batchId,name:fee.batchName,amount:0};
+  row.amount+=allocation.amount;
+  batches.set(fee.batchId,row);
+ }
+ return {batches:[...batches.values()],advance:credit(preview,payment)};
+}
+module.exports={empty,apply,view,today,date,frequencies,modes,paymentPreview};

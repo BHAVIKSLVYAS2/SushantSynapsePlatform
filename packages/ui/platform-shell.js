@@ -2,15 +2,20 @@
 // Shared navigation only. App permissions and business state remain app-owned.
 (() => {
  if (new URLSearchParams(location.search).get('screen') === '1') return;
- const entries=(window.SynapseCatalogue?.visibleApps()||[]).filter(a=>a.path&&a.status==='Available').map(a=>[a.name,a.path,a.public?'Public tool':'Private workspace']);
+ const entries=(window.SynapseCatalogue?.visibleApps()||[]).filter(app=>app.path&&app.status==='Available');
  const aliases={'/moment-studio/cards':'/moment-studio'};
  const path=location.pathname.replace(/\/$/,'')||'/';
  const localOnly=document.body.dataset.platformPrivacy==='local-only';
- const current=entries.find(([,route])=>(aliases[path]||path)===route||path.startsWith(route+'/'));
+ const current=entries.find(app=>(aliases[path]||path)===app.path||path.startsWith(app.path+'/'));
+ const brandIcons={'rashifal-kundli':'/ritvayam-logo.svg','japseva':'/japseva/icon.svg','kiraya-saathi':'/kiraya-saathi/icon.svg','rozhisab':'/rozhisab/icon.svg',advocate:'/icon.svg'};
+ const appIcon=(app,lazy=false)=>brandIcons[app.id]
+  ? `<img class="platform-app-icon" src="${brandIcons[app.id]}" width="28" height="28" alt=""${lazy?' loading="lazy"':''}>`
+  : `<svg class="platform-app-icon" viewBox="0 0 180 160" aria-hidden="true" focusable="false"><use href="#home-art-${app.art}"></use></svg>`;
+ if(!document.getElementById('home-art-documents'))document.body.insertAdjacentHTML('afterbegin',appArtwork);
  const names={'/':'Apps','/signin':'Sign in','/support':'Support','/showcase':'Demos','/contact':'Contact','/privacy':'Privacy','/terms':'Usage terms','/legal':'Legal information','/legal/third-party-notices':'Third-party notices'};
  names['/feedback']='Feedback';
  const header=document.createElement('header');header.className='platform-shell';header.setAttribute('aria-label','Sushant Synapse platform');
- header.innerHTML=`<a class="platform-shell-brand" href="/" aria-label="Sushant Synapse home"><img src="/logo-adaptive-192.png" width="32" height="32" alt=""><span translate="no">Curio<small>by Sushant Synapse</small></span></a><span class="platform-shell-divider" aria-hidden="true"></span><button class="platform-switch" type="button" aria-haspopup="dialog" aria-controls="platform-switcher"><span>${current?.[0]||names[path]||'All apps'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="platform-shell-actions"><details class="platform-settings"><summary aria-label="Settings" title="Settings">&#9881;</summary><div class="platform-settings-panel"><div class="settings-theme"><span>Theme</span>${window.SynapseTheme?.control()||''}</div></div></details><a class="platform-account" href="/signin?section=profile" aria-label="Sign in">Sign in</a></div>`;
+ header.innerHTML=`<a class="platform-shell-brand" href="/" aria-label="Sushant Synapse home"><img src="/logo-adaptive-192.png" width="32" height="32" alt=""><span translate="no">Curio<small>by Sushant Synapse</small></span></a><span class="platform-shell-divider" aria-hidden="true"></span><button class="platform-switch" type="button" aria-haspopup="dialog" aria-controls="platform-switcher">${current?appIcon(current):''}<span>${current?.name||names[path]||'All apps'}</span><svg class="platform-switch-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="platform-shell-actions"><details class="platform-settings"><summary aria-label="Settings" title="Settings">&#9881;</summary><div class="platform-settings-panel"><div class="settings-theme"><span>Theme</span>${window.SynapseTheme?.control()||''}</div></div></details><a class="platform-account" href="/signin?section=profile" aria-label="Sign in">Sign in</a></div>`;
  const settings=header.querySelector('.platform-settings');
  document.addEventListener('click',event=>{
   if(!settings.contains(event.target)&&!event.target.closest('.synapse-theme-picker'))settings.open=false;
@@ -27,7 +32,7 @@
   const event=new CustomEvent('synapse-navigate-back',{cancelable:true});if(!window.dispatchEvent(event))return;
   let previous;try{previous=new URL(document.referrer);}catch{}
   if(previous?.origin===location.origin&&previous.href!==location.href&&history.length>1){history.back();return;}
-  location.assign(current&&path!==current[1]?current[1]:'/');
+  location.assign(current&&path!==current.path?current.path:'/');
  };
  const skip=document.querySelector('body>.skip-link,body>.skip');
  if(skip)skip.after(header);else document.body.prepend(header);
@@ -92,9 +97,15 @@
   document.querySelectorAll('.synapse-header [data-theme-toggle],.auth-theme [data-theme-toggle]').forEach(control=>control.dispatchEvent(new Event('change',{bubbles:true})));
  });
  const modal=document.createElement('dialog');modal.id='platform-switcher';modal.className='platform-switcher';modal.setAttribute('aria-labelledby','platform-switcher-title');
- modal.innerHTML='<div class="platform-switcher-heading"><div><h2 id="platform-switcher-title">Switch app</h2><p>One platform. Choose your workspace or tool.</p></div><button type="button" aria-label="Close app switcher">×</button></div><label class="platform-switcher-search">Find an app<input type="search" placeholder="Search apps" autocomplete="off"></label><nav aria-label="Available platform apps"><p class="platform-switcher-group">Try something today</p><a href="/take-a-break?game=24"><strong>Make 24</strong><span>Daily number puzzle</span></a><a href="/picksy" class="platform-switcher-feature"><strong>Let chance choose</strong><span>Spin the Picksy</span></a><p class="platform-switcher-group">All apps</p><a href="/" class="platform-switcher-home">All apps<span>Home and your collection</span></a>'+entries.map(([name,route,status])=>`<a href="${route}"${current?.[1]===route?' aria-current="page"':''}><strong>${name}</strong><span>${status}${current?.[1]===route?' · Current app':''}</span></a>`).join('')+'</nav><p class="platform-switcher-empty" hidden>No apps match your search.</p><p class="platform-switcher-note">Private workspaces require sign-in and assigned access.</p>';
+ const switcherLink=(href,name,description,icon,className='',selected=false)=>`<a href="${href}" class="${className}"${selected?' aria-current="page"':''}>${icon}<span class="platform-switcher-copy"><strong>${name}</strong><small>${description}</small></span></a>`;
+ modal.innerHTML='<div class="platform-switcher-heading"><div><h2 id="platform-switcher-title">Switch app</h2><p>One platform. Choose your workspace or tool.</p></div><button type="button" aria-label="Close app switcher">×</button></div><label class="platform-switcher-search">Find an app<input type="search" placeholder="Search apps" autocomplete="off"></label><nav aria-label="Available platform apps"><p class="platform-switcher-group">Try something today</p>'+
+  switcherLink('/take-a-break?game=24','Make 24','Daily number puzzle',appIcon({art:'pause'}))+
+  switcherLink('/picksy','Let chance choose','Spin the Picksy',appIcon({art:'wheel'}),'platform-switcher-feature')+
+  '<p class="platform-switcher-group">All apps</p>'+
+  switcherLink('/','All apps','Home and your collection','<img class="platform-app-icon" src="/logo-adaptive-192.png" width="28" height="28" alt="" loading="lazy">','platform-switcher-home')+
+  entries.map(app=>switcherLink(app.path,app.name,(app.public?'Public tool':'Private workspace')+(current===app?' · Current app':''),appIcon(app,true),'',current===app)).join('')+
+  switcherLink('/feedback','Feedback &amp; ideas','Suggest, vote and help improve the platform',appIcon({art:'documents'}))+'</nav><p class="platform-switcher-empty" hidden>No apps match your search.</p><p class="platform-switcher-note">Private workspaces require sign-in and assigned access.</p>';
  document.body.append(modal);
- const feedbackLink=document.createElement('a');feedbackLink.href='/feedback';feedbackLink.innerHTML='<strong>Feedback &amp; ideas</strong><span>Suggest, vote and help improve the platform</span>';modal.querySelector('nav').append(feedbackLink);
  const trigger=header.querySelector('.platform-switch'),input=modal.querySelector('input');
  trigger.setAttribute('aria-expanded','false');
  const resetSearch=document.createElement('button');resetSearch.type='button';resetSearch.dataset.clearAppSearch='';resetSearch.textContent='Clear app search';resetSearch.hidden=true;modal.querySelector('.platform-switcher-search').after(resetSearch);

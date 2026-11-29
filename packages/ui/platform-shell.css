@@ -4,7 +4,7 @@ body[data-ui-app] .platform-shell button.platform-back{display:inline-flex;align
 .platform-shell .platform-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media screen and (max-width:759px){.platform-shell:has(.platform-back:not([hidden])) .platform-shell-brand{display:flex;align-items:center;justify-content:center;flex:0 0 44px;min-width:44px;min-height:44px}}
 @media screen and (max-width:380px){body[data-ui-app] .platform-shell:has(.platform-back:not([hidden])) .platform-switch{min-width:44px;flex-shrink:1}.platform-shell:has(.platform-back:not([hidden])) .platform-switch>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
-@media screen and (max-width:360px){.platform-shell:has(.platform-back:not([hidden])) .platform-switch>svg{display:none}}
+@media screen and (max-width:360px){.platform-shell:has(.platform-back:not([hidden])) .platform-switch-chevron{display:none}}
 @media screen and (max-width:380px){body[data-ui-app] .platform-shell:has(.platform-back:not([hidden])){gap:4px;padding-inline:4px}.platform-shell:has(.platform-back:not([hidden])) .platform-account{display:block;min-width:44px;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 body.has-platform-shell [data-theme-toggle]:not(.platform-shell [data-theme-toggle]){display:none!important}
 body.has-platform-shell :is(.theme-control,.theme-picker):not(.platform-shell *){display:none!important}
@@ -51,7 +51,8 @@ body.has-platform-shell :is(.theme-control,.theme-picker):not(.platform-shell *)
  .platform-shell-divider {width:1px;height:26px;background:var(--shell-line)}
  .platform-switch {display:flex;align-items:center;gap:12px;min-height:44px;min-width:0;border:1px solid var(--shell-line);border-radius:10px;padding:8px 12px;background:var(--shell-bg);color:var(--shell-ink);font:600 13px/1.3 Inter,"Segoe UI",Arial,sans-serif;cursor:pointer}
  .platform-switch span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .platform-switch svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0}
+ .platform-switch-chevron {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0}
+ .platform-app-icon {inline-size:28px;block-size:28px;object-fit:contain;flex:none}
  .platform-shell-actions {display:flex;align-items:center;gap:12px;margin-left:auto;flex-shrink:0}
  .platform-shell .theme-toggle {--header-line:var(--shell-line);--header-surface:var(--shell-bg);--header-text:var(--shell-ink);--header-muted:var(--shell-accent)}
  .platform-account {display:grid;place-items:center;min-width:44px;min-height:44px;padding:8px 14px;border:1px solid var(--shell-line);border-radius:10px;font-size:12px;font-weight:600}
@@ -69,9 +70,10 @@ body.has-platform-shell :is(.theme-control,.theme-picker):not(.platform-shell *)
  .platform-switcher-search {display:block;font-size:12px;font-weight:600;margin-bottom:18px}
  .platform-switcher input {display:block;width:100%;min-height:44px;margin-top:6px;padding:10px 12px;border:1px solid var(--shell-line);border-radius:9px;background:var(--shell-bg);color:var(--shell-ink);font:14px Inter,"Segoe UI",Arial,sans-serif}
  .platform-switcher nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .platform-switcher nav a {display:block;padding:12px;border:1px solid var(--shell-line);border-radius:10px;color:var(--shell-ink);background:var(--shell-bg);text-decoration:none;min-height:64px}
+ .platform-switcher nav a {display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--shell-line);border-radius:10px;color:var(--shell-ink);background:var(--shell-bg);text-decoration:none;min-height:64px}
  .platform-switcher nav a[aria-current=page],.platform-switcher nav a:hover {border-color:var(--shell-accent);background:var(--shell-soft)}
- .platform-switcher nav span {display:block;font-size:11px;color:var(--shell-muted);margin-top:4px}
+ .platform-switcher-copy {min-inline-size:0;overflow-wrap:anywhere}
+ .platform-switcher-copy small {display:block;font-size:11px;color:var(--shell-muted);margin-top:4px}
  .platform-switcher .platform-switcher-home {grid-column:1/-1;font-weight:600}
  .platform-switcher .platform-switcher-note,.platform-switcher-empty {margin-top:16px}
  .platform-switcher [hidden] {display:none!important}
@@ -175,4 +177,7 @@ body.has-platform-shell :is(.theme-control,.theme-picker):not(.platform-shell *)
  body[data-ui-app] .platform-shell .platform-switch{flex:1 1 auto;max-width:none;min-width:0}
  body[data-ui-app] .platform-shell .platform-switch>span{white-space:normal;line-height:1.15;text-align:start}
  .platform-settings-panel{position:fixed;top:calc(var(--shell-height) + 6px);inset-inline-end:8px;max-width:calc(100vw - 16px)}
+}
+@media screen and (max-width:380px){
+ .platform-switch .platform-app-icon{inline-size:22px;block-size:22px}
 }

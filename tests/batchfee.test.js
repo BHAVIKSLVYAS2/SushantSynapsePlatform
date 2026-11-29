@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{Readable}=require('node:stream'),{randomUUID}=require('node:crypto');
-const {empty,apply,view}=require('../apps/batchfee-lite/backend/engine');
+const {empty,apply,view,paymentPreview}=require('../apps/batchfee-lite/backend/engine');
 const {createBatchFee}=require('../apps/batchfee-lite/backend/routes');
 const {Store}=require('../apps/advocate/backend/store');
 const {DatabaseSync}=require('node:sqlite');
@@ -9,6 +9,21 @@ const batch={name:'Class 10 Maths',fee:'1500',frequency:'Monthly',dueDay:5,activ
 const student={name:'Rahul Patel',parent:'Amit Patel',mobile:'9876543210',family:'Patel family',joining:'2026-07-15',status:'Active',enrolments:[{batchId:'batch-001'}]};
 function fixture(day='2026-07-15'){const s=empty();for(const [type,input,id]of [['profile',profile,'profile-001'],['batch',batch,'batch-001'],['student',student,'student-001']])apply(s,{type,input,id},day);return s;}
 const run=(s,type,input={},day='2026-09-27')=>apply(s,{id:randomUUID(),type,input},day);
+test('BatchFee payment preview matches receipt allocations across batches without changing state',()=>{
+ const day='2026-07-15',s=fixture(day);
+ apply(s,{id:'batch-002',type:'batch',input:{...batch,name:'Science',fee:'600'}},day);
+ apply(s,{id:'student-002',type:'student',input:{...student,id:'student-001',enrolments:[{batchId:'batch-001'},{batchId:'batch-002',start:day}]}},day);
+ const snapshot=view(s,day),before=structuredClone(snapshot);
+ assert.deepEqual(paymentPreview(snapshot,'student-001','2300'),{
+  batches:[{batchId:'batch-001',name:'Class 10 Maths',amount:150000},{batchId:'batch-002',name:'Science',amount:60000}],
+  advance:20000
+ });
+ assert.deepEqual(snapshot,before);
+ run(s,'payment',{studentId:'student-001',amount:'2300',date:day,mode:'UPI'},day);
+ const {allocations,advance}=s.payments.at(-1).receipt;
+ assert.deepEqual(allocations.map(row=>[row.fee.batchId,row.amount]),[['batch-001',150000],['batch-002',60000]]);
+ assert.equal(advance,20000);
+});
 test('BatchFee recurring fees are unique, clamp month-end, respect joining and preserve historical amounts',()=>{
  const s=fixture();assert.equal(s.fees[0].due,'2026-07-15');run(s,'sync');run(s,'sync');assert.equal(s.fees.length,3);
  run(s,'student',{...student,id:'student-001',enrolments:[{batchId:'batch-001',fee:'1800',dueDay:31}]});run(s,'sync',{},'2027-02-28');assert.equal(s.fees.find(f=>f.period==='2026-09').amount,150000);assert.equal(s.fees.find(f=>f.period==='2027-02').due,'2027-02-28');assert.equal(s.fees.find(f=>f.period==='2027-02').amount,180000);

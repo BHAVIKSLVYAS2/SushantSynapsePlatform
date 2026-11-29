@@ -11,3 +11,31 @@ body[data-ui-app=rozhisab] main{max-width:960px;padding:24px 18px 110px;margin:a
 #main #app-nav{grid-template-columns:repeat(5,minmax(0,1fr))}#main [data-service-bill]:focus{outline:3px solid var(--ui-accent);outline-offset:3px}
 #main .settings-row:has(.service-actions){flex-wrap:wrap}
 #main .service-actions{flex-wrap:wrap;margin-inline-start:auto}
+
+#main .daily-heading{margin-block:0 12px}
+#main .daily-controls,#main .settings-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#main .daily-controls input{flex:1 1 170px}
+#main .heading-context,#main .period-context,#main .workspace-mode{font-size:13px;color:var(--rh-muted)}
+#main .period-context{display:flex;flex-wrap:wrap;gap:4px 12px}
+#main .workspace-mode:not(:empty){margin-block:16px}
+#main #notice:empty,#main .service-meta:empty{display:none}
+#main .balance-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 12px;color:var(--rh-accent);border:1px solid var(--rh-line);border-radius:12px;text-decoration:none}
+#main .balance-link span:last-child{font-weight:650;text-align:end;overflow-wrap:anywhere}
+#main .delivery-rules{margin-block:4px 10px}
+#main .stats{border:1px solid var(--rh-line);border-radius:14px;gap:0;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:hidden;background:var(--rh-surface)}
+#main .stat{border:0;border-radius:0;box-shadow:none}
+#main .stat+.stat{border-inline-start:1px solid var(--rh-line)}
+#main .bill-tools{display:grid;gap:8px;margin-block:12px}
+#main .bill-tools>a{width:max-content;max-width:100%;color:var(--rh-accent);display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+#main .bill-tools details,#main .bill-card .bill-breakdown{border-block-start:1px solid var(--rh-line);margin:0}
+#main .bill-figure{display:grid;gap:2px;text-align:end;min-inline-size:0;overflow-wrap:anywhere}
+#main .bill-figure span{font-size:12px;color:var(--rh-muted)}
+#main .bill-figure strong{font-size:clamp(18px,5vw,24px)}
+#main .month-selector{justify-content:flex-start;gap:8px}
+@media(min-width:760px){
+ #main .bill-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 20px}
+ #main .bill-card>.actions{margin:0}
+ #main .bill-card>.bill-breakdown{grid-column:1/-1}
+ #main .bill-tools{display:flex;align-items:flex-start;gap:20px}
+ #main .bill-tools details{border:0}
+}

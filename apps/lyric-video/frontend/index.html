@@ -24,6 +24,8 @@
      <label for="lyrics">Lyrics</label>
      <textarea id="lyrics" rows="6" placeholder="One lyric line per row" aria-describedby="timing-help"></textarea>
      <p class="lyric-help" id="timing-help">Plain lines share the track evenly. To set exact times, start each line with a timestamp such as <code>[00:12.50]</code>.</p>
+     <p class="lyric-help" id="draft-status" role="status">Lyrics and completed timings stay in this browser. Select the WAV again after reopening.</p>
+     <button type="button" id="clear-draft" hidden>Clear lyric draft</button>
      <details class="lyric-speech">
       <summary>Automatic lyrics</summary>
       <div class="lyric-speech-controls">

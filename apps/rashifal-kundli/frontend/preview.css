@@ -72,13 +72,8 @@ body[data-ui-app=rashifal-kundli] :is(main,.vedic-birth-app) h2{font-size:clamp(
 /* Keep the footer below the first screen while local calculation code loads. */
 @media screen{body[data-ui-app=rashifal-kundli] main{min-block-size:calc(100svh - 140px)}.vedic-initial-loading{padding:24px;color:var(--ui-muted);font:inherit}}
 
-/* The app switcher carries the Ritvayam identity once the shared shell mounts. */
-body[data-ui-app=rashifal-kundli].has-platform-shell .platform-shell :is(.platform-shell-brand,.platform-shell-divider),
+/* The shared header shows the platform brand and the current app icon. */
 body[data-ui-app=rashifal-kundli].has-platform-shell .vedic-brand{display:none}
-body[data-ui-app=rashifal-kundli].has-platform-shell .platform-shell .platform-switch::before{
- content:"";width:28px;height:28px;flex:none;border-radius:.4rem;
- background:url("/ritvayam-logo.svg") center/contain no-repeat
-}
 body[data-ui-app=rashifal-kundli].has-platform-shell > .vedic-app-header{
  grid-template-columns:minmax(0,1fr) auto;gap:.4rem;padding-block:.45rem
 }

@@ -1,7 +1,17 @@
 // Static no-JavaScript home cards and browser hydration use the same renderer.
 const fs=require('node:fs'),path=require('node:path');
 const catalogue=require('../packages/app-registry');
-function navigationBundle(){return '// Generated from app-registry/index.js and ui/platform-shell.js.\n'+fs.readFileSync(path.join(__dirname,'../packages/app-registry/index.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'../packages/ui/platform-shell.js'),'utf8');}
+function catalogueArtwork(){
+ return fs.readFileSync(path.join(__dirname,'../apps/portal/frontend/home-art.svg'),'utf8')
+  .replace('<svg xmlns="http://www.w3.org/2000/svg">','<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden;pointer-events:none">')
+  .replace(/id="([^"]+)"/g,'id="home-art-$1"').replace(/url\(#([^)]+)\)/g,'url(#home-art-$1)');
+}
+function navigationBundle(){
+ const registry=fs.readFileSync(path.join(__dirname,'../packages/app-registry/index.js'),'utf8');
+ const shell=fs.readFileSync(path.join(__dirname,'../packages/ui/platform-shell.js'),'utf8');
+ return '// Generated from app-registry/index.js, home-art.svg and ui/platform-shell.js.\n'+registry+'\n'+
+  "(() => {\n'use strict';\nconst appArtwork="+JSON.stringify(catalogueArtwork())+';\n'+shell+'\n})();\n';
+}
 function buildCatalogue({write=true}={}){
  const file=path.join(__dirname,'../apps/portal/frontend/index.html');let html=fs.readFileSync(file,'utf8');
  function grid(className,apps,render=catalogue.renderCard){const start=html.indexOf('<div class="'+className+'">');if(start<0)throw Error('Missing '+className);const content=start+('<div class="'+className+'">').length;let depth=1,end;
@@ -11,9 +21,7 @@ function buildCatalogue({write=true}={}){
  grid('public-apps',catalogue.visibleApps().filter(a=>a.public&&!a.homeFeatureOnly));grid('workspace-grid',catalogue.visibleApps().filter(a=>!a.public));
  // Safari can lose gradient/filter references across an external <use> shadow tree.
  // Keep one namespaced, same-document sprite for static and hydrated cards.
- const sprite=fs.readFileSync(path.join(__dirname,'../apps/portal/frontend/home-art.svg'),'utf8')
-  .replace('<svg xmlns="http://www.w3.org/2000/svg">','<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden;pointer-events:none">')
-  .replace(/id="([^"]+)"/g,'id="home-art-$1"').replace(/url\(#([^)]+)\)/g,'url(#home-art-$1)');
+ const sprite=catalogueArtwork();
  const spriteBlock='<!-- home-art:start -->'+sprite+'<!-- home-art:end -->';
  if(html.includes('<!-- home-art:start -->'))html=html.replace(/<!-- home-art:start -->[\s\S]*?<!-- home-art:end -->/,spriteBlock);
  else html=html.replace(/(<body\b[^>]*>)/,'$1'+spriteBlock);

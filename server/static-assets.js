@@ -71,6 +71,7 @@ const staticAssets={
  '/feedback/style.css':'apps/feedback/frontend/style.css',
  '/shared/download.mjs':'packages/ui/download.mjs',
  '/shared/share-text.mjs':'packages/ui/share-text.mjs',
+ '/shared/browser-draft.mjs':'packages/ui/browser-draft.mjs',
  '/shared/navigation.mjs':'packages/ui/navigation.mjs',
  '/shared/text.mjs':'packages/ui/text.mjs',
  '/shared/crc32.mjs':'packages/ui/crc32.mjs',

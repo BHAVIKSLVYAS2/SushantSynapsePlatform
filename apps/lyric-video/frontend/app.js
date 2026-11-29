@@ -1,7 +1,10 @@
 import {bindFileDownload} from '/shared/download.mjs';
+import {browserDraft} from '/shared/browser-draft.mjs';
 const find = selector => document.querySelector(selector);
 const canvas = find('canvas'), pen = canvas.getContext('2d'), audio = find('audio');
 const file = find('#file'), lyrics = find('#lyrics'), save = find('#save'), statusLine = find('#status');
+const draft = browserDraft('synapse.lyric-video.draft.v1');
+const draftStatus = find('#draft-status'), clearDraft = find('#clear-draft');
 const exportButton = find('#export');
 const cancelExport = find('#cancel-export');
 const settings = find('#editor-settings');
@@ -21,6 +24,16 @@ function clearDownload() {
   downloadUrl = downloadBlob = null;
   save.removeAttribute('href');
   save.hidden = true;
+}
+function saveDraft() {
+  try {
+    draft.write(lyrics.value.trim() ? {version:1,lyrics:lyrics.value} : null);
+    draftStatus.textContent = lyrics.value.trim() ? 'Lyric draft saved in this browser. Select the WAV again after reopening.' : 'Lyric draft cleared.';
+    return true;
+  } catch(error) {
+    draftStatus.textContent = error.code === 'draft-conflict' ? error.message : 'Could not save the lyric draft. Keep this tab open to retain your work.';
+    return false;
+  }
 }
 function update() {
   const lines = lyricLines();
@@ -71,7 +84,17 @@ file.onchange = () => {
   update();
   if (selected && !sourceUrl) statusLine.textContent = 'Choose a WAV file.';
 };
-lyrics.oninput = () => { clearDownload(); update(); };
+lyrics.oninput = () => {
+  clearDownload(); update(); saveDraft();
+  clearDraft.hidden = !lyrics.value.trim();
+};
+clearDraft.onclick = () => {
+  if (!window.confirm('Clear your saved lyrics and timing?')) return;
+  const previous = lyrics.value;
+  lyrics.value = '';
+  if (!saveDraft()) { lyrics.value = previous; return; }
+  clearDownload(); update(); clearDraft.hidden = true; lyrics.focus();
+};
 audio.onloadedmetadata = update;
 audio.onerror = () => {
   if (timing) {
@@ -84,6 +107,8 @@ function endTiming(apply) {
   if (apply) {
     lyrics.value = timing.marks.map(formatTimed).join('\n');
     clearDownload();
+    saveDraft();
+    clearDraft.hidden = false;
   }
   timing = null;
   recording = settings.disabled = false;
@@ -249,6 +274,8 @@ generate.onclick = async () => {
     if (!lines.length) throw Error('No words were recognized. Try a clearer vocal track or another language.');
     clearDownload();
     lyrics.value = lines.map(formatTimed).join('\n');
+    saveDraft();
+    clearDraft.hidden = false;
     statusLine.textContent = ended ? 'Lyrics generated. Review the words and timing.' : 'Recognition ended early. Review the partial lyrics.';
   } catch (error) { statusLine.textContent = error.message; }
   finally {
@@ -262,4 +289,15 @@ generate.onclick = async () => {
     recording = settings.disabled = false; audio.controls = true; update(); statusLine.textContent = message;
   }
 };
+try {
+  const saved = draft.read();
+  if (saved !== null) {
+    if (saved.version !== 1 || typeof saved.lyrics !== 'string') throw Error('Invalid lyric draft');
+    lyrics.value = saved.lyrics;
+    clearDraft.hidden = !lyrics.value.trim();
+    draftStatus.textContent = 'Lyric draft restored. Select the WAV to preview or export.';
+  }
+} catch {
+  draftStatus.textContent = 'Could not open the saved lyric draft.';
+}
 update();

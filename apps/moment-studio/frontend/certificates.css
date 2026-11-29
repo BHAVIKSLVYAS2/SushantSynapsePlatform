@@ -97,5 +97,20 @@ body#moment-certificate[data-ui-app] .template{font-size:10px;padding:5px;border
 
 @media print{.certificate-unreadable #certificate{display:none!important}.certificate-unreadable #certificate-fit-status{display:block!important}}
 
-#moment-certificate .template-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer}
-#moment-certificate .template-picker>summary strong{font-size:.85rem}
+#moment-certificate .template-picker{margin-block:4px 14px}
+#moment-certificate .template-picker>summary{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;align-items:center;gap:8px;
+ min-height:48px;padding:10px 12px;cursor:pointer;list-style:none;
+ border:1px solid var(--ui-accent);border-radius:12px;
+ background:color-mix(in srgb,var(--ui-accent) 9%,var(--ui-solid));color:var(--ui-ink)
+}
+#moment-certificate .template-picker>summary::-webkit-details-marker{display:none}
+#moment-certificate .template-picker>summary::after{
+ content:"";inline-size:8px;block-size:8px;margin-inline:2px;
+ border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(45deg)
+}
+#moment-certificate .template-picker[open]>summary::after{transform:rotate(225deg)}
+#moment-certificate .template-picker-action{font-weight:750;overflow-wrap:anywhere}
+#moment-certificate .template-picker>summary strong{font-size:.85rem;font-weight:600;text-align:end;overflow-wrap:anywhere}
+#moment-certificate #details .panel>button[type=submit]{width:100%;margin-block:4px 12px}
+#moment-certificate #status:empty{display:none}
