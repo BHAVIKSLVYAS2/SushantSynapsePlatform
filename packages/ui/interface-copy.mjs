@@ -213,7 +213,6 @@ Low|कम|નીચી
 Add task|काम जोड़ें|કામ ઉમેરો
 Add a task|काम जोड़ें|કામ ઉમેરો
 Today's tasks|आज के काम|આજનાં કામ
-Your own plan. Saved in this browser.|आपकी अपनी योजना। इसी ब्राउज़र में सुरक्षित।|તમારું આયોજન. આ જ બ્રાઉઝરમાં સાચવેલું.
 Choose a task and start a focus session.|कोई काम चुनें और फ़ोकस सत्र शुरू करें।|કામ પસંદ કરો અને ફોકસ સત્ર શરૂ કરો.
 Distraction-free focus|बिना भटकाव एकाग्रता|વિક્ષેપ વગર એકાગ્રતા
 How long will you focus?|कितनी देर ध्यान लगाएँगे?|કેટલો સમય ધ્યાન આપશો?
@@ -234,7 +233,8 @@ Choose a task, or start an open focus session.|काम चुनें या 
 Ready for a 25-minute session.|25 मिनट के सत्र के लिए तैयार।|25 મિનિટના સત્ર માટે તૈયાર.
 Make room for a small break|छोटे विराम के लिए समय रखें|નાના વિરામ માટે સમય રાખો
 Visit Take a Break →|Take a Break खोलें →|Take a Break ખોલો →
-The timer runs in this tab. Refresh resets it.|टाइमर इसी टैब में चलता है। रीफ़्रेश से फिर शुरू होगा।|ટાઇમર આ ટૅબમાં ચાલે છે. રિફ્રેશથી ફરી શરૂ થશે.
+Refresh resets the timer.|रीफ़्रेश करने पर टाइमर रीसेट होता है।|રિફ્રેશ કરવાથી ટાઇમર રીસેટ થાય છે.
+Tasks are saved in this browser. Clearing site data removes them.|काम इसी ब्राउज़र में सहेजे जाते हैं। साइट का डेटा साफ़ करने पर वे मिट जाते हैं।|કામ આ બ્રાઉઝરમાં સચવાય છે. સાઇટનો ડેટા સાફ કરવાથી તે ભૂંસાય છે.
 No tasks for this day. Add one thing you want to finish.|इस दिन का कोई काम नहीं है। पूरा करने के लिए एक काम जोड़ें।|આ દિવસનું કોઈ કામ નથી. પૂરું કરવા એક કામ ઉમેરો.
 Done for the day|आज के काम पूरे|આજનાં કામ પૂરાં
 Still on your list|अभी बाकी है|હજી બાકી છે
@@ -299,7 +299,6 @@ Keep people together or apart|लोगों को साथ या अलग 
 Keep together|साथ रखें|સાથે રાખો
 Keep apart|अलग रखें|અલગ રાખો
 Teams|टीमें|ટીમ
-Add your names, then mix.|नाम जोड़ें, फिर टीमें बनाएँ।|નામ ઉમેરો, પછી ટીમ બનાવો.
 Your teams will appear here.|आपकी टीमें यहाँ दिखेंगी।|તમારી ટીમ અહીં દેખાશે.
 Restore previous mix|पिछली टीमें वापस लाएँ|પહેલાની ટીમ પાછી લાવો
 Make a manual swap|खुद अदला-बदली करें|જાતે અદલાબદલી કરો

@@ -27,7 +27,6 @@
       <span class="eyebrow">A LITTLE SPACE FOR YOUR BEST WORK</span>
       <h1>Focus</h1>
       <p>Choose a task and start a focus session.</p>
-      <span class="local-note"><span aria-hidden="true">&#9679;</span> Your own plan. Saved in this browser.</span>
     </section>
 
     <div class="focus-layout">
@@ -54,7 +53,7 @@
           <p id="focus-status" role="status">Ready for a 25-minute session.</p>
         </section>
         <a class="break-link" href="/take-a-break"><span aria-hidden="true">&#10043;</span><span>Make room for a small break<small>Visit Take a Break &rarr;</small></span></a>
-        <p class="timer-note">The timer runs in this tab. Refresh resets it.</p>
+        <p class="timer-note">Refresh resets the timer.</p>
       </aside>
 
       <section class="tasks-panel" aria-labelledby="tasks-heading">
@@ -62,7 +61,7 @@
           <div><span class="eyebrow">YOUR DAILY PLAN</span><h2 id="tasks-heading">Today's tasks</h2></div>
           <div class="day-controls"><label for="plan-date">Plan for<input type="date" id="plan-date" required></label><button type="button" id="todayBtn">Today</button></div>
         </div>
-        <div class="day-overview"><p id="summary">Tasks save in this browser. No sign-in needed.</p><progress id="day-progress" value="0" max="1" aria-label="Tasks completed for selected day"></progress></div>
+        <div class="day-overview" id="day-overview" hidden><p id="summary"></p><progress id="day-progress" value="0" max="1" aria-label="Tasks completed for selected day"></progress></div>
 
         <form id="task-form" class="task-composer">
           <label for="new-task-title">What needs doing?<input id="new-task-title" name="title" maxlength="160" required placeholder="e.g. Finish the client proposal" autocomplete="off"></label>
@@ -73,8 +72,8 @@
           </div>
         </form>
         <p id="task-status" role="status"></p>
-        <div class="board-heading"><h3>Add a task</h3><p id="board-help">Drag cards to change priority or order. You can also use each card&rsquo;s priority and move buttons.</p></div>
-        <div id="task-list" class="priority-board" role="region" aria-label="Tasks for selected date" aria-describedby="board-help"></div>
+        <p class="board-heading" id="board-help" hidden>Drag cards to change priority or order. You can also use each card&rsquo;s priority and move buttons.</p>
+        <div id="task-list" class="priority-board" hidden role="region" aria-label="Tasks for selected date" aria-describedby="board-help"></div>
         <p id="empty-list" class="empty-list" hidden>No tasks for this day. Add one thing you want to finish.</p>
         <section id="completed-section" class="secondary-list-section" aria-labelledby="completed-heading" hidden>
           <div class="section-heading"><h3 id="completed-heading">Done for the day</h3></div>
@@ -87,7 +86,7 @@
         </section>
       </section>
     </div>
-    <p class="privacy">Tasks stay in this browser profile, with no sign-in or device sync. Clearing browser data removes them. Timer activity stays in this tab.</p>
+    <p class="privacy">Tasks are saved in this browser. Clearing site data removes them.</p>
   </main>
 
   <dialog id="task-dialog" aria-labelledby="edit-title">

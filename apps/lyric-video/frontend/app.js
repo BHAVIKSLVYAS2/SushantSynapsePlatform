@@ -213,7 +213,7 @@ installPack.onclick = async () => {
     });
     const installed = await Promise.race([recognizerType.install({langs:[language],processLocally:true}),timeout]);
     if (!installed) throw Error('Chrome could not install this speech pack. Try setup again or enter lyrics manually.');
-    speechHelp.textContent = 'Speech pack ready. Choose Generate lyrics on device.';
+    speechHelp.textContent = 'Speech pack ready. Choose Transcribe on this device.';
   } catch (error) {
     speechHelp.textContent = error.name === 'NotAllowedError' ? 'Chrome blocked setup. Allow the speech pack download and try again, or enter lyrics manually.' : error.message;
   } finally {
@@ -243,7 +243,7 @@ generate.onclick = async () => {
     });
     const availability = await Promise.race([recognizerType.available(options),cancelled,packDeadline]);
     if (availability === 'unavailable') throw Error('This browser has no local speech pack for that language.');
-    if (availability !== 'available') throw Error('Set up the speech pack first, then generate lyrics. You can also enter lyrics manually.');
+    if (availability !== 'available') throw Error('Set up the speech pack first, then transcribe the vocals. You can also enter lyrics manually.');
     clearTimeout(packTimeout);
     audio.pause(); audio.currentTime = 0; audio.playbackRate = 1;
     context ??= new AudioContext(); await Promise.race([context.resume(),cancelled]);
@@ -276,7 +276,7 @@ generate.onclick = async () => {
     lyrics.value = lines.map(formatTimed).join('\n');
     saveDraft();
     clearDraft.hidden = false;
-    statusLine.textContent = ended ? 'Lyrics generated. Review the words and timing.' : 'Recognition ended early. Review the partial lyrics.';
+    statusLine.textContent = ended ? 'Vocals transcribed. Review the words and timing.' : 'Recognition ended early. Review the partial lyrics.';
   } catch (error) { statusLine.textContent = error.message; }
   finally {
     const message = statusLine.textContent;

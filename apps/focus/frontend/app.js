@@ -169,9 +169,11 @@ function draw() {
   const current = plan.tasks.find(task => task.id === selected && !task.done);
   if (!current) selected = null;
   $('current-task').textContent = current ? 'Focusing on: ' + current.title : 'Choose a task, or start an open focus session.';
-  $('summary').textContent = storageReady
-    ? done + ' of ' + tasks.length + ' complete - ' + planned + ' min planned - ' + remaining + ' min remaining'
-    : 'Tasks save in this browser. No sign-in needed.';
+  $('day-overview').hidden = !tasks.length;
+  $('summary').textContent = done + ' of ' + tasks.length + ' complete - ' + planned + ' min planned - ' + remaining + ' min remaining';
+  const hasOpenTasks = done < tasks.length;
+  $('board-help').hidden = !hasOpenTasks;
+  $('task-list').hidden = !hasOpenTasks;
   if ($('day-progress')) {
     $('day-progress').max = tasks.length || 1;
     $('day-progress').value = done;

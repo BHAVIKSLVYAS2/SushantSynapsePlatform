@@ -193,6 +193,14 @@ test('personal awards suggest a fun card and memorial gatherings keep separate e
 
 test('donation appreciation stays readable and oversized certificates cannot export',async({page})=>{
  await page.goto(base+'/moment-studio');
+ const hint=page.locator('#donation-help'),type=page.getByLabel('Certificate Type'),amount=page.locator('[name=donationAmount]');
+ const initialType=await type.inputValue(),otherType='Teaching / Mentoring';
+ await type.selectOption(otherType);await expect(hint).toBeHidden();
+ await type.selectOption('Donation Appreciation');await expect(hint).toBeVisible();
+ await amount.fill('5000');
+ await type.selectOption(otherType);await expect(hint).toBeHidden();
+ await type.selectOption('Donation Appreciation');await expect(amount).toHaveValue('');
+ await type.selectOption(initialType);
  const result=await page.evaluate(async()=>{
   const {render,requireReadable,donationAmount}=await import('/moment-studio/certificate-renderer.mjs');
   const amount=donationAmount('999999999.99'),results=[];
