@@ -48,8 +48,17 @@ test('AdSense Auto Ads is global on eligible anonymous public pages only',async(
 test('Cloudflare export contains only allowlisted frontend files and shared outage assets', () => {
   const files = fs.readdirSync(exported.output, {recursive: true, withFileTypes: true}).filter(item => item.isFile());
   assert.equal(files.length,exported.files.size+1);
+  const publicVideoAssets=new Map([
+    ['apps/audio-to-video/COPYING.txt','/audio-to-video/COPYING.txt'],
+    ['node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.js','/audio-to-video/core.js'],
+    ['node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.wasm','/audio-to-video/engine.bin'],
+    ['node_modules/@ffmpeg/core-mt/dist/umd/ffmpeg-core.js','/audio-to-video/core-mt.js'],
+    ['node_modules/@ffmpeg/core-mt/dist/umd/ffmpeg-core.worker.js','/audio-to-video/thread.js'],
+    ['node_modules/@ffmpeg/core-mt/dist/umd/ffmpeg-core.wasm','/audio-to-video/engine-mt.bin']
+  ]);
   for (const [url,source] of exported.files) {
-    if(source==='packages/vedic/vendor/astronomy-engine-2.1.19.mjs')assert.match(url,/^(?:\/_static\/[a-f0-9]{32})?\/ritual-assist\/astronomy-engine\.mjs$/);
+    if(publicVideoAssets.has(source))assert.equal(url.replace(/^\/_static\/[a-f0-9]{32}(?=\/)/,''),publicVideoAssets.get(source));
+    else if(source==='packages/vedic/vendor/astronomy-engine-2.1.19.mjs')assert.match(url,/^(?:\/_static\/[a-f0-9]{32})?\/ritual-assist\/astronomy-engine\.mjs$/);
     else if(['packages/vedic/places.mjs','packages/vedic/place-directory.mjs','packages/vedic/diagnostics.mjs','packages/vedic/data/india-places.json'].includes(source))assert.ok(Object.entries(require('../server/static-assets').staticAssets).some(([allowed,file])=>file===source&&(url===allowed||url.endsWith(allowed)&&/^\/_static\/[a-f0-9]{32}\//.test(url))),'Only explicitly registered public Vedic aliases may be exported');
     else if(['packages/care/engine.mjs','packages/nishi/handoff.mjs'].includes(source))assert.ok(Object.entries(require('../server/static-assets').staticAssets).some(([allowed,file])=>file===source&&(url===allowed||url.endsWith(allowed)&&/^\/_static\/[a-f0-9]{32}\//.test(url))),'Only explicitly registered public shared module aliases may be exported');
     else assert.match(source, /^(apps\/[^/]+\/frontend\/|packages\/(?:ui|http)\/)/);

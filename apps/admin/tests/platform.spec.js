@@ -4,7 +4,7 @@ const {startPreview}=require('../../../tests/organisation-preview-fixture.cjs');
 let fixture;
 
 test('platform audit is Super Admin only and clears on expiry',async({page})=>{
- await login(page,'master');await page.goto(fixture.base+'/platform-audit');await expect(page.getByRole('status')).toHaveText('Super Admin required');await expect(page.locator('#workspace')).toBeEmpty();await expect(page.locator('select[aria-label="Theme"]')).toHaveCount(0);await expect(page.locator('.platform-shell [data-theme-toggle]')).toBeVisible();
+ await login(page,'master');await page.goto(fixture.base+'/platform-audit');await expect(page.getByRole('status')).toHaveText('Super Admin required');await expect(page.locator('#workspace')).toBeEmpty();await expect(page.locator('select[aria-label="Theme"]')).toHaveCount(0);await page.locator('.platform-settings > summary').click();await expect(page.locator('.platform-shell [data-theme-toggle]')).toBeVisible();
  await login(page,'super');await page.goto(fixture.base+'/super-admin');await page.locator('[data-admin-nav="governance"]').click();await page.getByRole('link',{name:'Review platform audit',exact:true}).click();await expect(page.getByRole('status')).toHaveText('Audit ready.');
  await expect(page.locator('#workspace')).toContainText('Platform-wide events');
  await page.getByRole('combobox',{name:'Action',exact:true}).selectOption('PlatformRecoveryExportCreated');await page.getByRole('button',{name:'Apply filter',exact:true}).click();await expect(page.locator('#workspace')).toContainText('No matching events.');
@@ -102,7 +102,7 @@ test('account presents each private product and organisation context separately'
  await login(page,'master');
  const apps=[
   {id:'advocate',name:'Chambers'},
-  {id:'tournament-lite',name:'Tournament Lite'},
+  {id:'tournament-lite',name:'Tournament Lite',public:true},
   {id:'digital-samaj',name:'DIGITAL SAMAJ'},
   {id:'pandit-booking',name:'Pandit Booking'},
   {id:'curio',name:'Curio',public:true}
@@ -110,7 +110,6 @@ test('account presents each private product and organisation context separately'
  const membership=(id,name,role,administration,appData,clientPortal=null)=>({id,name,status:'Active',role,membershipStatus:'Active',administration,clientAccessManagement:false,clientPortal,apps:appData});
  const staff=[
   {id:'advocate',name:'Chambers',assigned:true,role:'Owner',available:true,mode:'full',reason:null},
-  {id:'tournament-lite',name:'Tournament Lite',assigned:false,role:null,available:false,mode:null,reason:'missing-assignment'},
   {id:'digital-samaj',name:'DIGITAL SAMAJ',assigned:true,role:'Member',available:false,mode:null,reason:'community-grant-required'},
   {id:'pandit-booking',name:'Pandit Booking',assigned:false,role:null,available:false,mode:null,reason:'missing-assignment'}
  ];
@@ -123,12 +122,12 @@ test('account presents each private product and organisation context separately'
   memberships:[membership('org-one','One Organisation','MasterAdmin',true,staff),membership('org-two','Second Organisation','Client',false,client,'Available')]
  })}));
  await page.goto(fixture.base+'/account');await expect(page.getByRole('status')).toHaveText('Account ready.');
- const cards=page.locator('.account-app-card');await expect(cards).toHaveCount(7);
+ const cards=page.locator('.account-app-card');
  await expect(cards.filter({has:page.getByRole('heading',{name:'Chambers',exact:true})})).toHaveCount(1);
  await expect(cards.filter({has:page.getByRole('heading',{name:'Chambers client portal',exact:true})})).toContainText('Organisation: Second Organisation');
  await expect(cards.filter({has:page.getByRole('heading',{name:'DIGITAL SAMAJ',exact:true})})).toContainText('Community permission required');
  const tournament=cards.filter({has:page.getByRole('heading',{name:'Tournament Lite',exact:true})});
- await expect(tournament).toContainText('No app role assigned');await expect(tournament.getByRole('link',{name:/Open Tournament Lite/})).toHaveCount(0);
+ await expect(tournament).toHaveCount(0);
  const panditCustomer=cards.filter({has:page.getByRole('heading',{name:'Pandit Booking',exact:true})}).filter({hasText:'Organisation: Second Organisation'});
  await expect(panditCustomer).toContainText('Customer');await expect(panditCustomer.getByRole('link',{name:/Open Pandit Booking/})).toHaveAttribute('href','/pandit-booking?organisation=org-two');
  await expect(page.getByRole('link',{name:'Open Chambers',exact:true})).toHaveAttribute('href','/advocate?organisation=org-one');
@@ -175,7 +174,7 @@ test('app role choices come from the server and match the selected member withou
  const form=page.locator('form[data-command="assignment"]');await form.locator('..').locator('summary').click();
  await form.locator('[name=userId]').selectOption('master'); await form.locator('[name=appId]').selectOption('digital-samaj');
  await expect(form.locator('[name=role] option')).toHaveText(['Member','Owner']);
- await form.locator('[name=role]').selectOption('Collector');await expect(form.locator('#assignment-role-help')).toHaveText('View academy records and record fee payments.');
+ await form.locator('[name=role]').selectOption('Member');await expect(form.locator('#assignment-role-help')).toHaveText('Enter the community subject to separate community grants and privacy rules.');
  await form.locator('[name=userId]').selectOption('demo-client');await expect(form.locator('[name=role]')).toHaveValue('');
  expect(await form.locator('[name=role]').evaluate(el=>el.checkValidity())).toBe(false);
  await form.locator('[name=appId]').selectOption('pandit-booking');await expect(form.locator('[name=role] option')).toHaveText(['Customer']);

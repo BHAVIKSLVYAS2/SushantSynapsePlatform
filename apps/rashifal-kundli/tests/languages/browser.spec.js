@@ -1,3 +1,4 @@
+const {chooseLanguage}=require('../../../../tests/browser-language.js');
 const {editBirth}=require('../../../../tests/vedic-kundli-journey.cjs');
 const {fillDate,fillTime,openKundliCalculations}=require('../../../../tests/vedic-civil-input.cjs');
 const {test,expect}=require('@playwright/test'),fs=require('node:fs');
@@ -64,5 +65,3 @@ test('Time Machine native Panchang and statuses preserve the selected instant; v
  expect(before).toContain('Sun');await fillDate(page,'#tm-date','');await page.locator('#tm-review-button').click();expect(await page.locator('#tm-date-day').evaluate(n=>n.validationMessage)).toMatch(script.gu);
  await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error('blocked');};});await chooseLanguage(page,'hi');await expect(page.locator('html')).toHaveAttribute('lang','hi');
 });
-
-async function chooseLanguage(page,language){await page.locator('.platform-language summary').click();await page.locator('[data-interface-language='+language+']').click();}

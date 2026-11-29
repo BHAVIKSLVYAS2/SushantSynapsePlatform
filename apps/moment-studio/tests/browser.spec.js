@@ -55,8 +55,8 @@ test('simple cards preserve styling, validate photos and keep responsive exports
 });
 test('cards disclosure markers stay inside the app and do not decorate the shared language menu',async({page})=>{
  await page.goto(base+'/moment-studio/cards');
- const summary=page.locator('.platform-language summary');
- await expect(summary).toHaveText('EN');
+ const summary=page.locator('.platform-settings > summary');
+ await expect(summary).toBeVisible();
  expect(await summary.evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');
  await summary.click();
  expect(await summary.evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');

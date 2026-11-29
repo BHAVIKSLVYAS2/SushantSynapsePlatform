@@ -1,8 +1,8 @@
+const {chooseLanguage:choose,openLanguageSettings}=require('../../../../tests/browser-language.js');
 const {fillDate,fillTime}=require('../../../../tests/vedic-civil-input.cjs');
 const {test,expect}=require('../../../../tests/browser-fixture.js'),{spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');let child,base,dir;
 test.beforeAll(async()=>{if(process.env.SETTINGS_LIVE_ORIGIN){base=process.env.SETTINGS_LIVE_ORIGIN;return;}dir=fs.mkdtempSync(path.join(os.tmpdir(),'synapse-language-'));child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:'0',DATA_DIR:dir},stdio:['ignore','pipe','pipe']});await new Promise((resolve,reject)=>{let text='';const timeout=setTimeout(()=>reject(Error('Startup timeout')),15000);child.stdout.on('data',chunk=>{text+=chunk;const match=text.match(/localhost:(\d+)/);if(match){base='http://127.0.0.1:'+match[1];clearTimeout(timeout);resolve();}});child.once('error',reject);});});
 test.afterAll(async()=>{if(child?.exitCode===null)await new Promise(resolve=>{child.once('exit',resolve);child.kill();});if(dir)fs.rmSync(dir,{recursive:true,force:true});});
-async function choose(page,language){const menu=page.locator('.platform-language');await expect(menu.locator('summary')).toBeVisible();if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await toggle(page,language).click();}
 const toggle=(page,lang)=>page.locator('[data-interface-language='+lang+']');
 
 test('Gujarati is globally available and retained on direct pages, stale links, reload and back navigation',async({page})=>{
@@ -18,7 +18,7 @@ test('Gujarati is globally available and retained on direct pages, stale links, 
 test('shared settings carry across home and Vedic apps, preserve inputs and synchronize tabs',async({page})=>{
  await page.goto(base+'/');await choose(page,'hi');await page.evaluate(()=>SynapseTheme.write('dark'));
  await page.goto(base+'/rashifal-kundli');await expect(page.locator('[data-language-control]')).toHaveCount(1);await expect(page.locator('#vedic-language')).toHaveCount(0);
- await expect(page.locator('#birth-language')).toBeHidden();await expect(page.locator('html')).toHaveAttribute('lang','hi');await expect(page.locator('[data-theme-toggle]:visible')).toHaveCount(1);
+ await expect(page.locator('#birth-language')).toBeHidden();await expect(page.locator('html')).toHaveAttribute('lang','hi');await expect(page.locator('.platform-settings > summary')).toBeVisible();
  await fillDate(page,'#birth-date','2000-01-01');await choose(page,'gu');await expect(page.locator('#birth-date')).toHaveValue('2000-01-01');await expect(page.locator('html')).toHaveAttribute('lang','gu');
  const other=await page.context().newPage();try{
   await other.goto(base+'/');await expect(toggle(other,'gu')).toHaveAttribute('aria-pressed','true');expect(await other.evaluate(()=>localStorage.getItem('synapse-language'))).toBe('gu');
@@ -38,10 +38,10 @@ test('one header menu replaces app duplicates and fits the mobile viewport',asyn
  for(const route of ['/ritual-assist','/ritual-assist/calendar']){
   await page.setViewportSize({width:320,height:800});await page.goto(base+route);
   await expect(page.locator('[data-language-control]')).toHaveCount(1);
-  const summary=page.locator('.platform-language summary');await summary.click();
+  const summary=page.locator('.platform-settings > summary');await openLanguageSettings(page);
   const box=await page.locator('.platform-language [data-language-control]').boundingBox();expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(320);
   await choose(page,'hi');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await summary.click();await page.keyboard.press('Escape');await expect(page.locator('.platform-language')).not.toHaveAttribute('open');await expect(summary).toBeFocused();
+  await summary.click();await page.keyboard.press('Escape');await expect(page.locator('.platform-settings')).not.toHaveAttribute('open');await expect(summary).toBeFocused();
   if(route.startsWith('/ritual-assist'))await expect(page.locator('#language')).toBeHidden();
  }
 });

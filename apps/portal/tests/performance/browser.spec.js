@@ -1,3 +1,4 @@
+const {chooseLanguage}=require('../../../../tests/browser-language.js');
 const {test,expect}=require('../../../../tests/browser-fixture.js'),{spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 let child,base,dir;
 // Style parity injects the original sheet in test contexts only; production CSP stays intact.
@@ -42,12 +43,12 @@ test('home stylesheet cleanup preserves computed appearance across widths and th
 });
 test('home arrives complete, fetches premium CSS once and language settles after changes',async({page})=>{
  const response=await page.goto(base+'/');const html=await response.text();for(const name of ['home-filters','home-search'])expect(html).toContain('class="'+name+'"');
- await expect(page.locator('.home-entry')).toHaveCount(0);await expect(page.locator('.platform-language')).toBeVisible();
+ await expect(page.locator('.home-entry')).toHaveCount(0);await expect(page.locator('.platform-settings > summary')).toBeVisible();
  expect(await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname==='/home.bundle.css').length)).toBe(1);
  expect(await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname==='/shared/premium.css').length)).toBe(0);
  expect(await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname==='/shared/app-catalogue.js').length)).toBe(0);
  async function idleMutations(){return page.locator('[data-language-help]').evaluate(async node=>{let count=0;const observer=new MutationObserver(records=>count+=records.length);observer.observe(node,{childList:true,characterData:true,subtree:true});await new Promise(resolve=>setTimeout(resolve,250));observer.disconnect();return count;});}
- expect(await idleMutations()).toBe(0);await page.locator('.platform-language summary').click();await page.locator('[data-interface-language=hi]').click();await expect(page.locator('html')).toHaveAttribute('lang','hi');expect(await idleMutations()).toBe(0);await page.locator('.platform-language summary').click();await page.locator('[data-interface-language=en]').click();await expect(page.locator('html')).toHaveAttribute('lang','en');expect(await idleMutations()).toBe(0);
+ expect(await idleMutations()).toBe(0);await chooseLanguage(page,'hi');await expect(page.locator('html')).toHaveAttribute('lang','hi');expect(await idleMutations()).toBe(0);await chooseLanguage(page,'en');await expect(page.locator('html')).toHaveAttribute('lang','en');expect(await idleMutations()).toBe(0);
 });
 
 test('deferred game loading preserves newer choices and never loads unused controllers',async({page})=>{

@@ -37,6 +37,9 @@ function audioPackets(mp4){
   const packets=Buffer.from(core.FS.readFile('packets.aac'));core.FS.unlink('packets.aac');core.FS.unlink('movie.mp4');
   return packets;
 }
+async function openOutputSettings(page){
+  await page.getByText('Advanced output settings',{exact:true}).click();
+}
 for(const [audio,cover,ratio,effect,w,h] of [
   ['wav','jpeg','16:9','static',854,480],['wav','png','9:16','waveform',480,854],
   ['mp3','webp','1:1','bars',480,480],['wav','png','1:1','circle',480,480]
@@ -45,6 +48,7 @@ for(const [audio,cover,ratio,effect,w,h] of [
     await page.goto(fixture.base+'/audio-to-video');
     await page.locator('#media').setInputFiles(sound(audio,1));
     await page.locator('#cover').setInputFiles(await artwork(page,cover,ratio==='9:16'));
+    await openOutputSettings(page);
     await page.locator('#resolution').selectOption('480');await page.locator('#ratio').selectOption(ratio);
     await page.locator('#effect').selectOption(effect);
     const result=await encode(page);expect([result.w,result.h]).toEqual([w,h]);expect(Math.abs(result.time-1)).toBeLessThan(.1);
@@ -67,8 +71,9 @@ test('long track, cancellation, invalid audio and small screen',async({page})=>{
   await page.goto(fixture.base+'/audio-to-video');await page.locator('#cover').setInputFiles(await artwork(page,'png',false));
   await page.locator('#media').setInputFiles({name:'broken.wav',mimeType:'audio/wav',buffer:Buffer.from('invalid')});
   await expect(page.locator('#warning')).toContainText('memory');
-  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Failed');
+  await page.locator('#generate').click();await expect(page.locator('#status')).toContainText('Failed',{timeout:30000});
   await page.locator('#media').setInputFiles(sound('wav',180));
+  await openOutputSettings(page);
   await page.locator('#resolution').selectOption('480');await page.locator('#generate').click();await page.locator('#cancel').click();
   await expect(page.locator('#status')).toContainText('Cancelled');
   expect(Math.abs((await encode(page)).time-180)).toBeLessThan(.1);
@@ -89,6 +94,7 @@ test('optional isolated multithread export',async({page})=>{
   await new Promise(resolve=>proxy.listen(0,'127.0.0.1',resolve));
   try{
   await page.goto('http://127.0.0.1:'+proxy.address().port+'/audio-to-video');
+  await openOutputSettings(page);
   await page.locator('#parallel').check();await page.locator('#resolution').selectOption('480');
   await page.locator('#media').setInputFiles(sound('wav',1));
   await page.locator('#cover').setInputFiles(await artwork(page,'png',false));

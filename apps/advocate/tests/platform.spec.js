@@ -1,3 +1,4 @@
+const {chooseLanguage}=require('../../../tests/browser-language.js');
 const {test,expect}=require('../../../tests/browser-fixture.js');
 const fs=require('node:fs');
 const {setTheme}=require('../../../tests/browser-theme');
@@ -10,7 +11,7 @@ const url=(org=f.organisationId,section='dashboard')=>f.base+'/advocate?organisa
 
 test('organisation sign-in gate uses the retained global language and preserves entered account text',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('synapse-language','gu'));await page.goto(f.base+'/advocate');await expect(page.locator('.organisation-gate h1')).toHaveText('તમારું Chambers કાર્યક્ષેત્ર પસંદ કરો');await expect(page.locator('.organisation-gate [role=status]')).toContainText('હાલના ખાતાથી');await page.locator('input[type=email]').fill('language-fixture@example.com');
- for(const language of ['hi','en','gu']){const menu=page.locator('.platform-language');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-interface-language='+language+']').click();await expect(page.locator('html')).toHaveAttribute('lang',language);await expect(page.locator('input[type=email]')).toHaveValue('language-fixture@example.com');}
+ for(const language of ['hi','en','gu']){await chooseLanguage(page,language);await expect(page.locator('html')).toHaveAttribute('lang',language);await expect(page.locator('input[type=email]')).toHaveValue('language-fixture@example.com');}
  await expect(page.locator('[data-language-control]')).toHaveCount(1);
 });
 async function seed(kind,body,{actor='master',org=f.organisationId}={}){const cookie=await f.login(actor);const r=await fetch(f.base+'/api/chambers/'+org+'/'+kind,{method:'POST',headers:{Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(body)});expect(r.status).toBe(201);return r.json();}
@@ -69,6 +70,7 @@ test('scoped layouts, themes, denied context and signed-out entry remain usable'
  for(const width of [320,390,768,1440])for(const theme of ['light','dark','deep']){await page.setViewportSize({width,height:900});await setTheme(page,theme);await expect(page.locator('html')).toHaveAttribute('data-theme',theme==='deep'?'dark':theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`test-results/chambers-theme-${theme}-${width}.png`,fullPage:true});}
  await page.emulateMedia({colorScheme:'light'});await setTheme(page,'dark');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await page.emulateMedia({colorScheme:'dark'});await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.goto(url(f.organisationId,'settings'));await page.getByRole('button',{name:'Deep Black',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('data-theme-style','deep');await expect(page.getByRole('button',{name:'Deep Black',exact:true})).toHaveAttribute('aria-pressed','true');const deepTokens=await page.evaluate(()=>({sidebar:getComputedStyle(document.body).getPropertyValue('--sidebar').trim(),tint:getComputedStyle(document.body).getPropertyValue('--tint').trim(),accent:getComputedStyle(document.body).getPropertyValue('--accent').trim()}));expect(deepTokens).toEqual({sidebar:'#050505',tint:'#252525',accent:'#ddd'});
+ await page.locator('.platform-settings > summary').click();
  await page.getByRole('button',{name:'Theme',exact:true}).click();await expect(page.locator('#synapse-theme-picker [data-theme-choice=deep]')).toHaveAttribute('aria-checked','true');await page.getByRole('button',{name:'Close theme picker'}).click();await page.getByRole('button',{name:'Dark',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('data-theme-style','');await expect(page.getByRole('button',{name:'Dark',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.screenshot({path:'.publish/chambers-scoped-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.publish/chambers-scoped-mobile.png',fullPage:true});
  await page.goto(url('not-assigned'));await expect(page.getByRole('heading',{name:'Choose your Chambers workspace'})).toBeVisible();await expect(page.locator('#app')).toContainText('unavailable to this account');expect(errors).toEqual([]);

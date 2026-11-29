@@ -1,10 +1,7 @@
+const {chooseLanguage:chooseInterfaceLanguage}=require('../../../tests/browser-language.js');
 const {test,expect}=require('../../../tests/browser-fixture.js');
 const {spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 let proc,dir,base;
-async function chooseInterfaceLanguage(page,language){
- const menu=page.locator('.platform-language');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
- await menu.locator('[data-interface-language="'+language+'"]').click();
-}
 test.beforeEach(async()=>{
  dir=fs.mkdtempSync(path.join(os.tmpdir(),'samaj-browser-'));
  proc=spawn(process.execPath,['server/index.js'],{cwd:path.resolve(__dirname,'../../..'),env:{...process.env,DATA_DIR:dir,PORT:'0'},stdio:['ignore','pipe','pipe']});

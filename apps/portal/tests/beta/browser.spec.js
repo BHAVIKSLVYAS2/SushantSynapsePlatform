@@ -1,3 +1,4 @@
+const {chooseLanguage:choose}=require('../../../../tests/browser-language.js');
 // First-visit tests deliberately bypass the returning-visitor workflow fixture.
 const {test,expect}=require('@playwright/test');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process');
@@ -10,7 +11,6 @@ test.beforeAll(async()=>{
 });
 test.afterAll(async()=>{if(child?.exitCode===null)await new Promise(resolve=>{child.once('exit',resolve);child.kill();});if(dir&&path.dirname(dir)===os.tmpdir())fs.rmSync(dir,{recursive:true,force:true});});
 const dialog=page=>page.getByRole('dialog',{name:'Before you use this beta'});
-async function choose(page,language){const menu=page.locator('.platform-language');await expect(menu.locator('summary')).toBeVisible();if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-interface-language='+language+']').click();}
 async function accept(page){await dialog(page).getByRole('checkbox').check();await dialog(page).getByRole('button',{name:'Acknowledge & continue'}).click();}
 test('first visit requires an unchecked acknowledgement and remembers it across apps',async({page})=>{
  const external=[];page.on('request',r=>{if(r.url().includes('wa.me'))external.push(r.url());});

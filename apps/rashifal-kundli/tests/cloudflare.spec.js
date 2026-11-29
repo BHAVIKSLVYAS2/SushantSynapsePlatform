@@ -1,3 +1,4 @@
+const {chooseLanguage}=require('../../../tests/browser-language.js');
 const {editBirth}=require('../../../tests/vedic-kundli-journey.cjs');
 const {fillDate,fillTime,openKundliCalculations}=require('../../../tests/vedic-civil-input.cjs');
 const {test,expect}=require('@playwright/test'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
@@ -85,7 +86,6 @@ test('production Rashifal computes separate nine-graha evidence for every select
  await page.locator('[data-view=weekly]').click();await page.locator('#rashifal-result summary').click();await expect(page.locator('#rashifal-observation option')).toHaveCount(56);
 });
 
-async function chooseLanguage(page,language){await page.locator('.platform-language summary').click();await page.locator('[data-interface-language='+language+']').click();}
 
 test('supplied sign illustrations follow shared themes and everyday reading keeps technical details optional',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-10-25T08:30:00Z'));await page.setViewportSize({width:390,height:900});await page.goto(origin+'/rashifal-kundli/rashifal');

@@ -9,6 +9,7 @@ test('Admin and Super Admin use the shared theme toggle without a theme dropdown
  for(const path of ['/admin','/super-admin']){
   await page.goto(fixture.base+path);
   await expect(page.locator('select[aria-label="Theme"]')).toHaveCount(0);
+  await page.locator('.platform-settings > summary').click();
   const toggle=page.locator('.platform-shell [data-theme-toggle]');
   await expect(toggle).toBeVisible();
   const before=await page.evaluate(()=>SynapseTheme.preference());
