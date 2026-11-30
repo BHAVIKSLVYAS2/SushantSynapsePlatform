@@ -1,4 +1,5 @@
 import entries from './chapter-meanings-data.mjs';
+import translations from './chapter-meaning-translations.mjs';
 import {fingerprint} from './canonical-content.mjs';
 
 // Exact source spans, never positional guesses or recycled chapter summaries.
@@ -11,6 +12,9 @@ export function validateChapterMapping(chapter,entry){
 export function chapterMeaningPairs(chapter){
  const entry=entries[fingerprint(chapter.text)];
  if(!validateChapterMapping(chapter,entry))return null;
- return entry.pairs.map(pair=>({sanskrit:chapter.text.slice(pair.start,pair.end),meaning:{hi:pair.hi},reviewStatus:'ai-assisted'}));
+ return entry.pairs.map(pair=>{
+  const [en,gu]=translations[fingerprint(pair.hi)]||[];
+  return {sanskrit:chapter.text.slice(pair.start,pair.end),meaning:{hi:pair.hi,en,gu},reviewStatus:'ai-assisted'};
+ });
 }
 export {cleanReadingText} from './script-aids.mjs';

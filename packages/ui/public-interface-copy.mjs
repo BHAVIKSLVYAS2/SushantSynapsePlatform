@@ -2,6 +2,26 @@
 import {publicPlanningCopy} from './public-planning-copy.mjs';
 import {publicWorkflowCopy} from './public-workflow-copy.mjs';
 const rows=`
+Transcribe vocals|गायन से बोल लिखें|ગાયનમાંથી શબ્દો લખો
+Transcribe on this device|इसी डिवाइस पर बोल लिखें|આ જ ઉપકરણ પર શબ્દો લખો
+Set up a speech pack if needed. Review the words and timing after transcription.|ज़रूरत हो तो भाषा पैक सेट करें। बोल लिखने के बाद शब्द और समय जाँचें।|જરૂર હોય તો ભાષા પૅક સેટ કરો. શબ્દો લખાયા પછી શબ્દો અને સમય તપાસો.
+Local transcription requires a browser with on-device speech recognition.|इसके लिए डिवाइस पर आवाज़ पहचानने वाला ब्राउज़र चाहिए।|આ માટે ઉપકરણ પર અવાજ ઓળખતું બ્રાઉઝર જોઈએ.
+Set up speech pack|भाषा पैक सेट करें|ભાષા પૅક સેટ કરો
+Vocal language|गायन की भाषा|ગાયનની ભાષા
+Speech pack ready. Choose Transcribe on this device.|भाषा पैक तैयार है। इसी डिवाइस पर बोल लिखें चुनें।|ભાષા પૅક તૈયાર છે. આ જ ઉપકરણ પર શબ્દો લખો પસંદ કરો.
+Vocals transcribed. Review the words and timing.|बोल लिख दिए गए हैं। शब्द और समय जाँचें।|શબ્દો લખાઈ ગયા. શબ્દો અને સમય તપાસો.
+Set up your academy|अपनी अकादमी सेट करें|તમારી અકાદમી સેટ કરો
+Set up my academy|मेरी अकादमी सेट करें|મારી અકાદમી સેટ કરો
+Restore a backup|बैकअप से वापस लाएँ|બૅકઅપમાંથી પાછું લાવો
+Records stay in this browser.|रिकॉर्ड इसी ब्राउज़र में रहते हैं।|રેકોર્ડ આ જ બ્રાઉઝરમાં રહે છે.
+Browser storage|ब्राउज़र स्टोरेज|બ્રાઉઝર સ્ટોરેજ
+Tournaments are saved in this browser. Clearing site data removes them. You can restore a backup in a browser with no saved tournaments.|टूर्नामेंट इसी ब्राउज़र में सहेजे जाते हैं। साइट का डेटा साफ़ करने पर वे मिट जाते हैं। बैकअप ऐसे ब्राउज़र में वापस ला सकते हैं जिसमें कोई टूर्नामेंट सहेजा नहीं है।|ટુર્નામેન્ટ આ જ બ્રાઉઝરમાં સચવાય છે. સાઇટનો ડેટા સાફ કરવાથી તે ભૂંસાય છે. જ્યાં કોઈ ટુર્નામેન્ટ સચવાયેલું નથી એવા બ્રાઉઝરમાં બૅકઅપ પાછું લાવી શકો છો.
+No tournaments yet.|अभी कोई टूर्नामेंट नहीं है।|હજુ કોઈ ટુર્નામેન્ટ નથી.
++ Create Tournament|+ टूर्नामेंट बनाएँ|+ ટુર્નામેન્ટ બનાવો
+Restore backup|बैकअप वापस लाएँ|બૅકઅપ પાછું લાવો
+Landscape for YouTube videos. Vertical for Shorts and Reels.|YouTube वीडियो के लिए लैंडस्केप। Shorts और Reels के लिए वर्टिकल।|YouTube વિડિયો માટે લૅન્ડસ્કેપ. Shorts અને Reels માટે વર્ટિકલ.
+Spin a wheel to pick from your list.|अपनी सूची में से चुनने के लिए पहिया घुमाएँ।|તમારી યાદીમાંથી પસંદ કરવા ચક્ર ફેરવો.
+Track mantra practice for yourself or someone else. Save sankalps in this browser and create completion certificates.|अपने या किसी और के लिए मंत्र अभ्यास का हिसाब रखें। संकल्प इसी ब्राउज़र में सहेजें और पूर्णता प्रमाणपत्र बनाएँ।|પોતાના કે બીજા કોઈના મંત્ર અભ્યાસનો હિસાબ રાખો. સંકલ્પ આ બ્રાઉઝરમાં સાચવો અને પૂર્ણતાનું પ્રમાણપત્ર બનાવો.
 Filters|फ़िल्टर|ફિલ્ટર
 New game|नया खेल|નવી રમત
 Options|विकल्प|વિકલ્પો

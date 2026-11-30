@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-test('all 128 library sections have exact complete Hindi mappings or no Sanskrit to translate',async()=>{
+test('all 128 library sections have exact complete English, Hindi and Gujarati mappings or no Sanskrit to translate',async()=>{
  const {mantras}=await import('../apps/japseva/frontend/library.mjs'),{chapterMeaningPairs}=await import('../apps/japseva/frontend/chapter-meanings.mjs');let sections=0,empty=0;const unique=new Set();
- for(const m of mantras)for(const c of m.chapters||[]){sections++;const before=c.text,pairs=chapterMeaningPairs(c);if(!c.text){empty++;assert.equal(pairs,null);continue;}assert(pairs,m.id+':'+(c.id||c.book+':'+c.number));assert.equal(pairs.map(p=>p.sanskrit).join(''),before);assert(pairs.every(p=>p.meaning.hi.trim()&&p.reviewStatus==='ai-assisted'));assert.equal(c.text,before);unique.add(c.text);}
+ for(const m of mantras)for(const c of m.chapters||[]){sections++;const before=c.text,pairs=chapterMeaningPairs(c);if(!c.text){empty++;assert.equal(pairs,null);continue;}assert(pairs,m.id+':'+(c.id||c.book+':'+c.number));assert.equal(pairs.map(p=>p.sanskrit).join(''),before);assert(pairs.every(p=>['en','hi','gu'].every(lang=>p.meaning[lang]?.trim())&&p.reviewStatus==='ai-assisted'));assert.equal(c.text,before);unique.add(c.text);}
  assert.equal(mantras.length,110);assert.equal(sections,128);assert.equal(empty,2);assert.equal(unique.size,66);
 });
 test('source revisions, gaps, overlap, missing Hindi and invalid offsets cannot acquire translations',async()=>{

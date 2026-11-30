@@ -17,7 +17,7 @@ export function mountRatnaReader(host,language='en'){
  function mantra(parent){
   const m=grahaMantra(gem);
   if(learning){
-   parent.append(renderStudyPassage(m.text,{[lang==='en'?'en':'hi']:pick(m.meanings)},lang,{devanagari:m.aidHi,roman:m.transliteration,gujarati:m.aidGu,romanGuide:m.pronunciation}));
+   parent.append(renderStudyPassage(m.text,m.meanings,lang,{devanagari:m.aidHi,roman:m.transliteration,gujarati:m.aidGu,romanGuide:m.pronunciation}));
    return;
   }
   const text=el('p',script==='en'?m.transliteration:script==='gu'?gujaratiScript(m.text):m.text,'mantra');

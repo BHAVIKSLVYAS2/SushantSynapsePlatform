@@ -25,7 +25,7 @@ const staticAssets={
  '/japseva/':'apps/japseva/frontend/index.html',
  '/japseva/book-motion.mjs':'apps/japseva/frontend/book-motion.mjs',
  '/japseva/study-passage.mjs':'apps/japseva/frontend/study-passage.mjs',
- ...Object.fromEntries(['library-core.mjs','canonical-content.mjs','mahamrityunjaya-connected.mjs','connected-reader.mjs','chapter-meanings.mjs','chapter-meanings-data.mjs'].map(file=>['/japseva/'+file,'apps/japseva/frontend/'+file])),
+ ...Object.fromEntries(['library-core.mjs','canonical-content.mjs','mahamrityunjaya-connected.mjs','connected-reader.mjs','chapter-meanings.mjs','chapter-meanings-data.mjs','chapter-meaning-translations.mjs'].map(file=>['/japseva/'+file,'apps/japseva/frontend/'+file])),
  '/japseva/book-reader-shell.mjs':'apps/japseva/frontend/book-reader-shell.mjs',
  '/japseva/reader-preferences.mjs':'apps/japseva/frontend/reader-preferences.mjs',
  '/japseva/book-reader.css':'apps/japseva/frontend/book-reader.css',

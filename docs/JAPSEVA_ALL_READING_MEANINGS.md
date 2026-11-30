@@ -1,5 +1,13 @@
 # JapSeva: simple Hindi meanings throughout the library
 
+Update (2026-11-30). Learning mode now uses English, Hindi or Gujarati passage
+meanings according to the interface language. English and Gujarati were machine
+translated from the existing AI-assisted Hindi text and spot-checked. The new
+asset binds each translation to the corresponding Hindi wording. Independent
+review against Sanskrit remains pending. Ratna mantra meanings use the existing
+three-language library data. The wider Ratna guide still falls back to Hindi in
+the Gujarati interface. Recite keeps the original Sanskrit and script aids.
+
 Implemented 2026-11-23 after the user requested the same Sanskrit → meaning flow
 for every reading, including the seven long collections.
 

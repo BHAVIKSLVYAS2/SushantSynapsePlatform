@@ -26,6 +26,8 @@ const apps = [
 ];
 // Brand spellings in local scripts, never semantic translations of product names.
 const brandScripts={
+ 'audio-to-video':['ऑडियो टू वीडियो स्टूडियो','ઑડિયો ટુ વિડિયો સ્ટુડિયો'],
+ 'lyric-video':['लिरिक वीडियो','લિરિક વિડિયો'],
  'japseva':['जपसेवा','જપસેવા'],
  'rozhisab':['हिसाबियो','હિસાબિયો'],
  'rashifal-kundli':['ऋत्वयम्','ઋત્વયમ્'],
