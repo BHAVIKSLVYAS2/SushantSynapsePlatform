@@ -1,5 +1,6 @@
 // Planning/discovery UI; uploaded names, scheme identities and source reports stay original.
 const rows=`
+Setup checks passed. Generate to check whether the lessons fit.|सेटअप की जाँच पूरी हुई। समय-सारणी बनाकर पीरियड जाँचें।|સેટઅપની તપાસ પૂરી થઈ. સમયપત્રક બનાવીને પિરિયડ તપાસો.
 Schedule: save your institute and working days, then build periods or add periods and breaks manually.|समय-सारणी: संस्था और कार्यदिवस सहेजें, फिर पीरियड बनाएँ या पीरियड और विराम स्वयं जोड़ें।|સમયપત્રક: સંસ્થા અને કામના દિવસો સાચવો, પછી પિરિયડ બનાવો અથવા પિરિયડ અને વિરામ જાતે ઉમેરો.
 Classes: add each class or batch and optional section.|कक्षाएँ: हर कक्षा या बैच और वैकल्पिक अनुभाग जोड़ें।|વર્ગ: દરેક વર્ગ કે બેચ અને વૈકલ્પિક વિભાગ ઉમેરો.
 Subjects: add subjects; marking a subject core asks the generator to try to separate demanding lessons.|विषय: विषय जोड़ें; मुख्य विषय चिह्नित करने पर जनरेटर कठिन पाठों को अलग रखने की कोशिश करता है।|વિષય: વિષયો ઉમેરો; મુખ્ય વિષય ચિહ્નિત કરતાં જનરેટર અઘરા પાઠ અલગ રાખવાનો પ્રયાસ કરે છે.
@@ -48,8 +49,7 @@ Required periods / week|आवश्यक पीरियड / सप्ता�
 Maximum periods / day|अधिकतम पीरियड / दिन|મહત્તમ પિરિયડ / દિવસ
 Double periods allowed|दोहरा पीरियड मान्य|જોડિયા પિરિયડ માન્ય
 Add allocation|आवंटन जोड़ें|ફાળવણી ઉમેરો
-Your week, thoughtfully arranged|सोच-समझकर बनाई आपकी सप्ताह योजना|સમજીને ગોઠવેલું તમારું અઠવાડિયું
-All required lessons. No teacher clashes. Breaks kept free.|सभी आवश्यक पाठ। शिक्षक का समय नहीं टकराता। विराम खाली।|બધા જરૂરી પાઠ. શિક્ષકનો સમય ટકરાતો નથી. વિરામ ખાલી.
+Timetable setup check|समय-सारणी सेटअप की जाँच|સમયપત્રક સેટઅપની તપાસ
 Generate timetable|समय-सारणी बनाएँ|સમયપત્રક બનાવો
 Teaching periods / day|पढ़ाई के पीरियड / दिन|ભણાવવાના પિરિયડ / દિવસ
 Required lessons / week|आवश्यक पाठ / सप्ताह|જરૂરી પાઠ / અઠવાડિયું
@@ -57,8 +57,7 @@ Before you generate|बनाने से पहले|બનાવતાં �
 Enter the institute name.|संस्था का नाम भरें।|સંસ્થાનું નામ ભરો.
 Enable working days and configure teaching periods.|कार्यदिवस चालू करें और पढ़ाई के पीरियड तय करें।|કામના દિવસો ચાલુ કરો અને ભણાવવાના પિરિયડ નક્કી કરો.
 Add classes and subject allocations.|कक्षाएँ और विषय आवंटन जोड़ें।|વર્ગ અને વિષયની ફાળવણી ઉમેરો.
-A clear week is a click away|एक क्लिक में स्पष्ट सप्ताह योजना|એક ક્લિકમાં સ્પષ્ટ સાપ્તાહિક યોજના
-Your generated timetable will appear here. Free periods stay visibly empty.|बनाई सारणी यहाँ दिखेगी। खाली पीरियड साफ़ दिखेंगे।|બનાવેલું સમયપત્રક અહીં દેખાશે. ખાલી પિરિયડ સ્પષ્ટ દેખાશે.
+No timetable generated yet|अभी समय-सारणी नहीं बनी|હજુ સમયપત્રક બન્યું નથી
 Teacher workload|शिक्षक का कार्यभार|શિક્ષકનો કાર્યભાર
 Based on your allocations and available teaching slots. Holiday annotations do not change recurring workload.|आवंटन और उपलब्ध समय पर आधारित। छुट्टी की टिप्पणियाँ नियमित कार्यभार नहीं बदलतीं।|ફાળવણી અને ઉપલબ્ધ સમય પર આધારિત. રજાની નોંધ નિયમિત કાર્યભાર બદલતી નથી.
 Creates an optional, dated cover sheet using qualified, available teachers. The weekly timetable stays unchanged. Review suggestions before sharing; uncovered lessons are clearly marked.|योग्य उपलब्ध शिक्षकों से वैकल्पिक, तारीख वाली प्रतिस्थापन सूची बनती है। साप्ताहिक सारणी नहीं बदलती। साझा करने से पहले सुझाव देखें; बिना शिक्षक के पाठ स्पष्ट हैं।|લાયક ઉપલબ્ધ શિક્ષકોથી વૈકલ્પિક, તારીખવાળી અવેજી યાદી બને છે. સાપ્તાહિક સમયપત્રક બદલાતું નથી. શેર કરતાં પહેલાં સૂચનો જુઓ; શિક્ષક વિનાના પાઠ સ્પષ્ટ છે.

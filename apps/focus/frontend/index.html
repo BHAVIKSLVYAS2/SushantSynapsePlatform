@@ -32,7 +32,6 @@
     <div class="focus-layout">
       <aside class="timer-column" aria-label="Focus session">
         <section class="focus-timer" aria-labelledby="focus-heading">
-          <div class="timer-heading"><span class="eyebrow">ONE THING AT A TIME</span><span class="timer-mark" aria-hidden="true">&#9716;</span></div>
           <h2 id="focus-heading">25-minute focus timer</h2>
           <fieldset id="duration-controls" class="duration-controls">
             <legend>How long will you focus?</legend>
@@ -47,10 +46,10 @@
 
             </div>
           </fieldset>
-          <div class="timer-dial"><output id="timer" role="timer" aria-live="off" aria-label="Focus time remaining">25:00</output><span class="timer-caption">YOUR FOCUS TIME</span></div>
+          <div class="timer-dial"><output id="timer" role="timer" aria-live="off" aria-label="Focus time remaining">25:00</output></div>
           <div class="actions"><button type="button" id="startBtn" class="primary">Start</button><button type="button" id="pauseBtn" disabled>Pause</button><button type="button" id="resetBtn">Reset</button></div>
           <div class="current-task-wrap"><span class="eyebrow">IN FOCUS</span><p id="current-task">Choose a task, or start an open focus session.</p></div>
-          <p id="focus-status" role="status">Ready for a 25-minute session.</p>
+          <p id="focus-status" role="status"></p>
         </section>
         <a class="break-link" href="/take-a-break"><span aria-hidden="true">&#10043;</span><span>Make room for a small break<small>Visit Take a Break &rarr;</small></span></a>
         <p class="timer-note">Refresh resets the timer.</p>

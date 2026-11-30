@@ -34,10 +34,6 @@ export function mountFocusTimer(root = document) {
   let sessionActive = false;
   let customOpen = !PRESET_MINUTES.includes(selectedMinutes);
 
-  function readyStatus() {
-    return `Ready for a ${selectedMinutes}-minute session.`;
-  }
-
   function updateDisplay() {
     const seconds = Math.ceil(timeLeft);
     display.textContent = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
@@ -63,11 +59,11 @@ export function mountFocusTimer(root = document) {
       customInput.value = String(minutes);
       customInput.removeAttribute('aria-invalid');
     }
-    status.textContent = readyStatus();
+    status.textContent = '';
     try {
       view.localStorage.setItem(DURATION_KEY, String(minutes));
     } catch {
-      status.textContent += ' Your duration could not be saved; it works for this visit.';
+      status.textContent = 'Your duration could not be saved; it works for this visit.';
     }
     updateDisplay();
   }
@@ -107,7 +103,7 @@ export function mountFocusTimer(root = document) {
     isRunning = false;
     sessionActive = false;
     timeLeft = selectedMinutes * 60;
-    status.textContent = readyStatus();
+    status.textContent = 'Timer reset.';
     updateDisplay();
   });
 
@@ -143,7 +139,7 @@ export function mountFocusTimer(root = document) {
   });
   root.addEventListener('synapse-focus-task-start',event=>{if(sessionActive){status.textContent='Finish or reset the current session before starting another task.';return;}start.click();event.detail.started=isRunning;});
   if (customInput) customInput.value = String(selectedMinutes);
-  status.textContent = readyStatus();
+  status.textContent = '';
   root.addEventListener('visibilitychange', () => { if (isRunning) tick(); });
   updateDisplay();
 }

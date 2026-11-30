@@ -2,6 +2,8 @@
 // their own language. Columns: source English | Hindi | Gujarati.
 import {publicInterfaceCopy} from './public-interface-copy.mjs';
 const rows=`
+Fee overview|शुल्क सारांश|ફીનો સારાંશ
+Timer reset.|टाइमर रीसेट हो गया।|ટાઇમર રિસેટ થયો.
 Free for now · No login needed|फिलहाल मुफ़्त · लॉगिन की ज़रूरत नहीं|હાલ મફત · લૉગિનની જરૂર નથી
 Tournaments save in this browser only. Clearing browser data removes them. Download a backup to keep a copy. Live viewer links are unavailable in this version.|टूर्नामेंट केवल इसी ब्राउज़र में सहेजे जाते हैं। ब्राउज़र डेटा मिटाने पर ये भी मिट जाएँगे। एक कॉपी रखने के लिए बैकअप डाउनलोड करें। इस संस्करण में लाइव व्यूअर लिंक उपलब्ध नहीं हैं।|ટુર્નામેન્ટ ફક્ત આ બ્રાઉઝરમાં સાચવાય છે. બ્રાઉઝર ડેટા સાફ કરવાથી તે પણ દૂર થશે. નકલ રાખવા બેકઅપ ડાઉનલોડ કરો. આ સંસ્કરણમાં લાઇવ દર્શક લિંક ઉપલબ્ધ નથી.
 Print results|परिणाम प्रिंट करें|પરિણામો પ્રિન્ટ કરો
@@ -221,16 +223,13 @@ Estimated minutes|अनुमानित मिनट|અંદાજિત �
 Plan for|इस दिन की योजना|આ દિવસનું આયોજન
 Edit task|काम संपादित करें|કામ સંપાદિત કરો
 YOUR DAILY PLAN|आपकी दैनिक योजना|તમારું દૈનિક આયોજન
-YOUR FOCUS TIME|ध्यान लगाने का समय|એકાગ્રતાનો સમય
 IN FOCUS|एकाग्र होकर|એકાગ્ર થઈને
-ONE THING AT A TIME|एक समय में एक काम|એક સમયે એક કામ
 A LITTLE SPACE FOR YOUR BEST WORK|अपने अच्छे काम के लिए थोड़ा समय|સારા કામ માટે થોડો સમય
 Choose a task, or start an open focus session.|काम चुनें या खुला फ़ोकस सत्र शुरू करें।|કામ પસંદ કરો અથવા ખુલ્લું ફોકસ સત્ર શરૂ કરો.
 25-minute focus timer|25 मिनट का फ़ोकस टाइमर|25 મિનિટનું ફોકસ ટાઇમર
 15 min|15 मिनट|15 મિનિટ
 25 min|25 मिनट|25 મિનિટ
 50 min|50 मिनट|50 મિનિટ
-Ready for a 25-minute session.|25 मिनट के सत्र के लिए तैयार।|25 મિનિટના સત્ર માટે તૈયાર.
 Make room for a small break|छोटे विराम के लिए समय रखें|નાના વિરામ માટે સમય રાખો
 Visit Take a Break →|Take a Break खोलें →|Take a Break ખોલો →
 Refresh resets the timer.|रीफ़्रेश करने पर टाइमर रीसेट होता है।|રિફ્રેશ કરવાથી ટાઇમર રીસેટ થાય છે.
