@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Production verification (2026-12-05 IST). Commits ef682de5 and c581472b were pushed to origin/main and deployed on Worker 409247e8-6d4d-495a-baf7-72ceff8be66c. Live Chrome verified JapSeva second with the Featured ribbon on hydrated and static Home. The existing Gayatri WAV remains available. The private ledger asset returns 404 to direct public requests. The deploy preserved previously live public app assets.
+
 Repository documentation cleanup (2026-12-05 IST, local). Consolidated seven historical maintenance reviews with source notes and updated references. Archived older functionality ledger entries while retaining current status and recent release notes. Removed 474 old unreferenced local preview images (88.7 MiB). Tracked app assets, data and deploy settings were preserved. No deployment or runtime changes.
 
 JapSeva homepage placement (2026-12-05 IST, local). JapSeva is second after Ritual Assist in the default home catalogue and has the standard Featured ribbon. The other four Featured apps and saved personal layouts are retained. Regenerated the static homepage and shared catalogue bundle. Three Chrome workflows passed, including responsive cards, ordering and ribbon placement across three themes, and guest fallback.
