@@ -436,7 +436,7 @@ Dead-code cleanup deployed (2026-11-09 IST): source `ddcfa8e`, Worker
 --keep-vars retains organisation mode, password authentication and D1 binding.
 No schema, account or data changes. Thirty live layout states and eight retired
 URL checks pass; health 200 and unscoped private state denial 409 retained.
-Detailed evidence: `docs/DEAD_CODE_RESCAN_2026-11-09.md`.
+Detailed evidence: `docs/MAINTENANCE_REVIEW_ARCHIVE_2026.md#dead_code_rescan_2026-11-09`.
 
 Times retirement deployed (2026-11-09 IST): source `53a3216`, Worker
 `30d54225-691a-4d27-87ac-d9f673af6cc8`. Isolated committed archive deployment with
@@ -1300,7 +1300,7 @@ Prior Arena mobile/sound Worker: `2d0e4bf5-bb05-4d2c-a71d-26c0b4ee5bbf`.
 Prior performance Worker: `3e2f2830-a42d-4a0e-adc9-cc7672c5eda3`,
 from performance release `536b143` plus loading-meter correction `e883c29`.
 This frontend release preserves the organisation/D1 cutover and bindings; see
-`PERFORMANCE_REVIEW_2026-10-18.md` for live verification and remaining targets.
+`MAINTENANCE_REVIEW_ARCHIVE_2026.md#performance_review_2026-10-18` for live verification and remaining targets.
 The verified organisation-source republish was Worker
 `71146d50-e086-48d3-b29d-87c72bf193f6`, implementation `dcb843b`.
 The original cutover Worker was

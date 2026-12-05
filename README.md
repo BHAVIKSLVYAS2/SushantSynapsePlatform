@@ -228,7 +228,7 @@ Source commit `5b57fcc` is live; eight production mobile pages passed read-only 
 Deployed and live-verified loading improvements (2026-10-16): responsive News
 images, duplicate stylesheet and initial-auth request removal, and anonymous-home
 DOM reuse. Measurements and remaining priorities are
-in `docs/PERFORMANCE_REVIEW_2026-10-16.md`.
+in `docs/MAINTENANCE_REVIEW_ARCHIVE_2026.md#performance_review_2026-10-16`.
 
 Small export credits (2026-10-16): QR PNGs, team cards/copied teams, Ritual
 Assist material lists/guide shares, copied bill settlements and wheel shares

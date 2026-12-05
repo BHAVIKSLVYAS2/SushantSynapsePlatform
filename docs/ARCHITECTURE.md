@@ -745,7 +745,7 @@ partitions are loaded on demand through the asset binding. Do not restore the
 monolithic reference JSON import. `apps/advocate/backend/state-summary.cjs` owns
 linear read-summary aggregation; `packages/auth/organisation-scope.mjs` shares fresh
 scope reads without caching authority or moving app-specific role policies.
-See `docs/PERFORMANCE_REUSE_RESULTS_2026-10-24.md` for evidence and limits.
+See `docs/MAINTENANCE_REVIEW_ARCHIVE_2026.md#performance_reuse_results_2026-10-24` for evidence and limits.
 
 Satire loading cleanup (2026-10-24): `frontend/cast.mjs` is the canonical light
 card metadata/reaction/art mapping. `personas.mjs` contains only rich scripts
