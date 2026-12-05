@@ -3,8 +3,8 @@ import {copyOrShareText, selectCopyText} from '/shared/share-text.mjs';
 import {rentalText,propertyTypeKey} from './copy.mjs';
 import {mountCare} from '/shared/care-workspace.mjs';
 import {dueRows} from '/shared/care-engine.mjs';
-import {command,today,paise,money,billTotal,paid,balance,depositBalance,dueDate,active,receipt,validate} from './engine.mjs';
-import {read,write,restore} from './storage.mjs';
+import {command,today,paise,money,billTotal,paid,balance,depositBalance,dueDate,active,receipt} from './engine.mjs';
+import {read,write} from './storage.mjs';
 import {paymentPdf} from './receipt.mjs';
 const $=s=>document.querySelector(s),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let language=['en','hi','gu'].includes(window.SynapseLanguage?.get?.())?window.SynapseLanguage.get():'en';
@@ -27,7 +27,7 @@ function empty(title,text,fn,label=tr('Add property')){
  return box;
 }
 function route(next,id=null){view=next;detail=id;search='';location.hash=id?`${next}=${id}`:next;render();root.querySelector('h2')?.focus({preventScroll:true});window.scrollTo({top:0});}
-function parseRoute(){const [next,id]=location.hash.slice(1).split('=');view=['month','properties','history','backup','tenancy','property','care'].includes(next)?next:'month';detail=/^[a-f0-9-]{36}$/.test(id||'')?id:null;}
+function parseRoute(){const [next,id]=location.hash.slice(1).split('=');view=['month','properties','history','tenancy','property','care'].includes(next)?next:'month';detail=/^[a-f0-9-]{36}$/.test(id||'')?id:null;}
 function download(blob,name){downloadWithLink(blob,name,30000);}
 function field(spec){const wrapper=node('div',undefined,'field'),label=node('label',spec.label),input=node(spec.type==='select'?'select':spec.type==='textarea'?'textarea':'input');input.id='ks-field-'+(++fieldSerial);label.htmlFor=input.id;input.name=spec.name;if(input.tagName==='INPUT')input.type=spec.type||'text';if(spec.options)for(const [value,title]of spec.options)input.append(new Option(title,value));for(const key of ['min','max','step','maxLength','placeholder'])if(spec[key]!==undefined)input[key]=spec[key];input.required=spec.required!==false;input.value=spec.value??spec.options?.[0]?.[0]??'';if(spec.type==='number')input.inputMode='decimal';wrapper.append(label,input);return wrapper;}
 const amount=(name,label,value='0.00')=>({name,label,type:'number',min:['maintenance','depositExpected'].includes(name)?0:.01,step:'.01',max:100000000,value});
@@ -91,7 +91,20 @@ function billCard(bill,inLedger=false){
  return card;
 }
 function maintenanceSummary(){const rows=dueRows(state.care).filter(r=>r.days<=30);if(!rows.length)return null;const box=node('details'),list=node('ul');box.append(node('summary',tr('{0} property maintenance / warranty reminders',rows.length)));for(const r of rows){const item=state.care.items.find(i=>i.id===r.itemId),p=state.properties.find(p=>p.id===item?.scopeId);if(!p)continue;const li=node('li'),a=node('a',p.name+' / '+r.title+' / '+r.due);a.href='#care='+p.id;li.append(a);list.append(li);}box.append(list);return box;}
+function setupProperty(){
+ const setup=empty(tr('Add your first property'),tr('Add a flat, shop or home. Then enter the tenant and monthly rent.'));
+ setup.classList.add('first-setup');setup.append(addPropertyButton);root.append(setup);
+}
 function monthView(){
+ if(!state.properties.length){setupProperty();return;}
+ if(!state.tenancies.length){
+  const property=state.properties.length===1?state.properties[0]:null;
+  const setup=empty(tr('Add your first tenant'),tr('Enter the tenancy start date and monthly rent to see rent bills.'),
+   property?()=>addTenant(property):()=>route('properties'),tr(property?'Add tenant':'View properties'));
+  setup.classList.add('first-setup');root.append(setup);
+  const maintenance=maintenanceSummary();if(maintenance)root.append(maintenance);
+  return;
+ }
  const toolbar=node('div',undefined,'toolbar'),label=node('label',tr('Rent month')),input=node('input');
  input.type='month';input.value=selectedMonth;input.min='2000-01';input.max=today().slice(0,7);
  input.onchange=()=>{if(input.validity.valid&&input.value){selectedMonth=input.value;render();}};
@@ -110,27 +123,25 @@ function monthView(){
  }
  const arrears=state.bills.filter(b=>b.month<selectedMonth).reduce((n,b)=>n+balance(state,b),0);
  if(arrears)root.append(node('p',tr('Earlier unpaid rent: {0}. Open a tenant ledger to settle older months.',money(arrears)),'balance-note'));
- const cards=node('div',undefined,'cards');cards.id='results';
+ const cards=node('div',undefined,'cards rent-list');cards.id='results';
  if(bills.length>1)root.append(searchBox(tr('Property name or tenant')));
  root.append(cards);renderResults();
  const maintenance=maintenanceSummary();if(maintenance)root.append(maintenance);
 }
 function propertiesView(){
+ if(!state.properties.length){setupProperty();return;}
  const toolbar=node('div',undefined,'toolbar');
  toolbar.append(heading(tr('Properties')),addPropertyButton);root.append(toolbar);
  if(state.properties.length>1)root.append(searchBox(tr('Flat, shop, home or tenant')));
  const cards=node('div',undefined,'cards properties');cards.id='results';root.append(cards);renderResults();
 }
-function historyView(){root.append(heading(tr('History')));if(state.tenancies.length>1)root.append(searchBox(tr('Property or tenant')));const results=node('div');results.id='results';root.append(results);renderResults();}
+function historyView(){root.append(heading(tr('History')),actions(button(tr('Download ledger CSV'),exportCsv)));if(state.tenancies.length>1)root.append(searchBox(tr('Property or tenant')));const results=node('div');results.id='results';root.append(results,receiptSettings());renderResults();}
 function renderResults(){const target=$('#results');if(!target)return;target.replaceChildren();
  if(view==='month'){const bills=state.bills.filter(b=>b.month===selectedMonth&&matches(tenant(b))).sort((a,b)=>(balance(state,b)>0?1:0)-(balance(state,a)>0?1:0)||dueDate(state,a).localeCompare(dueDate(state,b)));for(const b of bills)target.append(billCard(b));if(!bills.length){
   if(search){target.append(hint(tr('No matching rent records')));return;}
-  const first=!state.properties.length;
-  const blank=empty(tr('No rent bills for this month'),first?tr('Add a property and tenant to begin. Monthly bills are prepared through the current month.'):tr('No issued bills yet. Bills begin in the tenancy start month.'),first?null:()=>route('properties'),tr('View properties'));
-  if(first)blank.append(addPropertyButton);
-  target.append(blank);
+  target.append(empty(tr('No rent bills for this month'),tr('No issued bills yet. Bills begin in the tenancy start month.'),()=>route('properties'),tr('View properties')));
  }}
- if(view==='properties'){for(const p of state.properties.filter(p=>[p.name,p.address,active(state,p.id)?.name].join(' ').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))){const t=active(state,p.id),card=node('article');card.append(node('span',tr(propertyTypeKey(p.type)),'tag'),node('h3',p.name),hint(t?(t.start>today()?tr('Upcoming tenant: '):tr('Tenant: '))+t.name:tr('Vacant · ready for a tenant')));if(t)card.append(dl([[tr('Monthly rent'),money(t.rates.filter(r=>r.from<=today().slice(0,7)).at(-1)?.rent||t.rates[0].rent)],[tr('Deposit held'),money(depositBalance(state,t.id))]]));card.append(actions(button(t?tr('Tenant ledger'):tr('Add tenant'),()=>t?route('tenancy',t.id):addTenant(p),true),button(tr('Property details'),()=>route('property',p.id))));target.append(card);}if(!target.children.length)target.append(empty(tr('No properties found'),search?undefined:tr('Add your first flat, shop or home, then its tenant.')));}
+ if(view==='properties'){for(const p of state.properties.filter(p=>[p.name,p.address,active(state,p.id)?.name].join(' ').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))){const t=active(state,p.id),card=node('article');card.append(node('span',tr(propertyTypeKey(p.type)),'tag'),node('h3',p.name),hint(t?(t.start>today()?tr('Upcoming tenant: '):tr('Tenant: '))+t.name:tr('Vacant · ready for a tenant')));if(t)card.append(dl([[tr('Monthly rent'),money(t.rates.filter(r=>r.from<=today().slice(0,7)).at(-1)?.rent||t.rates[0].rent)],[tr('Deposit held'),money(depositBalance(state,t.id))]]));card.append(actions(button(t?tr('Tenant ledger'):tr('Add tenant'),()=>t?route('tenancy',t.id):addTenant(p),true),button(tr('Property details'),()=>route('property',p.id))));target.append(card);}if(!target.children.length)target.append(empty(tr('No properties found')));}
  if(view==='history'){const closed=state.tenancies.filter(t=>t.end&&matches(t));if(closed.length){target.append(node('h3',tr('Previous tenancies')));const cards=node('div',undefined,'cards');for(const t of closed){const c=node('article');c.append(node('h3',t.name),hint(`${property(t).name} · ${t.start} to ${t.end}`),button(tr('Open previous ledger'),()=>route('tenancy',t.id)));cards.append(c);}target.append(cards);}const rows=state.payments.filter(p=>matches(tenant(state.bills.find(b=>b.id===p.billId)))).sort((a,b)=>b.date.localeCompare(a.date));if(rows.length)target.append(node('h3',tr('Payment history')));for(const p of rows.slice(0,historyLimit))target.append(paymentRow(p));if(rows.length>historyLimit)target.append(button(tr('Show more payments'),()=>{historyLimit+=50;renderResults();}));if(!rows.length&&!closed.length)target.append(hint(tr('No payment or move-out history yet.')));}
 }
 function paymentRow(p,inLedger=false){
@@ -149,10 +160,9 @@ function tenancyView(){const t=state.tenancies.find(t=>t.id===detail);if(!t){roo
 }
 function careView(){const p=state.properties.find(p=>p.id===detail);if(!p){route('properties');return;}root.append(button(tr('Back to property'),()=>route('property',p.id)));const container=node('div');root.append(container);mountCare(container,{key:'rental-'+p.id,state,language,scopeId:p.id,scopes:state.properties.filter(x=>x.id===p.id),requireScope:true,recordExpense:true,title:p.name+' / '+tr('Maintenance'),save:async(action,b,expected)=>{if(state.revision!==expected)throw Error(tr('Records changed. Reopen this form before saving.'));await mutate(action,b);},notice});}
 function propertyView(){const p=state.properties.find(p=>p.id===detail);if(!p){route('properties');return;}root.append(button(tr('Back to properties'),()=>route('properties')),heading(p.name),hint([tr(propertyTypeKey(p.type)),p.address].filter(Boolean).join(' · ')),actions(button(tr('Record owner expense'),()=>propertyExpense(p))));for(const t of state.tenancies.filter(t=>t.propertyId===p.id)){const c=node('article');c.style.marginBlock='14px';c.append(node('h3',t.name),hint(t.end?tr('Moved out {0}',t.end):tr('Current tenancy')),button(tr('Tenant ledger'),()=>route('tenancy',t.id)));root.append(c);}if(!active(state,p.id))root.append(button(tr('Add tenant'),()=>addTenant(p),true));const expenses=state.expenses.filter(e=>e.propertyId===p.id);root.append(actions(button(tr('Equipment & maintenance'),()=>route('care',p.id),true)),hint(tr('{0} maintenance / warranty reminders due within 30 days',dueRows(state.care,undefined,p.id).filter(r=>r.days<=30).length)),heading(tr('Owner expenses')),hint(tr('Total recorded: ')+money(expenses.reduce((n,e)=>n+e.amount,0))));for(const e of [...expenses].reverse())root.append(hint(`${e.date} · ${money(e.amount)} · ${e.note}`));}
-function backupView(){root.append(heading(tr('Your records, on this browser')),hint(tr('Anyone using this browser profile can access these records. Clearing site data removes them. There is no account sync; export a backup to keep or transfer your ledger.')));const owner=node('section',undefined,'panel');owner.append(node('h3',tr('Receipt details')),hint(tr('Owner name: ')+(state.owner||tr('Not entered'))),button(tr('Set owner name'),()=>edit(tr('Owner name for receipts'),[{name:'owner',label:tr('Owner name'),value:state.owner,maxLength:120}],b=>mutate('owner',b))));root.append(owner);const backup=node('section',undefined,'panel'),label=node('label',tr('Import a backup')),file=node('input');file.type='file';file.accept='.json,application/json';file.onchange=async()=>{const f=file.files[0];file.value='';if(!f||busy)return;try{if(f.size>20000000)throw Error(tr('Backup exceeds 20 MB.'));const next=validate(JSON.parse(await f.text()));if(!confirm(tr("Replace this browser's rental ledger with {0} properties and {1} tenancies? Export the current backup first.",next.properties.length,next.tenancies.length)))return;busy=true;state=await restore(next,state.revision);render();notice(tr('Backup restored.'));}catch(e){notice(tr('Could not import: ')+e.message);}finally{busy=false;}};label.append(file);backup.append(node('h3',tr('Back up your ledger')),actions(button(tr('Export backup'),()=>download(new Blob([JSON.stringify(state)],{type:'application/json'}),'Kiraya-Saathi-'+today()+'.json'),true),button(tr('Download ledger CSV'),exportCsv)),hint(tr('Backup files contain tenant names, phone numbers and financial records. Import replaces the current rental workspace after confirmation.')),label);root.append(backup,hint(tr('Supports flats, shops and homes. No PG beds, online collections, automatic messages or tax calculations.')));
-}
+function receiptSettings(){const owner=node('section',undefined,'panel');owner.append(node('h3',tr('Receipt details')),hint(tr('Owner name: ')+(state.owner||tr('Not entered'))),button(tr('Set owner name'),()=>edit(tr('Owner name for receipts'),[{name:'owner',label:tr('Owner name'),value:state.owner,maxLength:120}],b=>mutate('owner',b))));return owner;}
 function exportCsv(){const escape=value=>'"'+String(value).replace(/^(\s*[=+@\-]|[\t\r\n])/,"'$&").replaceAll('"','""')+'"',rows=[[tr('Property'),tr('Tenant'),'Month','Billed INR','Received INR','Pending INR']];for(const b of state.bills){const t=tenant(b);rows.push([property(t).name,t.name,b.month,amountInput(billTotal(b)),amountInput(paid(state,b.id)),amountInput(balance(state,b))]);}download(new Blob(['\uFEFF'+rows.map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Kiraya-Saathi-ledger-'+today()+'.csv');}
-function render(){if(!state)return;renderLanguage();propertyAction.append(addPropertyButton);root.replaceChildren();root.setAttribute('aria-busy','false');for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===(['tenancy','property','care'].includes(view)?'properties':view)));if(view==='month')monthView();else if(view==='properties')propertiesView();else if(view==='history')historyView();else if(view==='backup')backupView();else if(view==='tenancy')tenancyView();else if(view==='care')careView();else propertyView();}
+function render(){if(!state)return;renderLanguage();propertyAction.append(addPropertyButton);root.replaceChildren();root.setAttribute('aria-busy','false');for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===(['tenancy','property','care'].includes(view)?'properties':view)));if(view==='month')monthView();else if(view==='properties')propertiesView();else if(view==='history')historyView();else if(view==='tenancy')tenancyView();else if(view==='care')careView();else propertyView();}
 async function load(){const epoch=++loadEpoch;try{let s=await read();const next=command(s,'bills.ensure',{through:today().slice(0,7)});if(next.bills.length!==s.bills.length)s=await write(next,s.revision);if(epoch!==loadEpoch)return;state=s;render();$('#add-property').disabled=false;}catch(e){notice(e.message);$('#add-property').disabled=true;root.replaceChildren(hint(tr('Your saved records could not be opened. No data was replaced.')));root.setAttribute('aria-busy','false');}}
 $('#add-property').disabled=true;$('#add-property').onclick=addProperty;$('#close-editor').onclick=()=>{if(!busy)dialog.close();};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{if(!busy)route(b.dataset.view);};window.addEventListener('hashchange',()=>{parseRoute();if(state)render();});document.addEventListener('visibilitychange',()=>{if(document.hidden){loadEpoch++;}else if(!busy&&!dialog.open&&!$('#care-dialog')?.open)load();});parseRoute();load();
 
