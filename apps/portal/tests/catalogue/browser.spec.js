@@ -162,3 +162,37 @@ test('home catalogue is the single app list and retains existing shortcut prefer
  await page.locator('.home-filter-menu summary').click();await page.getByRole('button',{name:'Home & property',exact:true}).click();await expect(page.locator('.public-app[data-app-id=rozhisab]')).toBeVisible();await expect(page.locator('.public-app[data-app-id=kiraya-saathi]')).toBeVisible();await expect(page.locator('.public-app[data-app-id=advocate]')).toHaveCount(0);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('synapse-tool-shortcuts-v1')))).toEqual(saved);
 });
+
+for(const installed of [false,true]){
+ test.describe(installed?'Installed mobile app':'Mobile browser',()=>{
+  test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844}});
+  test('Back asks before exiting and preserves in-app navigation',async({page})=>{
+   if(installed)await page.addInitScript(()=>{
+    const match=window.matchMedia.bind(window);
+    window.matchMedia=query=>query==='(display-mode: standalone)'?{matches:true}:match(query);
+   });
+   const previous='data:text/html,Previous';
+   if(!installed)await page.goto(previous);
+   await page.goto(base+'/');
+   await page.locator('#home-search-input').tap();
+   await page.locator('.public-app[data-app-id=japseva]').tap();
+   await expect(page).toHaveURL(base+'/japseva');
+   await page.goBack();
+   await expect(page).toHaveURL(base+'/');
+   const goBack=()=>page.evaluate(()=>{setTimeout(()=>history.back(),0);});
+   const waitForExit=()=>page.waitForEvent('dialog');
+   const cancelled=waitForExit();await goBack();
+   const warning=await cancelled;expect(warning.message()).toContain('Leave this app?');
+   expect(warning.message().includes('press Back again')).toBe(installed);
+   await warning.dismiss();
+   await expect.poll(()=>page.evaluate(()=>history.state?.synapseMobileExit?.root)).toBe(undefined);
+   await expect(page.locator('#home-search-input')).toBeVisible();
+   const confirmed=waitForExit();await goBack();
+   await (await confirmed).accept();
+   if(installed){
+    await expect.poll(()=>page.evaluate(()=>history.state?.synapseMobileExit)).toBe(undefined);
+    await expect(page).toHaveURL(base+'/');
+   }else await expect(page).toHaveURL(previous);
+  });
+ });
+}

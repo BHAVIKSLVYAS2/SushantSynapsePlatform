@@ -150,6 +150,41 @@ const appArtwork="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0\" height=\
  const skip=document.querySelector('body>.skip-link,body>.skip');
  if(skip)skip.after(header);else document.body.prepend(header);
  document.body.classList.add('has-platform-shell');
+ // Arm the exit warning only at a mobile entry point, after a real gesture.
+ if(matchMedia('(pointer: coarse)').matches&&(current||path==='/')){
+  const exitKey='synapseMobileExit',entryUrl=location.href;
+  const initial=history.state?.[exitKey];
+  const fromPlatform=document.referrer&&new URL(document.referrer).origin===location.origin;
+  const replaceExitState=value=>{
+   const state={...history.state};
+   if(value)state[exitKey]=value;else delete state[exitKey];
+   history.replaceState(state,'',entryUrl);
+  };
+  if(!initial&&!fromPlatform&&!history.state?.synapseNavigation){
+   const arm=event=>{
+    if(!event.isTrusted||location.href!==entryUrl)return;
+    document.removeEventListener('click',arm,true);
+    const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+    const canLeave=installed?window.navigation?.canGoBack===true:history.length>1;
+    replaceExitState({url:entryUrl,canLeave,root:true});
+    history.pushState({...history.state,[exitKey]:{url:entryUrl}},'',entryUrl);
+   };
+   document.addEventListener('click',arm,true);
+  }
+  window.addEventListener('popstate',event=>{
+   const state=event.state?.[exitKey];
+   if(!state?.root||state.url!==location.href)return;
+   const language=window.SynapseLanguage?.get()||'en';
+   const [question,extra]=({
+    en:['Leave this app?','After confirming, press Back again to exit.'],
+    hi:['ऐप बंद करना चाहते हैं?','पुष्टि के बाद बाहर निकलने के लिए फिर से वापस दबाएँ।'],
+    gu:['ઍપ બંધ કરવી છે?','ખાતરી કર્યા પછી બહાર નીકળવા ફરી પાછા જાઓ.']
+   })[language]||['Leave this app?','After confirming, press Back again to exit.'];
+   if(!window.confirm(state.canLeave?question:question+' '+extra)){history.forward();return;}
+   replaceExitState(null);
+   if(state.canLeave)history.back();
+  });
+ }
  // Native navigation stays immediate; this is an indeterminate visual cue only.
  const loader=document.createElement('div');loader.className='platform-transition';loader.hidden=true;
  loader.setAttribute('role','status');loader.setAttribute('aria-live','polite');
