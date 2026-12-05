@@ -15,7 +15,7 @@ Set up my academy|मेरी अकादमी सेट करें|મા�
 Restore a backup|बैकअप से वापस लाएँ|બૅકઅપમાંથી પાછું લાવો
 Records stay in this browser.|रिकॉर्ड इसी ब्राउज़र में रहते हैं।|રેકોર્ડ આ જ બ્રાઉઝરમાં રહે છે.
 Browser storage|ब्राउज़र स्टोरेज|બ્રાઉઝર સ્ટોરેજ
-Tournaments are saved in this browser. Clearing site data removes them. You can restore a backup in a browser with no saved tournaments.|टूर्नामेंट इसी ब्राउज़र में सहेजे जाते हैं। साइट का डेटा साफ़ करने पर वे मिट जाते हैं। बैकअप ऐसे ब्राउज़र में वापस ला सकते हैं जिसमें कोई टूर्नामेंट सहेजा नहीं है।|ટુર્નામેન્ટ આ જ બ્રાઉઝરમાં સચવાય છે. સાઇટનો ડેટા સાફ કરવાથી તે ભૂંસાય છે. જ્યાં કોઈ ટુર્નામેન્ટ સચવાયેલું નથી એવા બ્રાઉઝરમાં બૅકઅપ પાછું લાવી શકો છો.
+Tournaments are saved in this browser. Clearing site data removes them.|टूर्नामेंट इसी ब्राउज़र में सहेजे जाते हैं। साइट का डेटा साफ़ करने पर वे मिट जाते हैं।|ટુર્નામેન્ટ આ જ બ્રાઉઝરમાં સચવાય છે. સાઇટનો ડેટા સાફ કરવાથી તે ભૂંસાય છે.
 No tournaments yet.|अभी कोई टूर्नामेंट नहीं है।|હજુ કોઈ ટુર્નામેન્ટ નથી.
 + Create Tournament|+ टूर्नामेंट बनाएँ|+ ટુર્નામેન્ટ બનાવો
 Restore backup|बैकअप वापस लाएँ|બૅકઅપ પાછું લાવો
@@ -65,12 +65,11 @@ Round complete.|खेल पूरा हुआ।|રમત પૂરી થ�
 No route to 24 remains. Undo or start again.|अब 24 बनाना संभव नहीं। पिछला कदम वापस लें या फिर शुरू करें।|હવે 24 બનાવવું શક્ય નથી. છેલ્લું પગલું પાછું લો અથવા ફરી શરૂ કરો.
 One way to make 24.|24 बनाने का एक तरीका।|24 બનાવવાની એક રીત.
 You made 24!|आपने 24 बना लिया!|તમે 24 બનાવી દીધા!
-You made 24! All four numbers used. Nicely done.|आपने चारों संख्याओं से 24 बना लिया! बहुत अच्छा।|તમે ચારેય અંકોથી 24 બનાવ્યા! સરસ.
 Solution revealed. Start again to try it yourself.|हल दिखाया गया। खुद कोशिश करने के लिए फिर शुरू करें।|ઉકેલ બતાવ્યો. જાતે અજમાવવા ફરી શરૂ કરો.
-Solved with hints. A little nudge, a great finish! Challenge a friend with the same four numbers.|संकेतों की मदद से हल किया। अब इन्हीं चार संख्याओं से मित्र को चुनौती दें!|સંકેતોની મદદથી ઉકેલ્યું. હવે આ જ ચાર અંકોથી મિત્રને પડકાર આપો!
-Solved independently — without hints. All you. Brilliant work! Challenge a friend with the same four numbers.|बिना संकेतों के खुद हल किया। बहुत अच्छा! इन्हीं चार संख्याओं से मित्र को चुनौती दें।|સંકેત વિના જાતે ઉકેલ્યું. સરસ! આ જ ચાર અંકોથી મિત્રને પડકાર આપો.
-Solved with hints. A little nudge, a great finish! Try another practice round.|संकेतों की मदद से हल किया। अब एक और अभ्यास पहेली आज़माएँ।|સંકેતોની મદદથી ઉકેલ્યું. હવે બીજો અભ્યાસ કોયડો અજમાવો.
-Solved independently — without hints. All you. Brilliant work! Try another practice round.|बिना संकेतों के खुद हल किया। बहुत अच्छा! एक और अभ्यास पहेली आज़माएँ।|સંકેત વિના જાતે ઉકેલ્યું. સરસ! બીજો અભ્યાસ કોયડો અજમાવો.
+Solved with hints. Challenge a friend with the same four numbers.|संकेत लेकर हल किया। इन्हीं चार अंकों से मित्र को चुनौती दें।|સંકેત લઈને ઉકેલ્યું. આ જ ચાર અંકોથી મિત્રને પડકાર આપો.
+Solved without hints. Challenge a friend with the same four numbers.|बिना संकेत हल किया। इन्हीं चार अंकों से मित्र को चुनौती दें।|સંકેત વિના ઉકેલ્યું. આ જ ચાર અંકોથી મિત્રને પડકાર આપો.
+Solved with hints. Try another practice round.|संकेत लेकर हल किया। एक और अभ्यास पहेली आज़माएँ।|સંકેત લઈને ઉકેલ્યું. બીજો અભ્યાસ કોયડો અજમાવો.
+Solved without hints. Try another practice round.|बिना संकेत हल किया। एक और अभ्यास पहेली आज़माएँ।|સંકેત વિના ઉકેલ્યું. બીજો અભ્યાસ કોયડો અજમાવો.
 Discard this unfinished round and change difficulty?|अधूरा खेल छोड़कर कठिनाई बदलें?|અધૂરી રમત છોડીને મુશ્કેલીનું સ્તર બદલવું છે?
 Discard this unfinished round and start again?|अधूरा खेल छोड़कर फिर शुरू करें?|અધૂરી રમત છોડીને ફરી શરૂ કરવી છે?
 Discard this unfinished round and restart?|अधूरा खेल छोड़कर दोबारा शुरू करें?|અધૂરી રમત છોડીને ફરી શરૂ કરવી છે?
@@ -130,7 +129,7 @@ Different symbols. Take a look, then turn them back when you are ready.|अल�
 Turn these back over|इन्हें वापस पलटें|આ પાછાં ફેરવો
 Try another pair.|दूसरी जोड़ी आज़माएँ।|બીજી જોડી અજમાવો.
 All six pairs found.|सभी छह जोड़ियाँ मिल गईं।|બધી છ જોડીઓ મળી ગઈ.
-A lovely little match.|बहुत अच्छा मेल।|સરસ જોડી મળી.
+Match found.|जोड़ी मिली।|જોડી મળી.
 Can’t choose? Give it a spin.|चुन नहीं पा रहे? पहिया घुमाएँ।|પસંદ નથી થતું? ચક્ર ફેરવો.
 2–30 unique options, one per line (60 characters max).|2–30 अलग विकल्प, हर पंक्ति में एक (अधिकतम 60 अक्षर)।|2–30 જુદા વિકલ્પ, દરેક લીટીમાં એક (વધુમાં વધુ 60 અક્ષર).
 Edit choices|विकल्प बदलें|વિકલ્પો બદલો

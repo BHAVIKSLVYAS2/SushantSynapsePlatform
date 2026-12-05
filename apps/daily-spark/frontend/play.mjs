@@ -38,8 +38,8 @@ function complete(show){
  const level={warmup:'Warm-up',challenge:'Challenge',expert:'Expert'}[difficulty.value];
  $('#result-badge').textContent=show?'':(legacyRound&&mode==='daily'?'Daily puzzle':level+' puzzle')+' complete';
  $('#result-copy').textContent=show?`${solve(tokens(original))} = 24`:
-   `${assisted?'Solved with hints. A little nudge, a great finish!':'Solved independently — without hints. All you. Brilliant work!'} ${mode==='daily'?'Challenge a friend with the same four numbers.':'Try another practice round.'}`;
- $('#status').textContent=show?'Solution revealed. Start again to try it yourself.':'You made 24! All four numbers used. Nicely done.';
+   `${assisted?'Solved with hints.':'Solved without hints.'} ${mode==='daily'?'Challenge a friend with the same four numbers.':'Try another practice round.'}`;
+ $('#status').textContent=show?'Solution revealed. Start again to try it yourself.':'Round complete.';
  onComplete?.();
  if(!show)celebration.celebrate();
 }

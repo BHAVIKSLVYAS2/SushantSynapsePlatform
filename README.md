@@ -4,8 +4,8 @@ Satire Arena was retired on 24 November 2026. Its pages, assets and APIs
 return 404. Earlier Arena release notes in this README are historical.
 
 Tournament Lite is now a free, no-login public app at `/tournament-lite`.
-Tournaments save in this browser only; cloud saving/live viewer links are retired.
-Download JSON copies and print results; unified account saving is future work.
+Tournaments stay in this browser. Live viewer links and account sync are
+unavailable; print results.
 See [current Tournament mode](docs/TOURNAMENT_FREE_MODE.md) and the ledger for
 release/deletion evidence. Earlier organisation-mode descriptions are historical.
 
@@ -20,13 +20,13 @@ Kiraya Saathi includes property equipment and maintenance. These apps keep
 separate browser records. [Consolidation scope](docs/COLLECTION_CONSOLIDATION.md).
 
 Kiraya Saathi at `/kiraya-saathi` manages flat/shop rent, partial payments,
-deposits, payment receipts and successive tenancies. The user authorised
-browser-only storage with no login; export backups regularly. See
+deposits, payment receipts and successive tenancies. Records stay in this
+browser; the app has no login or backup export. See
 [scope and billing rules](docs/KIRAYA_SAATHI.md) and the functionality ledger
 for verified release status.
 
 JapSeva at /japseva tracks mantra practice for named clients without login:
-browser-saved sankalps/counts, backup export/import, English/Hindi/Gujarati meanings and script reading aids,
+browser-saved sankalps/counts, English/Hindi/Gujarati meanings and script reading aids,
 verified freely licensed Gayatri/Shiva/Vasudeva audio and printable completion
 certificates/PDFs. An optional sound guide explains the transliteration; teacher
 pronunciation review is pending. Records

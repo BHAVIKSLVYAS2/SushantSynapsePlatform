@@ -5,7 +5,7 @@ const rows=`
 Fee overview|शुल्क सारांश|ફીનો સારાંશ
 Timer reset.|टाइमर रीसेट हो गया।|ટાઇમર રિસેટ થયો.
 Free for now · No login needed|फिलहाल मुफ़्त · लॉगिन की ज़रूरत नहीं|હાલ મફત · લૉગિનની જરૂર નથી
-Tournaments save in this browser only. Clearing browser data removes them. Download a backup to keep a copy. Live viewer links are unavailable in this version.|टूर्नामेंट केवल इसी ब्राउज़र में सहेजे जाते हैं। ब्राउज़र डेटा मिटाने पर ये भी मिट जाएँगे। एक कॉपी रखने के लिए बैकअप डाउनलोड करें। इस संस्करण में लाइव व्यूअर लिंक उपलब्ध नहीं हैं।|ટુર્નામેન્ટ ફક્ત આ બ્રાઉઝરમાં સાચવાય છે. બ્રાઉઝર ડેટા સાફ કરવાથી તે પણ દૂર થશે. નકલ રાખવા બેકઅપ ડાઉનલોડ કરો. આ સંસ્કરણમાં લાઇવ દર્શક લિંક ઉપલબ્ધ નથી.
+Tournaments are saved in this browser. Clearing site data removes them.|टूर्नामेंट इसी ब्राउज़र में सहेजे जाते हैं। साइट का डेटा साफ़ करने पर वे मिट जाते हैं।|ટુર્નામેન્ટ આ જ બ્રાઉઝરમાં સચવાય છે. સાઇટનો ડેટા સાફ કરવાથી તે ભૂંસાય છે.
 Print results|परिणाम प्रिंट करें|પરિણામો પ્રિન્ટ કરો
 Tournaments could not be loaded|टूर्नामेंट लोड नहीं हो पाए|ટુર્નામેન્ટ લોડ થઈ શક્યાં નથી
 All work|सभी कार्य|બધાં કામ
@@ -883,8 +883,6 @@ Clear search|खोज हटाएँ|શોધ સાફ કરો
 Comfortable|सहज|સહજ
 Large|बड़ा|મોટું
 Extra large|बहुत बड़ा|ખૂબ મોટું
-No login. Your device. Your timetable.|बिना लॉगिन। आपका उपकरण। आपकी समय-सारणी।|લૉગિન વગર. તમારું ઉપકરણ. તમારું સમયપત્રક.
-Saved locally as you work|काम करते ही उपकरण पर सुरक्षित|કામ કરતાં જ ઉપકરણ પર સાચવેલું
 Help, browser storage & sample document|मदद, ब्राउज़र स्टोरेज और उदाहरण|મદદ, બ્રાઉઝર સંગ્રહ અને ઉદાહરણ
 Timetable Lite guide|Timetable Lite मार्गदर्शिका|Timetable Lite માર્ગદર્શિકા
 What stays in this browser?|इस ब्राउज़र में क्या रहता है?|આ બ્રાઉઝરમાં શું રહે છે?
@@ -902,7 +900,6 @@ Short break ends|छोटा विराम समाप्त|નાનો �
 Nothing added yet. Add your first item above.|अभी कुछ नहीं जोड़ा। ऊपर पहली चीज़ जोड़ें।|હજી કંઈ ઉમેર્યું નથી. ઉપર પહેલી વસ્તુ ઉમેરો.
 Add a period or break manually|खुद पीरियड या विराम जोड़ें|જાતે પીરિયડ કે વિરામ ઉમેરો
 End|समाप्ति|અંત
-Local by design. Export a backup to keep your work safe.|काम उपकरण पर रहता है। सुरक्षित रखने के लिए बैकअप डाउनलोड करें।|કામ ઉપકરણ પર રહે છે. સુરક્ષિત રાખવા બૅકઅપ ડાઉનલોડ કરો.
 Enter names to create random teams.|यादृच्छिक टीमें बनाने के लिए नाम भरें।|રૅન્ડમ ટીમ બનાવવા નામ ભરો.
 2–100 names, one per line (60 characters max). Use initials for duplicate names.|2–100 नाम, हर पंक्ति में एक (अधिकतम 60 अक्षर)। एक जैसे नामों में शुरुआती अक्षर जोड़ें।|2–100 નામ, દરેક લીટીમાં એક (વધુમાં વધુ 60 અક્ષર). સરખાં નામમાં શરૂઆતના અક્ષર ઉમેરો.
 Replace the sample names with your own.|उदाहरण के नामों की जगह अपने नाम भरें।|ઉદાહરણનાં નામની જગ્યાએ પોતાનાં નામ ભરો.

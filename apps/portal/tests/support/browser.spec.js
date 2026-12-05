@@ -44,13 +44,13 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
   await page.goto(base + '/support');
   await expect(page.getByRole('heading', {name: 'Help us keep good tools free'})).toBeVisible();
-  await expect(page.locator('.support-promises')).toContainText('One-time only');
+  await expect(page.locator('.support-promises')).toHaveCount(0);
   await expect(page.locator('#availability')).toContainText('not available yet');
   await expect(page.locator('#payment')).toBeHidden();
   await expect(page.locator('.treat')).toHaveCount(4);
   await expect(page.locator('.treat small').first()).toContainText('A small sip of encouragement');
   await expect(page.locator('.support-contact')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#share')).toContainText('Share a tool');
+  await expect(page.locator('#share')).toContainText('Other ways to help');
   await expect(page.locator('#share')).toContainText('Contact us');
   await page.getByRole('link', {name: 'Choose a one-time amount'}).click();
   await expect(page).toHaveURL(/\/support#contribute$/);
