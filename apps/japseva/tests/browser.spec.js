@@ -244,7 +244,7 @@ test('counted practice audio repeats to target, survives reload and never change
  page.once('dialog',d=>d.accept());await panel.getByRole('button',{name:'Reset audio count',exact:true}).click();await expect(count).toHaveText('0 / 3 audio plays');
  for(const key of ['shiva','vasudeva']){await page.locator('[data-tab=learn]').click();await openGuide(page,key,true);await page.locator('[data-mantra-id='+key+'] .library-use').click();await page.locator('#sankalp-form button').click();await page.locator('#practice-audio .practice-audio-settings>summary').click();await panel.getByLabel('Audio repeat target').fill('1');await audio.evaluate(a=>a.playbackRate=4);await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect(count).toHaveText('1 / 1 audio plays',{timeout:15000});expect(await audio.evaluate(a=>a.paused)).toBe(true);}
  const separate=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());expect(separate.audioPlays.gayatri.count).toBe(0);expect(separate.audioPlays.shiva.count).toBe(1);expect(separate.audioPlays.vasudeva.count).toBe(1);expect(separate.sankalps.every(s=>s.count===0&&!s.completedAt)).toBe(true);
- await page.reload();await page.locator('[data-tab=learn]').click();await expect(page.locator('#learn audio')).toHaveCount(0);await expect(page.locator('#learn .library-audio-badge')).toHaveCount(0);
+ await page.reload();await page.locator('[data-tab=learn]').click();await expect(page.locator('#learn audio:visible')).toHaveCount(0);
 });
 
 test('no-login journey saves across reload, produces PDF and transfers backup to a fresh browser',async({page,browser})=>{
@@ -265,9 +265,49 @@ test('existing version 2 browser records upgrade without resetting clients or pr
  await page.goto(base+'/privacy');await page.evaluate(async()=>{const {empty,command}=await import('/japseva/storage.mjs');let s=command(empty(),'/clients',{name:'Existing client'});s=command(s,'/sankalps',{clientId:s.clients[0].id,mantra:'Om',target:108,practitioner:'Existing practitioner'});s=command(s,'/'+s.sankalps[0].id+'/count',{amount:7});s.schemaVersion=1;delete s.sankalps[0].corrections;await new Promise((resolve,reject)=>{const r=indexedDB.open('synapse-japseva',2);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');r.onerror=()=>reject(r.error);r.onsuccess=()=>{const tx=r.result.transaction('workspace','readwrite');tx.objectStore('workspace').put(s,'state');tx.oncomplete=()=>{r.result.close();resolve();};};});});
  await page.goto(base+'/japseva');await expect(page.locator('.practice-card h3')).toHaveText('Existing client');await expect(page.locator('.count')).toContainText('7');expect(await page.evaluate(async()=>{const {open,read}=await import('/japseva/storage.mjs');return {version:(await open()).version,plays:(await read()).audioPlays};})).toEqual({version:3,plays:{}});
 });
-test('library reading stays uncluttered and practice retains licensed audio across phone themes',async({page})=>{
- await create(page);await page.locator('[data-tab=learn]').click();await expect(page.locator('#library article')).toHaveCount(110);await expect(page.locator('#learn audio')).toHaveCount(0);await expect(page.locator('.library-audio-badge')).toHaveCount(0);await expect(page.locator('.library-text-references')).toHaveCount(0);await page.locator('.library-help>summary').click();await expect(page.locator('.sound-guide')).toContainText('Teacher pronunciation review is pending');await expect(page.locator('.sound-guide dt')).toHaveCount(6);await openGuide(page,'ganesha',true);await expect(page.locator('[data-mantra-id=ganesha]')).not.toContainText('Audio unavailable');
- for(const [key,licence]of [['shiva','CC BY-SA 4.0'],['vasudeva','CC BY-SA 3.0']]){await openGuide(page,key,true);await page.locator('[data-mantra-id='+key+'] .library-use').click();await page.locator('#sankalp-form button').click();const panel=page.locator('#practice-audio');await panel.locator('.practice-audio-settings>summary').click();await expect(panel.getByRole('link',{name:licence,exact:true})).toBeVisible();const response=await page.request.get(new URL(await panel.locator('audio').getAttribute('src'),base).href);expect(response.status()).toBe(200);expect(response.headers()['content-type']).toMatch(key==='shiva'?/audio\/wav/:/audio\/ogg/);await panel.getByLabel('Playback speed').selectOption('0.75');expect(await panel.locator('audio').evaluate(a=>a.playbackRate)).toBe(.75);await page.locator('[data-tab=learn]').click();}
+test('library exposes playback and practice uses the new Shiva and Vasudeva recordings',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await create(page);await page.locator('[data-tab=learn]').click();
+ await expect(page.locator('#library article')).toHaveCount(110);
+ const shortcut=page.getByRole('button',{name:'With audio',exact:true});
+ await expect(shortcut).toBeVisible();await shortcut.click();
+ await expect(shortcut).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#library article:not([hidden])')).toHaveCount(68);
+ await openGuide(page,'gayatri-lakshmi');
+ const lakshmi=page.locator('[data-mantra-id=gayatri-lakshmi] audio');
+ await expect(lakshmi).toHaveAttribute('src','/japseva/audio/b002/gayatri-lakshmi.wav');
+ await lakshmi.evaluate(audio=>{audio.muted=true;});
+ await page.getByRole('button',{name:'Play audio',exact:true}).click();
+ await expect.poll(()=>lakshmi.evaluate(audio=>audio.currentTime)).toBeGreaterThan(0);
+ await page.locator('.platform-back').click();
+ await openGuide(page,'gayatri');
+ const gayatri=page.locator('[data-mantra-id=gayatri] audio[src*="/b001/"]');
+ await gayatri.evaluate(audio=>{audio.muted=true;});
+ await page.getByRole('button',{name:'Play audio',exact:true}).click();
+ await expect.poll(()=>gayatri.evaluate(audio=>audio.currentTime)).toBeGreaterThan(0);
+ await page.locator('.platform-back').click();
+ await expect.poll(()=>gayatri.evaluate(audio=>audio.paused)).toBe(true);
+ await openGuide(page,'ganesha');
+ const ganesha=page.locator('[data-mantra-id=ganesha] audio');
+ await ganesha.evaluate(audio=>{audio.muted=true;audio.playbackRate=.5;});
+ await page.getByRole('button',{name:'Play audio',exact:true}).click();
+ const pause=page.getByRole('button',{name:'Pause audio',exact:true});
+ await expect(pause).toBeVisible();await pause.click();
+ await expect.poll(()=>ganesha.evaluate(audio=>audio.paused)).toBe(true);
+ for(const key of ['shiva','vasudeva']){
+  await openGuide(page,key);
+  const row=page.locator('[data-mantra-id='+key+']');
+  await expect(row.locator('audio')).toHaveAttribute('src','/japseva/audio/b004/'+key+'.wav');
+  await row.locator('.library-use').click();await page.locator('#sankalp-form button').click();
+  const panel=page.locator('#practice-audio');
+  await panel.locator('.practice-audio-settings>summary').click();
+  await expect(panel).toContainText('Generated with Suno');
+  const response=await page.request.get(base+'/japseva/audio/b004/'+key+'.wav');
+  expect(response.status()).toBe(200);expect(response.headers()['content-type']).toMatch(/audio\/wav/);
+  await panel.getByLabel('Playback speed').selectOption('0.75');
+  expect(await panel.locator('audio').evaluate(audio=>audio.playbackRate)).toBe(.75);
+  await page.locator('[data-tab=learn]').click();
+ }
  for(const theme of ['light','dark','deep'])for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});await page.evaluate(t=>SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.publish/japseva-library-clean-reading.png'});
 });
 

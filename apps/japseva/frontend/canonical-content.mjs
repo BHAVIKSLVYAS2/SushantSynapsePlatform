@@ -1,7 +1,7 @@
 // Lossless structural adapter. Surface spans are not a Sanskrit word parser.
 export const reviewStates=Object.freeze(['draft','ai-assisted','source-checked','expert-reviewed']);
 export function fingerprint(text){let h=2166136261;for(const c of text){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,'0');}
-const hashes={gayatri:'5ee305bed7630cc4a98803f3d00ecb3b913d643dde929209e4bc1af2efa258c3',shiva:'4d7873aa9083f4a3cdef08267a4af88895870e04e95e848aa4c93e035d3076c1',vasudeva:'804223b5f9f47c8770840e9e6f23cbc9b94cf8ccfa3ac22c7cb57ca07ed385b3'};
+const hashes={gayatri:'5ee305bed7630cc4a98803f3d00ecb3b913d643dde929209e4bc1af2efa258c3'};
 export function structureText(text,unitId){
  const seen=new Map();return [...text.matchAll(/[^\n\u0964\u0965]+[\u0964\u0965]*\s*|[\n\u0964\u0965]+/gu)].map((match,order)=>{
   const value=match[0],key=fingerprint(value),occurrence=(seen.get(key)||0)+1;seen.set(key,occurrence);
@@ -15,7 +15,7 @@ export function createCanonical(entry){
  const units=unitSources.map((source,i)=>{const sectionId=source.id||(source.book&&source.number!==undefined?source.book+':'+source.number:'text:'+fingerprint(source.text));const id=entry.id+':'+(entry.chapters?'section:'+sectionId:'body');return {id,order:i,source,text:source.text,lines:structureText(source.text,id),summary:{kind:entry.chapters?'chapter-summary':'whole-entry-summary',values:source.meanings||entry.meanings,verification:{status:'draft'},lineIds:[]}};});
  const version='text-'+fingerprint(JSON.stringify(units.map(u=>[u.id,u.text])));
  return {schemaVersion:1,id:entry.id,legacy:entry,titleSanskrit:null,alternativeNames:entry.names,association:entry.topic||null,category:entry.categories||[],source:{description:entry.source||null,url:entry.sourceUrl||null,verification:{status:'draft'}},scriptureReference:null,tradition:null,recension:null,language:'sa',script:'Deva',verification:{status:'draft'},publication:'legacy-preserved',version,history:[{version,reason:'Lossless legacy adaptation; no scholarly review implied.'}],variants:[],units,
-  audio:entry.recording?{...entry.recording,mantraVersion:version,recordingVersion:hashes[entry.id],duration:null,tradition:null,verification:{status:'draft'},alignment:null}:null,
+  audio:entry.recording?.licence?{...entry.recording,mantraVersion:version,recordingVersion:hashes[entry.id],duration:null,tradition:null,verification:{status:'draft'},alignment:null}:null,
   reviewQueue:['source-and-recension','pronunciation','line-translation','word-segmentation','expert-review']};
 }
 export function usableAlignment(record){

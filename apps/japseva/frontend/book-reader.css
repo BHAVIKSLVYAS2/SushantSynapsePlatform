@@ -29,6 +29,10 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main #learn .book-reading .book-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:0 0 8px;margin:0 0 12px;border-bottom:1px solid var(--ui-edge)}
 #main #learn .book-reading .book-toolbar h2{font:500 16px/1.5 Georgia,'Nirmala UI',serif!important;margin:0;text-align:end;overflow-wrap:break-word}
 #main .book-toolbar h2:focus{outline:none}
+#main .book-toolbar .mantra-playback{min-height:44px;justify-self:end;padding:8px 14px}
+#main .book-toolbar .mantra-playback-status{grid-column:1/-1}
+#main .book-toolbar .mantra-playback-status:empty{display:none}
+#main .mantra-recording audio{display:block;width:100%;max-width:360px}
 #main .book-contents{font-size:12px;padding:8px 0;border:0;background:transparent;color:var(--ui-accent);min-height:44px}
 #main .book-control-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
 #main .book-control-row .reading-mode{gap:6px;margin:0;min-height:44px;font-size:12px}
