@@ -273,12 +273,6 @@
 .public-home .catalogue-item[hidden]{display:none!important}
 @media(max-width:700px){.public-home .catalogue-account{padding:10px;gap:8px}.catalogue-account>.secondary{font-size:12px}}
 
-/* Compact Featured indication within the existing Explore cards. */
-.public-home .home-feature-badge{position:absolute;top:8px;right:10px;display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border:1px solid var(--ss-primary);border-radius:999px;background:var(--ss-primary);color:var(--shell-on-accent);box-shadow:0 1px 4px color-mix(in srgb,var(--ss-primary) 25%,transparent);font-size:9px;font-weight:700;line-height:1.3;white-space:nowrap}
-body[data-ui-app=portal] .public-home #free-apps .public-app.is-featured{padding-top:30px}
-
-.public-home .home-feature-badge svg{width:8px;height:8px;flex-shrink:0;fill:currentColor}
-
 /* Compact launcher: the same metadata-driven component before and after sign-in. */
 body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) :is(.public-apps,.workspace-grid){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-app-item{min-width:0;height:auto;min-height:130px;padding:0;border:0;background:none}
@@ -296,9 +290,14 @@ body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-a
 body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-app .compact-app-icon{display:grid;place-items:center;flex:0 0 40px;width:44px;height:40px;border-radius:12px;background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--launcher-accent) 15%,transparent),transparent 75%)}
 body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-app .home-sculpture{display:block;width:44px;height:40px;max-width:none;margin:0;filter:drop-shadow(0 2px 1px color-mix(in srgb,var(--ss-text) 12%,transparent));transform:none}
 body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-app .compact-app-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;flex:none;width:100%;min-height:20px;max-height:40px;margin:0;padding:0;font-size:13px;font-weight:600;line-height:20px;letter-spacing:0;color:var(--ss-text)}
-body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-app .home-feature-badge{position:absolute;inset:4px auto auto 4px;display:grid;place-items:center;width:16px;height:16px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--launcher-accent);font-size:0}
-body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-app .home-feature-badge svg{width:14px;height:14px;fill:currentColor}
-body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-app.is-featured{padding:6px 5px 6px}
+/* Featured ribbon shares the card corner and keeps clear of the artwork. */
+body[data-ui-app=portal] .public-home #free-apps .compact-app .home-feature-badge{
+ --featured-ribbon:#f4ce6a;--featured-star:#513000;
+ position:absolute;inset:0 auto auto 0;display:grid;place-content:start;width:44px;height:44px;
+ padding:6px;border:0;background:var(--featured-ribbon);color:var(--featured-star);
+ clip-path:polygon(0 0,100% 0,0 100%);font-size:0;pointer-events:none
+}
+body[data-ui-app=portal] .public-home #free-apps .compact-app .home-feature-badge svg{display:block;width:13px;height:13px;fill:currentColor}
 body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) .compact-app:focus-visible{outline:3px solid var(--ss-primary);outline-offset:1px;z-index:2}
 
 @media(min-width:600px){body[data-ui-app=portal] .public-home :is(#free-apps,#workspace-apps) :is(.public-apps,.workspace-grid){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}

@@ -92,7 +92,7 @@ test('Rashifal feature replaces Daily Satire with a live calendar and working ap
  expect(errors).toEqual([]);
 });
 
-test('Explore starts immediately with compact Featured badges and one search',async({page})=>{
+test('Explore starts immediately with diagonal Featured ribbons and one search',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('synapse-home-view','compact'));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:390,height:1050});await page.goto(base+'/');
  await expect(page.locator('#home-search-input')).toHaveCount(1);await expect(page.locator('.home-featured,.home-feature-grid,.home-carousel-dots,.home-carousel-arrows,#app-finder-trigger')).toHaveCount(0);
@@ -100,11 +100,11 @@ test('Explore starts immediately with compact Featured badges and one search',as
  await expect(page.locator('.public-app[data-app-id=satire-arena]')).toHaveCount(0);
  await page.locator('#home-search-input').fill('QR');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(1);await page.locator('#home-search-input').press('Escape');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(publicCardCount);
  await page.locator('#home-search-input').fill('nonexistent-home-app');await expect(page.locator('.home-search-empty')).toBeVisible();await expect(page.locator('#home-tool-grid')).toBeHidden();await page.getByRole('button',{name:'Clear app search'}).click();
- for(const width of [320,390,768,1440])for(const theme of ['light','dark']){
+ for(const width of [320,390,768,1440])for(const theme of ['light','dark','deep']){
   await page.setViewportSize({width,height:1050});await page.evaluate(t=>window.SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const layout=await page.locator('.public-apps').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,direct:el.querySelectorAll(':scope > .catalogue-item').length}));expect(layout).toEqual({columns:width>=900?4:3,direct:publicCardCount});
   const gap=await page.evaluate(()=>document.querySelector('.public-apps').getBoundingClientRect().top-document.querySelector('.home-discovery-toolbar').getBoundingClientRect().bottom);expect(gap).toBeGreaterThanOrEqual(0);expect(gap).toBeLessThanOrEqual(24);
-  expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.every(card=>{const badge=card.querySelector('.home-feature-badge').getBoundingClientRect(),title=card.querySelector('h2').getBoundingClientRect(),box=card.getBoundingClientRect();return badge.right<=box.right&&badge.top>=box.top&&badge.bottom<=title.top;}))).toBe(true);
+  expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.every(card=>{const ribbon=card.querySelector('.home-feature-badge'),badge=ribbon.getBoundingClientRect(),title=card.querySelector('h2').getBoundingClientRect(),box=card.getBoundingClientRect();return getComputedStyle(ribbon).clipPath.startsWith('polygon(')&&badge.left-box.left<=2&&badge.top-box.top<=2&&badge.right<=box.right&&badge.bottom<=title.top;}))).toBe(true);
  }
  await page.setViewportSize({width:390,height:1050});await page.evaluate(()=>{window.SynapseTheme.write('light');scrollTo({top:0,behavior:'instant'});});await page.waitForTimeout(300);await page.screenshot({path:'.publish/explore-badges-local.png'});
  await page.locator('.public-app[data-app-id=batchfee-lite]').click();await expect(page).toHaveURL(base+'/batchfee-lite');
