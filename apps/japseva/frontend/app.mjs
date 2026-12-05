@@ -15,7 +15,13 @@ let nishiDraft=takeDraft('japseva');
 let state,selectedCertificate,busy=false,epoch=0,view='practice',selectedId=null,query='';
 let pendingTaps=0,completionId=null;
 const previousViews=[];let restoringView=false;
-const practiceHeader=el('header',undefined,'practice-context'),practiceAudio=el('section');practiceAudio.id='practice-audio';practiceAudio.setAttribute('data-language-preserve','');practiceHeader.setAttribute('data-language-preserve','');practiceAudio.hidden=practiceHeader.hidden=true;$('#practice-back').after(practiceHeader,practiceAudio);
+const practiceHeader=el('header',undefined,'practice-context');
+const practiceSummary=el('div'),practiceMantraRow=el('div',undefined,'practice-mantra-row');
+const practiceMantra=el('p',undefined,'practice-mantra-name'),practiceAudio=el('section');
+practiceAudio.id='practice-audio';practiceHeader.setAttribute('data-language-preserve','');
+practiceAudio.hidden=practiceHeader.hidden=true;
+practiceMantraRow.append(practiceMantra,practiceAudio);practiceHeader.append(practiceSummary,practiceMantraRow);
+$('#practice-back').after(practiceHeader);
 let docked=null;
 audioSessions.push({stop:()=>docked?.session.stop(),refresh:()=>docked?.session.refresh()});
 window.addEventListener('synapse-language-change',translatePractice);
@@ -43,7 +49,7 @@ window.addEventListener('synapse-language-change',translatePractice);
   speed.onchange=()=>audio.playbackRate=Number(speed.value);
   speedField.append(speedLabel,speed);
   const session=audioPractice(audio,mantra.id,next=>{if(!document.hidden&&(!state||next.version>=state.version))state=next;});
-  session.settings.append(speedField,credit);
+  session.options.append(speedField,credit);
   docked={key,session,speedLabel,speed,credit};
   practiceAudio.append(audio,session.element);
   translatePractice();
@@ -114,7 +120,7 @@ function render(){
   const name=mantras.find(m=>m.id===latest.mantraId)?.names.hi||'Custom mantra';
   resume.replaceChildren(document.createTextNode('Resume practice'),el('small',name+' / '+latest.count.toLocaleString('en-IN')+' of '+latest.target.toLocaleString('en-IN')));
  }
- const active=selectedId?state.sankalps.find(s=>s.id===selectedId):null;practiceHeader.hidden=!active;if(!active)practiceHeader.replaceChildren();setPractice(active&&!active.completedAt?active:null);
+ const active=selectedId?state.sankalps.find(s=>s.id===selectedId):null;practiceHeader.hidden=!active;setPractice(active&&!active.completedAt?active:null);
  const select=$('#sankalp-form [name=clientId]'),value=select.value,clients=state.clients.filter(c=>!c.personal);
  select.replaceChildren(new Option('Choose a recipient',''),new Option('For myself','self'),...clients.map(c=>new Option(c.name,c.id)));
  select.value=select.dataset.initialized&&(value===''||value==='self'||clients.some(c=>c.id===value))?value:'self';
@@ -133,13 +139,13 @@ function render(){
    if(s.completedAt){const cert=el('button','Certificate');cert.setAttribute('aria-label','View completion certificate');cert.onclick=()=>{openPractice(s.id);openCertificate(s.id);};actions.append(cert);}
    row.append(identity);if(s.completedAt)row.append(actions);root.append(row);continue;
   }
-  const a=el('article',undefined,'practice-card practice-session');let meaningPanel=null;practiceHeader.replaceChildren(el('span',s.completedAt?'Completed dedication':'Ongoing sankalp','tag'),el('h2',state.clients.find(c=>c.id===s.clientId)?.name),el('p',mantras.find(m=>m.id===s.mantraId)?.names.hi||'Custom mantra','practice-mantra-name'));const words=el('details',undefined,'mantra-disclosure');words.dataset.panel='text';words.append(el('summary','Mantra text'),el('p',s.mantra,'mantra'));if(selectedId)a.append(words);const mantra=mantras.find(m=>m.id===s.mantraId),language=window.SynapseLanguage?.get()||'en';if(mantra){const learn=el('details',undefined,'practice-meaning');learn.dataset.panel='meaning';learn.append(el('summary',audioText('Meaning & pronunciation',language)),el('p',mantra.meanings[language]),el('p',mantra.aids.hi,'reading-aid'),el('p',learningCopy[language].notice,'muted'));meaningPanel=learn;}
+  const a=el('article',undefined,'practice-card practice-session');let meaningPanel=null;practiceSummary.replaceChildren(el('span',s.completedAt?'Completed dedication':'Ongoing sankalp','tag'),el('h2',state.clients.find(c=>c.id===s.clientId)?.name));practiceMantra.textContent=mantras.find(m=>m.id===s.mantraId)?.names.hi||'Custom mantra';const words=el('details',undefined,'mantra-disclosure');words.dataset.panel='text';words.append(el('summary','Mantra text'),el('p',s.mantra,'mantra'));if(selectedId)a.append(words);const mantra=mantras.find(m=>m.id===s.mantraId),language=window.SynapseLanguage?.get()||'en';if(mantra){const learn=el('details',undefined,'practice-meaning');learn.dataset.panel='meaning';learn.append(el('summary',audioText('Meaning & pronunciation',language)),el('p',mantra.meanings[language]),el('p',mantra.aids.hi,'reading-aid'),el('p',learningCopy[language].notice,'muted'));meaningPanel=learn;}
   if(mantra&&meaningPanel){const help=el('details',undefined,'practice-reading-help');help.append(el('summary',{en:'Roman reading help',hi:'रोमन पठन सहायता',gu:'રોમન વાંચન સહાય'}[language]),el('p',mantra.transliteration),el('p',mantra.pronunciation));meaningPanel.append(help);}
   const completeReading=!!mantra?.chapters&&s.mantra===mantra.practiceText;if(completeReading){
    words.replaceChildren(el('summary','Mantra text'),el('p',mantra.meanings[language],'reading-overview'));mountChapterReader(words,mantra,language);meaningPanel=null;
   }
 
-  const dial=el(s.completedAt?'div':'button',undefined,'practice-dial');if(!s.completedAt){dial.type='button';dial.setAttribute('aria-label',completeReading?'Mark one paath complete':'Add one repetition');dial.onclick=()=>saveCount(s.id,'count',{amount:1});}dial.style.setProperty('--progress',String(s.count/s.target*100)+'%');dial.append(el('span','JAPA COUNT','dial-label'));const count=el('span',s.count.toLocaleString('en-IN'),'count');if(s.count>=100000)count.style.fontSize='clamp(24px,6vw,42px)';count.append(el('small',' / '+s.target.toLocaleString('en-IN')));dial.append(count,el('span',s.completedAt?'Sankalp fulfilled':completeReading?'Tap after completing one paath':'Tap to count one repetition','dial-hint'));a.append(dial);const progress=el('progress');progress.max=s.target;progress.value=s.count;progress.setAttribute('aria-label',completeReading?'Complete recitation progress':'Repetition progress');if(!s.completedAt)a.append(progress,el('p',completeReading?`${(s.target-s.count).toLocaleString('en-IN')} complete recitations remaining`:`${Math.floor(s.count/108)} complete malas of 108 · ${(s.target-s.count).toLocaleString('en-IN')} repetitions remaining`,'muted'));
+  const dial=el(s.completedAt?'div':'button',undefined,'practice-dial');if(!s.completedAt){dial.type='button';dial.setAttribute('aria-label',completeReading?'Mark one paath complete':'Add one repetition');dial.onclick=()=>saveCount(s.id,'count',{amount:1});}dial.style.setProperty('--progress',String(s.count/s.target*100)+'%');dial.append(el('span','JAPA COUNT','dial-label'));const count=el('span',s.count.toLocaleString('en-IN'),'count');if(s.count>=100000)count.style.fontSize='clamp(24px,6vw,42px)';count.append(el('small',' / '+s.target.toLocaleString('en-IN')));dial.append(count,el('span',s.completedAt?'Sankalp fulfilled':completeReading?'Tap after completing one paath':'Tap to add +1','dial-hint'));a.append(dial);const progress=el('progress');progress.max=s.target;progress.value=s.count;progress.setAttribute('aria-label',completeReading?'Complete recitation progress':'Repetition progress');if(!s.completedAt)a.append(progress,el('p',completeReading?`${(s.target-s.count).toLocaleString('en-IN')} complete recitations remaining`:`${Math.floor(s.count/108)} complete malas of 108 · ${(s.target-s.count).toLocaleString('en-IN')} repetitions remaining`,'muted'));
   const today=new Date(Date.now()+19800000).toISOString().slice(0,10),todayCount=s.history.filter(h=>h.day===today).reduce((n,h)=>n+h.amount,0),todayCorrections=s.corrections.filter(c=>new Date(Date.parse(c.at)+19800000).toISOString().slice(0,10)===today).reduce((n,c)=>n+c.amount,0);a.append(el('p',`Today: +${todayCount.toLocaleString('en-IN')} ${completeReading?'complete recitations':'repetitions'}${todayCorrections?' / '+todayCorrections.toLocaleString('en-IN')+' removed by correction':''} (IST)`,'today-progress'));
   if(!s.completedAt){const actions=el('div',undefined,'counter-actions');const undo=el('button','− 1','undo-count');undo.type='button';undo.setAttribute('aria-label',completeReading?'Undo one complete recitation':'Undo one repetition');undo.disabled=!s.count;undo.append(el('small','Undo'));undo.onclick=()=>saveCount(s.id,'correct',{amount:1,reason:completeReading?'Undo one complete recitation from practice counter':'Undo one repetition from practice counter'});actions.append(undo);if(!completeReading){
     const mala=el('button','＋ 1 mala · 108');mala.type='button';mala.disabled=s.target-s.count<108;
