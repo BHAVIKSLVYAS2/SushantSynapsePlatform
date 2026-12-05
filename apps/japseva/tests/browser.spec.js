@@ -4,15 +4,18 @@ test('reading size and spacing apply to short, chapter and Ratna text, persist a
  for(const [id,query]of [['gayatri','Gayatri'],['rudram-complete','Complete Namakam'],['puja-ratna-abhimantran','Ratna']]){
   await page.locator('#mantra-search').fill(query);await openGuide(page,id);if(id==='puja-ratna-abhimantran'){await page.locator('#library .ratna-grid button').first().click();for(let i=0;i<2;i++)await page.locator('.book-page-navigation button').last().click();}
   const text=page.locator('#library .mantra:visible').first(),settings=page.locator('.book-reading-settings'),size=page.locator('.book-settings-panel select').first(),spacing=page.locator('.book-settings-panel select').last();await settings.locator(':scope>summary').click();await size.selectOption('34');await spacing.selectOption('2.5');
-  for(const learn of [false,true]){await page.locator('.reading-mode input').setChecked(learn);await expect(text).toHaveCSS('font-size','34px');await expect(text).toHaveCSS('line-height','85px');await expect(settings).toHaveAttribute('open','');}
+  await settings.locator(':scope>summary').click();
+  for(const learn of [false,true]){await page.locator('.reading-mode input').setChecked(learn);await expect(text).toHaveCSS('font-size','34px');await expect(text).toHaveCSS('line-height','85px');}
   const verse=page.locator('#library .verse-pair:visible').first();
   await expect(verse.locator(':scope > :nth-child(1)')).toHaveAttribute('lang','sa-Deva');
   await expect(verse.locator(':scope > :nth-child(2) p')).toHaveAttribute('lang','sa-Deva');
   await expect(verse.locator(':scope > :nth-child(2)')).toContainText(id==='rudram-complete'?'words as printed':'Pronunciation help');
   await expect(verse.locator(':scope > :nth-child(3) .verse-meaning')).not.toBeEmpty();
   await expect(verse.locator('.verse-pronunciation')).toBeHidden();
-  const help=page.locator('.book-sound-help:visible'),scriptAids=help.getByRole('checkbox');
+  const help=page.locator('.book-sound-help:visible'),scriptAids=page.locator('.book-script-aids input');
   await expect(help).toHaveCount(1);
+  await help.locator(':scope > summary').click();
+  await expect(help.locator('.book-sound-panel')).toBeVisible();
   await help.locator(':scope > summary').click();
   await scriptAids.check();
   await expect(verse.locator('.verse-pronunciation [lang=sa-Latn]')).toBeVisible();
@@ -31,6 +34,7 @@ test('reading size and spacing apply to short, chapter and Ratna text, persist a
    await expect(source.locator('p')).toBeVisible();await expect(source).toContainText('Ṛgveda');
    await expect(page.locator('#library .library-audio>summary:visible')).toBeVisible();
   }
+  await settings.locator(':scope>summary').click();
   await page.locator('.book-settings-panel button').click();await expect(size).toHaveValue('26');await expect(spacing).toHaveValue('2.05');await expect(text).toHaveCSS('font-size','26px');
   await size.selectOption('22');await spacing.selectOption('1.9');await settings.locator(':scope>summary').click();await page.locator('.platform-back').click();
  }
@@ -84,6 +88,52 @@ test('Contents and the reader share a bound book at mobile and desktop sizes',as
   await book.locator('.book-contents').click();
   await expect(book.locator('[data-mantra-id=gayatri] .library-guide>summary')).toBeFocused();
   await expect(search).toHaveValue('Gayatri');
+ }
+});
+test('compact reader exposes pronunciation and script controls before the first mantra',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const [width,height] of [[320,640],[390,844]]){
+  await page.setViewportSize({width,height});
+  await page.goto(base+'/japseva');
+  await page.locator('[data-tab=learn]').click();
+  await page.locator('#mantra-search').fill('Gayatri');
+  await openGuide(page,'gayatri');
+  const reader=page.locator('.book-reader-stage');
+  const mantra=reader.locator('[data-mantra-id=gayatri] .mantra:visible').first();
+  const script=reader.locator('.book-script-selector');
+  const help=reader.locator('.book-sound-help>summary');
+  const mode=reader.locator('.reading-mode input');
+  await mode.uncheck();
+  await expect(script).toBeVisible();
+  await expect(help).toHaveAccessibleName('Pronunciation help');
+  await expect(help.locator('svg')).toBeVisible();
+  await expect.poll(async()=>(await mantra.boundingBox())?.y??height).toBeLessThanOrEqual(height/2);
+  const icon=await help.boundingBox();
+  expect(icon.width).toBeGreaterThanOrEqual(44);
+  expect(icon.width).toBeLessThanOrEqual(56);
+  if(width===320)await page.screenshot({path:'.publish/japseva-compact-recite-320.png'});
+  await script.locator('[data-reading-script=en]').click();
+  await expect(script.locator('[data-reading-script=en]')).toHaveAttribute('aria-pressed','true');
+  await expect(mantra).toHaveAttribute('lang','sa-Latn');
+  await script.locator('[data-reading-script=gu]').click();
+  await expect(script.locator('[data-reading-script=gu]')).toHaveAttribute('aria-pressed','true');
+  await expect(mantra).toHaveAttribute('lang','sa-Gujr');
+  await script.locator('[data-reading-script=hi]').click();
+  await expect(mantra).toHaveAttribute('lang','sa-Deva');
+  await help.click();
+  await expect(help.locator('..')).toHaveAttribute('open','');
+  await expect(help.locator('..').locator('dl')).toBeVisible();
+  await help.click();
+  await mode.check();
+  const aids=reader.locator('.book-script-aids input');
+  await expect(aids).toBeVisible();
+  await expect(help.locator('..')).not.toHaveAttribute('open','');
+  if(width===320)await page.screenshot({path:'.publish/japseva-compact-learn-320.png'});
+  await aids.check();
+  const pronunciation=reader.locator('.verse-pronunciation:visible').first();
+  await expect(pronunciation.locator('[lang=sa-Latn]')).toBeVisible();
+  await expect(pronunciation.locator('[lang=sa-Gujr]')).toBeVisible();
+  expect(await reader.locator('.book-reader-scroll').evaluate(n=>n.scrollWidth<=n.clientWidth+1)).toBe(true);
  }
 });
 test('the book turns continuously from a short mantra through Rudram into Puja',async({page})=>{
@@ -266,20 +316,55 @@ test('existing version 2 browser records upgrade without resetting clients or pr
  await page.goto(base+'/japseva');await expect(page.locator('.practice-card h3')).toHaveText('Existing client');await expect(page.locator('.count')).toContainText('7');expect(await page.evaluate(async()=>{const {open,read}=await import('/japseva/storage.mjs');return {version:(await open()).version,plays:(await read()).audioPlays};})).toEqual({version:3,plays:{}});
 });
 test('library exposes playback and practice uses the new Shiva and Vasudeva recordings',async({page})=>{
- await page.setViewportSize({width:390,height:844});
+ await page.setViewportSize({width:320,height:844});
  await create(page);await page.locator('[data-tab=learn]').click();
  await expect(page.locator('#library article')).toHaveCount(110);
  const shortcut=page.getByRole('button',{name:'With audio',exact:true});
  await expect(shortcut).toBeVisible();await shortcut.click();
  await expect(shortcut).toHaveAttribute('aria-pressed','true');
- await expect(page.locator('#library article:not([hidden])')).toHaveCount(68);
+ expect(await shortcut.evaluate(button=>button.scrollWidth<=button.clientWidth)).toBe(true);
+ await expect(page.locator('#library article:not([hidden])')).toHaveCount(90);
+ for(const id of ['gayatri-hamsa','gayatri-bagalamukhi']){
+  await expect(page.locator('[data-mantra-id='+id+']')).toBeHidden();
+ }
+ const b003First=page.locator('[data-mantra-id=gayatri-bhairavi]');
+ await expect(b003First.locator('audio')).toHaveAttribute('src','/japseva/audio/b003/gayatri-bhairavi.wav');
+ await expect(b003First.getByRole('button',{name:/Play audio/})).toBeVisible();
+ const lakshmiRow=page.locator('[data-mantra-id=gayatri-lakshmi]');
+ const lakshmiMenu=lakshmiRow.getByRole('button',{name:/Play audio/});
+ const ganeshaRow=page.locator('[data-mantra-id=ganesha]');
+ const ganeshaMenu=ganeshaRow.getByRole('button',{name:/Play audio/});
+ await expect(lakshmiMenu).toBeVisible();
+ const dimensions=await lakshmiMenu.boundingBox();
+ expect(dimensions.width).toBeGreaterThanOrEqual(44);
+ expect(dimensions.height).toBeGreaterThanOrEqual(44);
+ await lakshmiRow.locator('audio').evaluate(audio=>{audio.muted=true;audio.playbackRate=.5;});
+ await lakshmiMenu.focus();await lakshmiMenu.press('Enter');
+ await expect(lakshmiRow.getByRole('button',{name:/Pause audio/})).toBeVisible();
+ await expect(page.locator('.book-reading')).toHaveCount(0);
+ await ganeshaRow.locator('audio').evaluate(audio=>{audio.muted=true;audio.playbackRate=.5;});
+ await ganeshaMenu.click();
+ await expect(ganeshaRow.getByRole('button',{name:/Pause audio/})).toBeVisible();
+ await expect(lakshmiMenu).toBeVisible();
+ await expect.poll(()=>lakshmiRow.locator('audio').evaluate(audio=>audio.paused)).toBe(true);
+ await ganeshaRow.getByRole('button',{name:/Pause audio/}).click();
+ await page.locator('#mantra-search').fill('Lakshmi');
+ await page.screenshot({path:'.publish/japseva-audio-menu-320.png'});
  await openGuide(page,'gayatri-lakshmi');
  const lakshmi=page.locator('[data-mantra-id=gayatri-lakshmi] audio');
  await expect(lakshmi).toHaveAttribute('src','/japseva/audio/b002/gayatri-lakshmi.wav');
  await lakshmi.evaluate(audio=>{audio.muted=true;});
  await page.getByRole('button',{name:'Play audio',exact:true}).click();
  await expect.poll(()=>lakshmi.evaluate(audio=>audio.currentTime)).toBeGreaterThan(0);
+ await expect(page.locator('.mantra-reader-title .mantra-playback .mantra-pause')).toBeVisible();
+ await expect(lakshmi).toBeHidden();
+ await page.locator('.mantra-recording>summary:visible').click();
+ await expect(lakshmi).toBeVisible();
+ await page.locator('.mantra-recording>summary:visible').click();
+ await expect(page.locator('.mantra-index-playback:visible')).toHaveCount(0);
+ await page.screenshot({path:'.publish/japseva-audio-reader-320.png'});
  await page.locator('.platform-back').click();
+ await page.locator('#mantra-search').clear();
  await openGuide(page,'gayatri');
  const gayatri=page.locator('[data-mantra-id=gayatri] audio[src*="/b001/"]');
  await gayatri.evaluate(audio=>{audio.muted=true;});
@@ -311,6 +396,29 @@ test('library exposes playback and practice uses the new Shiva and Vasudeva reco
  for(const theme of ['light','dark','deep'])for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});await page.evaluate(t=>SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.publish/japseva-library-clean-reading.png'});
 });
 
+test('B032 Rudram excerpts play only on their matching chapters',async({page})=>{
+ await page.goto(base+'/japseva');
+ await page.locator('[data-tab=learn]').click();
+ await page.locator('#mantra-search').fill('Rudram');
+ await openGuide(page,'rudram-complete');
+ const row=page.locator('[data-mantra-id=rudram-complete]');
+ const chapter=row.locator('.chapter-reader>label select').first();
+ const first=row.locator('audio[src$="rudram-complete-c01-p02.wav"]');
+ const tenth=row.locator('audio[src$="rudram-complete-c10-p02.wav"]');
+ const play=page.getByRole('button',{name:'Play excerpt',exact:true});
+ await chapter.selectOption('0');
+ await first.evaluate(audio=>{audio.muted=true;});
+ await play.click();
+ await expect.poll(()=>first.evaluate(audio=>audio.currentTime)).toBeGreaterThan(0);
+ await chapter.selectOption('1');
+ await expect(play).toBeHidden();
+ await expect.poll(()=>first.evaluate(audio=>audio.paused)).toBe(true);
+ await chapter.selectOption('9');
+ await tenth.evaluate(audio=>{audio.muted=true;});
+ await play.click();
+ await expect.poll(()=>tenth.evaluate(audio=>audio.currentTime)).toBeGreaterThan(0);
+});
+
 test('focused practice, search, mala setup and audited correction work on mobile',async({page})=>{
  await page.setViewportSize({width:390,height:844});await create(page,2);
  await page.locator('.platform-back').click();await expect(page.locator('.request-open')).toBeVisible();await expect(page.locator('.counter-actions')).toHaveCount(0);
@@ -332,7 +440,7 @@ test('Navagraha guides translate, filter and create a persistent client practice
  await page.locator('.library-filter-trigger').click();await expect(page.locator('#library-filter-dialog')).toBeVisible();await page.locator('#mantra-filter-topic').selectOption('navagraha');await page.locator('.library-filter-done').click();await expect(page.locator('#library article:visible')).toHaveCount(10);
  await expect(page.locator('.library-filter-trigger')).toBeFocused();await page.getByRole('button',{name:'Remove Deity / topic: Navagraha',exact:true}).click();await expect(page.locator('#library article:visible')).toHaveCount(62);await page.locator('#mantra-search').fill('Dhanvantari');
  await expect(page.locator('#library article:visible')).toHaveCount(1);await openGuide(page,'gayatri-dhanvantari');
- const gayatri=page.locator('[data-mantra-id=gayatri-dhanvantari]');await expect(gayatri.locator('audio')).toHaveCount(0);
+ const gayatri=page.locator('[data-mantra-id=gayatri-dhanvantari]');await expect(gayatri.locator('audio')).toHaveAttribute('src','/japseva/audio/b003/gayatri-dhanvantari.wav');
  await expect(gayatri.locator('.library-pronunciation')).toBeHidden();await page.locator('.reading-mode input').check();await expect(gayatri.locator('.verse-pairs')).toBeVisible();await expect(gayatri.locator('.library-pronunciation')).toBeHidden();
  for(const language of ['en','hi','gu']){await page.evaluate(l=>SynapseLanguage.set(l),language);await expect(gayatri.locator('.reading-aid')).not.toBeEmpty();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.evaluate(()=>SynapseLanguage.set('en'));await page.locator('.platform-back').click();await page.locator('.library-category-chips [data-value=""]').click();
@@ -360,10 +468,10 @@ test('complete Rudram reader covers both books, preserves chapter selection and 
  const expected=await page.evaluate(async()=>{const {fullRudram:m}=await import('/japseva/rudram-full.mjs');return m.chapters.map(c=>({start:c.text.slice(0,30),end:c.text.slice(-30)}));});
  for(let index=0;index<22;index++){await chapter.selectOption(String(index));await expect(reader.locator('.chapter-text')).toContainText(expected[index].start);await expect(reader.locator('.chapter-text')).toContainText(expected[index].end);await expect(page.locator('.book-page-navigation [role=status]')).toContainText('Chapter '+(index+1)+' / 22');}
  await expect(page.locator('.book-page-navigation').getByRole('button',{name:'End of search results',exact:true})).toBeEnabled();await chapter.selectOption('7');await page.locator('.book-page-navigation').getByRole('button',{name:'Next chapter',exact:true}).click();await expect(chapter).toHaveValue('8');await page.locator('.book-page-navigation').getByRole('button',{name:'Previous chapter',exact:true}).click();
- await page.locator('.book-reader-stage > .book-reader-scroll .book-reading-settings>summary').click();
- for(const language of ['en','hi','gu']){await page.evaluate(l=>SynapseLanguage.set(l),language);await expect(reader.locator('select').first()).toHaveValue('7');await expect(reader.locator('.chapter-meaning')).toHaveAttribute('lang',language);await page.locator('.book-reading-script select').selectOption(language);await expect(reader.locator('.chapter-text')).toHaveAttribute('lang',language==='en'?'sa-Latn':language==='hi'?'sa-Deva':'sa-Gujr');}
+ const script=page.locator('.book-script-selector');
+ for(const language of ['en','hi','gu']){await page.evaluate(l=>SynapseLanguage.set(l),language);await expect(reader.locator('select').first()).toHaveValue('7');await expect(reader.locator('.chapter-meaning')).toHaveAttribute('lang',language);await script.locator('[data-reading-script='+language+']').click();await expect(reader.locator('.chapter-text')).toHaveAttribute('lang',language==='en'?'sa-Latn':language==='hi'?'sa-Deva':'sa-Gujr');}
  for(const theme of ['light','dark','deep']){await page.evaluate(t=>SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
- await page.evaluate(()=>{SynapseLanguage.set('en');SynapseTheme.write('light');});await chapter.selectOption('0');await page.locator('.book-reading-script select').selectOption('hi');await page.screenshot({path:'.publish/japseva-full-rudram-mobile.png',fullPage:true});
+ await page.evaluate(()=>{SynapseLanguage.set('en');SynapseTheme.write('light');});await chapter.selectOption('0');await script.locator('[data-reading-script=hi]').click();await page.screenshot({path:'.publish/japseva-full-rudram-mobile.png',fullPage:true});
  const before=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());expect(before.sankalps).toHaveLength(1);expect(before.sankalps[0].count).toBe(0);
  await card.locator('.library-use').click();await expect(page.locator('[name=mantraId]')).toHaveValue('rudram-complete');await expect(page.locator('[name=mantra]')).toHaveJSProperty('readOnly',true);await expect(page.locator('[name=target]')).toHaveValue('1');await expect(page.locator('#target-unit option[value=malas]')).toHaveJSProperty('disabled',true);await page.locator('[name=target]').fill('2');await page.locator('#sankalp-form button').click();
  await expect(page.getByRole('button',{name:'Mark one paath complete'})).toBeVisible();await expect(page.locator('.practice-card')).toContainText('2 complete recitations remaining');await expect(page.getByRole('button',{name:'＋ 1 mala · 108',exact:true})).toHaveCount(0);await page.locator('.mantra-disclosure>summary').click();await page.locator('.mantra-disclosure .chapter-reader select').first().selectOption('15');

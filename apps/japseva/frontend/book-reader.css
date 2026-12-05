@@ -14,7 +14,6 @@
 #main .verse-devanagari-help>p{font-family:'Nirmala UI','Kohinoor Devanagari',serif;font-size:max(16px,calc(var(--reading-size,26px) * .75));line-height:var(--reading-spacing,2.05);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 #main .mantra-book:not(.show-script-aids) .verse-reading-help{display:none}
 #main .verse-reading-help{margin-top:12px}
-#main .reading-learn .book-control-row>label:not(.reading-mode){display:none!important}
 #main .reading-learn .has-verse-pairs .library-pronunciation{display:none!important}
 #main #learn .book-reading .chapter-reader>.chapter-verse-pairs{order:1}
 #main .chapter-meaning-review{font-size:12px;line-height:1.8;color:var(--ui-muted)}
@@ -29,25 +28,52 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main #learn .book-reading .book-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:0 0 8px;margin:0 0 12px;border-bottom:1px solid var(--ui-edge)}
 #main #learn .book-reading .book-toolbar h2{font:500 16px/1.5 Georgia,'Nirmala UI',serif!important;margin:0;text-align:end;overflow-wrap:break-word}
 #main .book-toolbar h2:focus{outline:none}
-#main .book-toolbar .mantra-playback{min-height:44px;justify-self:end;padding:8px 14px}
-#main .book-toolbar .mantra-playback-status{grid-column:1/-1}
-#main .book-toolbar .mantra-playback-status:empty{display:none}
+#main .mantra-reader-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+#main .mantra-reader-title h2{min-width:0}
+#main #learn .book-toolbar .mantra-playback,
+#main #learn #library .mantra-index-playback{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;border-radius:999px;cursor:pointer}
+#main #learn .book-toolbar .mantra-playback{padding:8px 14px;background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on-accent);font-weight:650}
+#main #learn #library .mantra-index-playback{width:44px;padding:0;background:var(--ui-soft);border:1px solid var(--ui-edge);color:var(--ui-accent)}
+#main #learn #library .mantra-index-playback:hover,
+#main #learn #library .mantra-index-playback[data-playing=true]{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on-accent)}
+#main #learn .mantra-playback svg,#main #learn .mantra-index-playback svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#main #learn :is(.mantra-playback,.mantra-index-playback)[data-playing=false] .mantra-pause,
+#main #learn :is(.mantra-playback,.mantra-index-playback)[data-playing=true] .mantra-speaker{display:none}
+#main #learn :is(.mantra-playback,.mantra-index-playback):focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+#main #learn .mantra-index-playback span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#main #learn .book-toolbar .mantra-playback[hidden],
+#main #learn .book-reading #library .mantra-index-playback,
+#main #learn .mantra-playback-status:empty{display:none}
+#main #learn .book-toolbar .mantra-playback-status{grid-column:1/-1}
 #main .mantra-recording audio{display:block;width:100%;max-width:360px}
+#main #learn .mantra-recording{padding:0;margin:0 0 10px;border:0;background:transparent}
+#main #learn .mantra-recording>summary{min-height:44px;align-content:center;color:var(--ui-accent);font-size:13px;cursor:pointer}
 #main .book-contents{font-size:12px;padding:8px 0;border:0;background:transparent;color:var(--ui-accent);min-height:44px}
+#main .book-reader-top,
 #main .book-control-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#main .book-control-row{flex-wrap:wrap}
 #main .book-control-row .reading-mode{gap:6px;margin:0;min-height:44px;font-size:12px}
 #main .book-control-row .reading-mode input{width:44px;height:24px;min-height:24px}
-#main .book-control-row>label{display:flex;align-items:center;gap:6px;min-height:44px;margin:0;font-size:11px}
-#main .book-control-row>label>span{max-width:75px;line-height:1.3}
-#main .book-control-row select{width:105px;max-width:105px;min-height:44px;font-size:12px;padding:8px}
 #main .book-audio-unavailable{font-size:11px;color:var(--ui-muted);margin:0 0 12px}
 #main #learn .book-reading #library{margin:0}
 #main #learn .book-reading #library .library-guide-body{padding:0;max-width:none;margin:0}
-#main #learn .book-reading .learning-copy>.mantra,#main #learn .book-reading .chapter-text,#main #learn .book-reading .ratna-reader .mantra{font-family:'Nirmala UI','Kohinoor Devanagari',serif;font-weight:500;font-size:var(--reading-size,26px);line-height:var(--reading-spacing,2.05);letter-spacing:0;white-space:pre-line;overflow-wrap:break-word;padding-block:4px;margin:18px 0 24px}
+#main #learn .book-reading .learning-copy>.mantra,#main #learn .book-reading .chapter-text,#main #learn .book-reading .ratna-reader .mantra{font-family:'Nirmala UI','Kohinoor Devanagari',serif;font-weight:500;font-size:var(--reading-size,26px);line-height:var(--reading-spacing,2.05);letter-spacing:0;white-space:pre-line;overflow-wrap:break-word;padding-block:0;margin:8px 0 22px}
 #main .book-reading-settings,#main .book-sound-help{grid-column:1/-1;min-width:0;margin:0;padding:0;border:0;background:transparent}
-#main .book-reading-settings>summary,#main .book-sound-help>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ui-accent);cursor:pointer}
-#main .book-reading-settings>summary::before,#main .book-sound-help>summary::before{content:'+';font-size:18px}
-#main .book-reading-settings[open]>summary::before,#main .book-sound-help[open]>summary::before{content:'−'}
+#main .book-reader-actions{display:flex;align-items:center;gap:6px;position:relative}
+#main #learn .book-reader-actions>details{position:static;margin:0;padding:0;border:0;background:transparent}
+#main #learn .book-reader-actions>details>summary{
+ display:grid;place-items:center;list-style:none;width:44px;height:44px;
+ border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft);
+ color:var(--ui-accent);font-size:14px;font-weight:650;cursor:pointer
+}
+#main #learn .book-reader-actions>details>summary::-webkit-details-marker{display:none}
+#main #learn .book-reader-actions>details>summary::after{content:none}
+#main #learn .book-reader-actions>details[open]>summary{border-color:var(--ui-accent)}
+#main #learn .book-reader-actions :is(.book-settings-panel,.book-sound-panel){
+ position:absolute;z-index:4;inset-block-start:calc(100% + 5px);inset-inline-end:0;
+ width:min(300px,calc(100vw - 80px));max-height:48dvh;overflow-y:auto;
+ padding:12px;border:1px solid var(--ui-edge);border-radius:12px;background:var(--ui-solid)
+}
 #main .book-settings-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 12px}
 #main .book-settings-panel label{display:grid;gap:4px;font-size:12px;min-width:0}
 #main .book-settings-panel select,#main .book-settings-panel button{min-height:44px;width:100%;font-size:12px}
@@ -55,7 +81,7 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main .book-sound-help p,#main .book-sound-help dl{font-size:13px;line-height:1.8;overflow-wrap:anywhere}
 #main .book-sound-help dt{font-weight:600;margin-top:8px}
 #main .book-sound-help dd{margin:0}
-#main .book-script-aids{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;cursor:pointer}
+#main .book-script-aids{display:flex;align-items:center;gap:6px;min-height:44px;margin:0;font-size:12px;line-height:1.3;cursor:pointer}
 #main .book-script-aids input{inline-size:18px;block-size:18px;accent-color:var(--ui-accent)}
 #main #learn .book-reading .reading-context,#main #learn .book-reading .chapter-roman,#main #learn .book-reading .library-pronunciation{border:0;border-top:1px solid var(--ui-edge);border-radius:0;background:transparent;margin:12px 0 0;padding:0}
 #main #learn .book-reading .reading-context>summary,#main #learn .book-reading .chapter-roman>summary,#main #learn .book-reading .library-pronunciation>summary{min-height:44px;align-content:center;font-size:13px;line-height:1.6;color:var(--ui-accent);cursor:pointer;padding:8px 0}
@@ -119,8 +145,8 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main .book-resume span{font-size:12px;color:var(--ui-muted)}
 #main #learn .mantra-book:not(.book-reading) .library-search-row>label>span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 #main #learn .mantra-book:not(.book-reading) .collection-controls{gap:8px;margin:0}
-#main #learn .mantra-book:not(.book-reading) .library-category-chips{display:grid;grid-template-columns:.6fr .8fr 1fr 1.25fr;gap:6px;overflow:visible}
-#main #learn .mantra-book:not(.book-reading) .library-category-chips button{font-size:12px;padding:8px 4px;min-height:44px;border-radius:8px;white-space:nowrap;text-align:center}
+#main #learn .mantra-book:not(.book-reading) .library-category-chips{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+#main #learn .mantra-book:not(.book-reading) .library-category-chips button{font-size:12px;padding:8px 10px;min-height:44px;border-radius:8px;white-space:nowrap;text-align:center}
 #main #learn .mantra-book:not(.book-reading) #library{margin-top:8px;column-gap:28px}
 #main #learn .mantra-book:not(.book-reading) #library .library-guide>summary{padding:14px 8px;align-items:start;min-height:96px;gap:10px}
 #main #learn .mantra-book:not(.book-reading) .book-index-number{align-self:start;padding-top:5px;flex-basis:22px;font-size:11px}
@@ -183,6 +209,9 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main #learn .mantra-book:not(.book-reading) .library-index-entries{grid-template-columns:minmax(0,1fr)}
 #main #learn .mantra-book:not(.book-reading) #library .library-index-group>summary,
 #main #learn .mantra-book:not(.book-reading) #library .library-guide>summary{padding-inline:0}
+#main #learn .mantra-book:not(.book-reading) #library article.mantra-has-audio:not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:10px
+}
 #main #learn .mantra-book.book-reading{
  inset-inline:0;
  inset-block-end:max(12px,env(safe-area-inset-bottom));
@@ -196,8 +225,8 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 }
 #main .book-reader-stage{border:0;border-radius:0;background:transparent;box-shadow:none}
 #main .book-reader-stage::before{content:none}
-#main .book-reader-scroll{height:100%;padding:16px var(--book-gutter) 60px calc(var(--book-gutter) + 8px);overflow-anchor:none}
-#main #learn .book-reading .book-toolbar{grid-template-columns:minmax(0,1fr)}
+#main .book-reader-scroll{height:100%;padding:8px var(--book-gutter) 60px calc(var(--book-gutter) + 8px);overflow-anchor:none}
+#main #learn .book-reading .book-toolbar{grid-template-columns:minmax(0,1fr);gap:4px;padding-block-end:6px;margin-block-end:6px}
 #main #learn .book-reading .book-toolbar h2,
 #main #learn .mantra-book:not(.book-reading) .book-cover h2{
  font:500 clamp(22px,4vw,28px)/1.5 'Nirmala UI',Georgia,serif!important;
@@ -219,10 +248,24 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main .book-page-navigation button{overflow-wrap:anywhere}
 #main .book-page-navigation button small{display:block;line-height:1.3}
 #main .book-page-navigation small:empty,#main .book-page-navigation>span span:empty{display:none}
-#main .book-reading-script{display:grid;gap:4px;max-width:100%;margin-block:8px}
-#main .book-reading-script select{min-height:44px}
+#main #learn .book-script-selector{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;
+ border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft)
+}
+#main #learn .book-script-selector button{
+ min-width:0;min-height:44px;padding:3px 4px;border:1px solid transparent;border-radius:7px;
+ background:transparent;color:var(--ui-ink);font-size:13px;font-weight:600
+}
+#main #learn .book-script-selector button[aria-pressed=true]{
+ border-color:var(--ui-edge);background:var(--ui-solid);color:var(--ui-accent)
+}
+#main #learn .reading-learn .book-script-selector{display:none}
 #main .reading-learn .book-reading-script{display:none}
 @media(max-width:600px){
  #main #learn .mantra-book:not(.book-reading) .library-row-copy{grid-template-columns:minmax(0,1fr)}
  #main #learn .mantra-book:not(.book-reading) .library-entry-meta{grid-column:1;grid-row:auto;max-width:none;text-align:start}
+}
+@media(max-width:420px){
+ #main #learn .book-toolbar .mantra-playback{width:44px;padding:0}
+ #main #learn .book-toolbar .mantra-playback span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 }

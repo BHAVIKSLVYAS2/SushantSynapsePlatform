@@ -17,7 +17,11 @@ export function mountLibraryIndex(library,rows){
   const node=document.createElement('details'),summary=document.createElement('summary'),title=document.createElement('span'),count=document.createElement('span'),body=document.createElement('div');
   node.className='library-index-group';body.className='library-index-entries';count.className='library-group-count';title.setAttribute('role','heading');title.setAttribute('aria-level','3');summary.append(title,count);node.append(summary,body);library.append(node);
   summary.addEventListener('click',()=>{if(!node.open)for(const group of groups)if(group.node!==node)group.node.open=false;});
-  return {node,title,count,body,rows:rows.filter(row=>shelf(row.m.id)===i)};
+  const groupRows=rows.filter(row=>shelf(row.m.id)===i);
+  node.addEventListener('toggle',()=>{
+   if(!node.open)for(const row of groupRows)if(row.card.parentNode===body)row.stopPlayback?.();
+  });
+  return {node,title,count,body,rows:groupRows};
  });
  for(const group of groups)group.count.textContent=String(group.rows.length);
  groups[0].node.open=true;

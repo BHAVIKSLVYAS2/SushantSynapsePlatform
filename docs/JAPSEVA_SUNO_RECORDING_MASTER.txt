@@ -287,6 +287,18 @@ TRACKS: gayatri-hamsa / gayatri-bagalamukhi / gayatri-bhairavi / gayatri-bhuvane
   gayatri-jayadurga — जयदुर्गा गायत्री
   gayatri-panduranga — पाण्डुरंग · विट्ठल गायत्री
   gayatri-dhanvantari — धन्वन्तरि गायत्री
+IF THE B003 COMBINED PROMPT IS FLAGGED
+Use the error message to check whether Suno identified the title, style or lyrics.
+For a track with a source cleared for recording, try one mantra per generation to
+identify the exact flagged track. Use the track order below and keep the Sanskrit
+line unchanged. Do not include the Silence markers when recording one mantra.
+Title: B003 followed by the track ID.
+Style: Unaccompanied Sanskrit spoken recitation at a steady pace. Speak the
+provided line once, clearly, and end. No melody, instruments or repeated words.
+Save successful recordings as <track-id>.wav. For a cleared line that is still
+flagged, ask Suno support to review the exact message and source. A fresh spoken
+recording made by you or a consenting reciter is another option when the source
+text is cleared and you have permission to publish the recording.
 LYRICS START
 ॐ परमहंसाय विद्महे । महत्तत्त्वाय धीमहि । तन्नो हंसः प्रचोदयात् ॥
 

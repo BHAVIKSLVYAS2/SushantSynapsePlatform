@@ -1,16 +1,27 @@
 import {readPreference,writePreference,mountReadingSettings} from './reader-preferences.mjs';
-import {soundRows} from './learning-copy.mjs';
+import {learningCopy,soundRows} from './learning-copy.mjs';
 import {capturePage,turnPage,cancelPageTurn} from './book-motion.mjs';
 const words={en:{contents:'Contents',previous:'Previous',next:'Next',reading:'Reading',chapter:'Chapter',corner:'Tap corner to turn',previousChapter:'Previous chapter',nextChapter:'Next chapter',previousReading:'Previous reading',nextReading:'Next reading'},hi:{contents:'विषय-सूची',previous:'पिछला',next:'अगला',reading:'पाठ',chapter:'खंड',corner:'पन्ना पलटने के लिए कोना दबाएँ',previousChapter:'पिछला खंड',nextChapter:'अगला खंड',previousReading:'पिछला पाठ',nextReading:'अगला पाठ'},gu:{contents:'વિષયસૂચિ',previous:'પાછળ',next:'આગળ',reading:'પાઠ',chapter:'ખંડ',corner:'પાનું ફેરવવા ખૂણો દબાવો',previousChapter:'પાછલો ખંડ',nextChapter:'આગળનો ખંડ',previousReading:'પાછલો પાઠ',nextReading:'આગળનો પાઠ'}};
 const make=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
 export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,ending,onBack,onAdvance}){
  const stage=make('div','book-reader-stage'),scroll=make('div','book-reader-scroll'),corner=make('button','book-page-corner'),hint=make('span','book-corner-hint'),nav=make('nav','book-page-navigation'),previous=make('button'),next=make('button'),status=make('span'),kind=make('small'),position=make('span'),contents=make('button','book-contents');
  let row=null,language='en',matches=[],swipe=null,scriptHome=null,boundaries;
- const controlRow=make('div','book-control-row'),chapterPosition=make('span'),previousTarget=make('small'),nextTarget=make('small');
- controlRow.append(modeLabel);toolbar.append(controlRow);ending.hidden=true;scroll.append(ending);
+ const top=make('div','book-reader-top'),actions=make('div','book-reader-actions'),controlRow=make('div','book-control-row'),scriptSelector=make('div','book-script-selector book-reading-script'),chapterPosition=make('span'),previousTarget=make('small'),nextTarget=make('small');
+ top.append(contents,actions);toolbar.prepend(top);controlRow.append(modeLabel);toolbar.append(controlRow,scriptSelector);ending.hidden=true;scroll.append(ending);
+ scriptSelector.setAttribute('role','group');
+ const scriptButtons=[['hi','devanagari'],['en','roman'],['gu','gujarati']].map(([value,label])=>{
+  const button=make('button');button.type='button';button.dataset.readingScript=value;
+  button.onclick=()=>{
+   const select=scriptHome?.select;
+   if(!select||select.value===value)return;
+   select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  scriptSelector.append(button);
+  return {button,value,label};
+ });
  // Keep an independent position for each chapter, including across browser visits.
  let saveTimer,restoreFrame=0,restoring=false,positionKey=null,pendingTurn=null;
- const settings=mountReadingSettings(book,toolbar,soundRows,()=>{cancelPageTurn(stage);const max=scroll.scrollHeight-scroll.clientHeight,ratio=max>0?scroll.scrollTop/max:0;return ()=>{scroll.scrollTop=ratio*Math.max(0,scroll.scrollHeight-scroll.clientHeight);savePlace();};});
+ const settings=mountReadingSettings(book,controlRow,actions,soundRows,()=>{cancelPageTurn(stage);const max=scroll.scrollHeight-scroll.clientHeight,ratio=max>0?scroll.scrollTop/max:0;return ()=>{scroll.scrollTop=ratio*Math.max(0,scroll.scrollHeight-scroll.clientHeight);savePlace();};});
  function keyFor(active){return active.m.id+':'+(active.reader?.navigation().position??0);}
  function textGeometry(){const text=row?.reader?.element.querySelector('.chapter-verse-pairs:not([hidden]),.chapter-text:not([hidden])')||row?.primaryText;if(!text?.isConnected)return null;return {start:text.getBoundingClientRect().top-scroll.getBoundingClientRect().top+scroll.scrollTop,height:text.getBoundingClientRect().height};}
  function savePlace(){clearTimeout(saveTimer);if(!positionKey||restoring||stage.hidden)return;const text=textGeometry(),ok=writePreference('place:'+positionKey,{top:scroll.scrollTop,max:Math.max(0,scroll.scrollHeight-scroll.clientHeight),width:scroll.clientWidth,offset:text?scroll.scrollTop-text.start:null,textHeight:text?.height});settings.setSaved(ok);}
@@ -18,14 +29,37 @@ export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,endi
  scroll.addEventListener('scroll',()=>{if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(savePlace,180);},{passive:true});
  window.addEventListener('pagehide',savePlace);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePlace();});
  stage.addEventListener('japseva-chapter-will-change',event=>{savePlace();cancelPageTurn(stage);pendingTurn={snapshot:capturePage(library),direction:event.detail?.direction||1};});
- function restoreScript(){if(scriptHome){const {label,parent,next}=scriptHome;label.classList.remove('book-reading-script');if(parent)parent.insertBefore(label,next?.parentNode===parent?next:null);else label.remove();scriptHome=null;}}
- corner.type=previous.type=next.type=contents.type='button';corner.append(make('span'));corner.firstChild.textContent='↗';corner.firstChild.setAttribute('aria-hidden','true');status.role='status';status.append(kind,position,chapterPosition);nav.append(previous,status,next);stage.append(scroll,hint,corner);book.append(stage,nav);stage.hidden=nav.hidden=true;toolbar.prepend(contents);contents.onclick=onBack;
+ function paintScripts(){
+  const t=learningCopy[language]||learningCopy.en;
+  scriptSelector.setAttribute('aria-label',t.script);
+  for(const {button,value,label} of scriptButtons){
+   button.textContent=t[label];
+   button.setAttribute('aria-pressed',String(value===(scriptHome?.select.value||'hi')));
+  }
+ }
+ function restoreScript(){
+  if(!scriptHome)return;
+  const {label,parent,next,hidden,select}=scriptHome;
+  select.removeEventListener('change',paintScripts);
+  label.hidden=hidden;
+  if(parent)parent.insertBefore(label,next?.parentNode===parent?next:null);else label.remove();
+  scriptHome=null;
+ }
+ function mountScript(label){
+  const select=label.querySelector('select');
+  scriptHome={label,parent:label.parentNode,next:label.nextSibling,hidden:label.hidden,select};
+  label.hidden=true;
+  scriptSelector.append(label);
+  select.addEventListener('change',paintScripts);
+  paintScripts();
+ }
+ corner.type=previous.type=next.type=contents.type='button';corner.append(make('span'));corner.firstChild.textContent='↗';corner.firstChild.setAttribute('aria-hidden','true');status.role='status';status.append(kind,position,chapterPosition);nav.append(previous,status,next);stage.append(scroll,hint,corner);book.append(stage,nav);stage.hidden=nav.hidden=true;contents.onclick=onBack;
  function hasChapter(direction){
   const chapter=row?.reader?.navigation(),target=chapter?.position+direction;
   return !!chapter&&target>=0&&target<chapter.total;
  }
  function paint(nextLanguage=language,active=row,filtered=matches,options=boundaries){
-  language=nextLanguage;row=active;matches=filtered;boundaries=options;settings.translate(language);
+  language=nextLanguage;row=active;matches=filtered;boundaries=options;settings.translate(language);paintScripts();
   const t=words[language]||words.en;
   const {atEnd,startLabel,endLabel}=boundaries;
   contents.textContent='← '+t.contents;hint.textContent=t.corner;
@@ -61,7 +95,7 @@ export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,endi
  function clearPlace(){cancelAnimationFrame(restoreFrame);clearTimeout(saveTimer);restoring=false;positionKey=null;pendingTurn=null;}
  function showEnding(show){ending.hidden=!show;toolbar.hidden=library.hidden=show;}
  return {paint,save:savePlace,capture(){return capturePage(library);},
-  open(active,direction,snapshot){settings.close();restoreScript();row=active;showEnding(false);const label=active.reader?.scriptControl()||scriptLabel;scriptHome={label,parent:label.parentNode,next:label.nextSibling};label.hidden=false;label.classList.add('book-reading-script');settings.settings.append(label);scroll.append(toolbar,library);stage.hidden=nav.hidden=false;restorePlace();document.body.classList.add('japseva-book-open');if(snapshot)turnPage(library,direction,snapshot);},
+  open(active,direction,snapshot){settings.close();restoreScript();row=active;showEnding(false);mountScript(active.reader?.scriptControl()||scriptLabel);scroll.append(toolbar,library);stage.hidden=nav.hidden=false;restorePlace();document.body.classList.add('japseva-book-open');if(snapshot)turnPage(library,direction,snapshot);},
   openEnd(){savePlace();clearPlace();const snapshot=capturePage(library);settings.close();showEnding(true);scroll.scrollTop=0;if(snapshot)turnPage(ending,1,snapshot);},
   close(){savePlace();clearPlace();settings.close();cancelPageTurn(stage);restoreScript();showEnding(false);stage.hidden=nav.hidden=true;book.insertBefore(library,stage);document.body.classList.remove('japseva-book-open');},
   step,scroll
