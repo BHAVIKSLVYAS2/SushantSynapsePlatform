@@ -12,6 +12,7 @@ test('three straightforward sections restore the gold icon and keep checklist wo
 test('Ritual Assist opens calendar generation first and keeps guides and legacy links reachable',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto(base+'/ritual-assist');
  await expect(page.locator('#observance-form')).toBeVisible();await expect(page.locator('#view-dates')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#observance-status')).toBeEmpty();
  await expect(page.locator('#guide')).toHaveCount(0);await page.locator('#view-remembrance').click();
  await expect(page.locator('#calendar-form')).toBeVisible();await expect(page.locator('#date')).toBeVisible();await expect(page.locator('#time')).toBeVisible();
  await expect(page.locator('#calculate')).toBeVisible();await page.screenshot({path:'.publish/ritual-calendar-first-mobile.png',fullPage:true});

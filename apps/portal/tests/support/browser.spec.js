@@ -45,7 +45,8 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await page.goto(base + '/support');
   await expect(page.getByRole('heading', {name: 'Help us keep good tools free'})).toBeVisible();
   await expect(page.locator('.support-promises')).toHaveCount(0);
-  await expect(page.locator('#availability')).toContainText('not available yet');
+  await expect(page.locator('#availability')).toContainText('currently unavailable');
+  await expect(page.locator('#availability')).not.toContainText('share a tool');
   await expect(page.locator('#payment')).toBeHidden();
   await expect(page.locator('.treat')).toHaveCount(4);
   await expect(page.locator('.treat small').first()).toContainText('A small sip of encouragement');
@@ -98,8 +99,23 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await page.locator('[name=isActive]').uncheck();
   await page.getByRole('button', {name: 'Save support settings'}).click();
   await expect(page.locator('#payment')).toBeHidden();
-  await expect(page.locator('#availability')).toContainText('not available yet');
+  await expect(page.locator('#availability')).toContainText('currently unavailable');
   expect(errors).toEqual([]);
+});
+
+test('support availability copy matches existing contact options', async ({page}) => {
+  await page.route('**/api/support', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({title: 'Support', upiId: '', paymentUrl: '', isActive: false})
+  }));
+  await page.goto(base + '/support');
+  await expect(page.locator('#availability')).toHaveText('Payments are currently unavailable. You can still contact us.');
+  await expect(page.locator('#share')).toContainText('Contact us');
+  await page.unroute('**/api/support');
+  await page.route('**/api/support', route => route.abort());
+  await page.reload();
+  await expect(page.locator('#availability')).toHaveText('Support details are temporarily unavailable. Please try again later, or contact us.');
 });
 
 test('mobile themes, outage honesty and homepage discovery', async ({page, browser}) => {
@@ -125,6 +141,8 @@ test('mobile themes, outage honesty and homepage discovery', async ({page, brows
   await page.route('**/api/support', route => route.abort());
   await page.reload();
   await expect(page.locator('#availability')).toContainText('temporarily unavailable');
+  await expect(page.locator('#availability')).toContainText('or contact us');
+  await expect(page.locator('#availability')).not.toContainText('share a tool');
   await expect(page.locator('#payment')).toBeHidden();
   await page.goto(base + '/');
   await page.getByRole('link', {name: 'Support us', exact: true}).first().click();

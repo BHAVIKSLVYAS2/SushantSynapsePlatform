@@ -39,7 +39,7 @@ Object.assign(words.hi,{festivals:'हिन्दू त्योहार',una
  const method=node('details',undefined,'card observance-method'),methodTitle=node('summary'),methodText=node('p'),attribution=node('p');method.append(methodTitle,methodText,attribution);
  panel.append(form,note,status,output,method);calendarRoot.querySelector('.calendar-layout').after($('scope'));
  const dateTypeKeys=Object.keys(observanceTypes),festivalTypeSet=new Set(festivalTypeKeys);
- let result=null,controller=null,revision=0,view=new URLSearchParams(location.search).get('view')==='remembrance'?'remembrance':'dates',display='list',selected=new Set(dateTypeKeys),showFestivals=false,reminder='1',timed=false;
+ let result=null,controller=null,revision=0,initialized=false,view=new URLSearchParams(location.search).get('view')==='remembrance'?'remembrance':'dates',display='list',selected=new Set(dateTypeKeys),showFestivals=false,reminder='1',timed=false;
  const selectedTypes=()=>[...selected,...(showFestivals?festivalTypeKeys:[])],isSelected=event=>festivalTypeSet.has(event.type)?showFestivals:selected.has(event.type);
  const dateText=date=>new Intl.DateTimeFormat(language()==='hi'?'hi-IN':'en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'}).format(new Date(date+'T12:00:00+05:30'));
  const timeText=value=>new Intl.DateTimeFormat(language()==='hi'?'hi-IN':'en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata',hour12:true}).format(new Date(Math.round(value/60000)*60000))+' IST';
@@ -64,7 +64,7 @@ Object.assign(words.hi,{festivals:'हिन्दू त्योहार',una
   const prior=calendar.input.options.length?calendar.input.value:inputMemory.values.calendar||'';calendar.input.replaceChildren(...[['',w('automatic')],['amanta',w('amanta')],['purnimanta',w('purnimanta')]].map(([value,label])=>new Option(label,value)));calendar.input.value=prior;
   tradition.input.replaceChildren(new Option(w('smarta'),'smarta'));help.textContent=w('traditionHelp');yearHelp.textContent=w('yearHelp');submit.textContent=w('load');methodTitle.textContent=w('sources');methodText.textContent=w('method');
   attribution.replaceChildren();const geo=node('a','GeoNames · CC BY 4.0');geo.href='https://www.geonames.org/';attribution.append(geo,document.createTextNode(language()==='hi'?' · शहर के अनुमानित निर्देशांक।':' · Approximate city coordinates.'));
-  activate(view,false);if(result)render();else status.textContent=w('empty');refreshMemoryCopy();
+  activate(view,false);if(result)render();else if(initialized)status.textContent=w('empty');refreshMemoryCopy();initialized=true;
  }
  async function load(){
   if(!selected.size&&!showFestivals){vratError.textContent=language()==='hi'?'कम से कम एक व्रत चुनें।':'Choose at least one vrat.';vratError.hidden=false;vratMenu.open=true;vratSummary.focus();return;}vratMenu.open=false;

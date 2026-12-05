@@ -77,7 +77,7 @@ test('launcher delivery preserves compact cards, themes, shared languages and na
  await expect(page.locator('.compact-app')).toHaveCount(cards);await expect(page.locator('.compact-app-description')).toHaveCount(cards);await expect(page.locator('.home-entry-paths,#free-title')).toHaveCount(0);
  for(const width of [320,360,390,430,600,768,900,1024])for(const theme of ['light','dark']){
   await page.setViewportSize({width,height:900});await page.evaluate(theme=>SynapseTheme.write(theme),theme);
-  for(const selector of ['.public-apps','.workspace-grid']){const layout=await page.locator(selector).evaluate(grid=>({columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,overflow:grid.scrollWidth>grid.clientWidth,heights:[...grid.querySelectorAll('.compact-app')].map(card=>card.getBoundingClientRect().height)}));expect(layout.columns).toBe(width>=900?4:3);expect(layout.overflow).toBe(false);expect(layout.heights.every(height=>height>=130&&height<=152)).toBe(true);}
+  for(const selector of ['.public-apps','.workspace-grid']){const layout=await page.locator(selector).evaluate(grid=>({columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,overflow:grid.scrollWidth>grid.clientWidth,heights:[...grid.querySelectorAll('.compact-app')].map(card=>card.getBoundingClientRect().height)}));expect(layout.columns).toBe(width<360?2:width>=900?4:3);expect(layout.overflow).toBe(false);expect(layout.heights.every(height=>height>=130&&height<=152)).toBe(true);}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  for(const language of ['hi','gu','en']){

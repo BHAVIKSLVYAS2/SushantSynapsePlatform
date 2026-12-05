@@ -10,6 +10,7 @@ let child,base,dir;
 test('setup steps fit narrow screens and keep all six steps available',async({page})=>{
  await page.goto(base+'/timetable-lite');
  for(const width of [320,390,768,1440])for(const theme of ['light','dark']){await page.setViewportSize({width,height:900});await setTheme(page,theme);await expect(page.locator('#steps button')).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ await page.setViewportSize({width:320,height:780});expect(await page.locator('#steps').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);const firstInput=await page.getByLabel('Institute name',{exact:true}).boundingBox();expect(firstInput.y+firstInput.height).toBeLessThanOrEqual(780);
  await page.setViewportSize({width:320,height:900});await page.locator('#steps').screenshot({path:'.publish/ui-ux-audit/timetable-steps-after.png'});
  const builder=page.locator('#period-builder'),notice=page.locator('#period-build-note');
  await expect(notice).toBeHidden();

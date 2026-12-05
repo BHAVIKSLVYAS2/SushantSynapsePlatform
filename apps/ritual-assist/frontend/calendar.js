@@ -1,6 +1,6 @@
 import {createCalendarInputMemory,calendarMemoryCopy} from './calendar-input-memory.mjs?v=20261105-density';
 import {mountCalendarLocation} from './calendar-location.mjs';
-import {mountObservanceCalendar} from './observance-calendar.mjs?v=20261105-density';
+import {mountObservanceCalendar} from './observance-calendar.mjs?v=20261206-initial-empty';
 import {mountDashboard} from './remembrance-view.mjs';
 import {tithiLabel,localDate} from './calendar-display.mjs';
 const calendarRoot=document.getElementById('ritual-calendar-root')||document;
