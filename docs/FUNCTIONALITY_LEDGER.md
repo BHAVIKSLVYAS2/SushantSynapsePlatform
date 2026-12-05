@@ -4,6 +4,13 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+JapSeva B026 audio (2026-12-06 IST, local). Attached three chapter excerpts for Sixteen Offerings in Rudrabhishek (chapter 28), Navchandi (chapter 3), and Satyanarayan Pujan (chapter 4). The Satyanarayan excerpt uses only the opening before the batch returns to Durga. Audio review found no matching Namakam 3 recitation. Chrome verified chapter selection, playback and pausing on chapter change for all three clips. The served WAVs matched the files byte-for-byte. All 18 JapSeva model checks passed. Source and cut points are in [JapSeva audio provenance](JAPSEVA_AUDIO.md). No production deployment.
+
+JapSeva B033 audio (2026-12-06 IST, local). Checked `Batch B033.wav` against the recording manifest using local transcription and waveform measurements. Attached three Ekashloki and two Chatushloki clips to their existing library readings, bringing the standalone audio catalogue to 95. All five served WAVs matched the exported bytes and started playback in Chrome. All 18 JapSeva model checks passed. The Chrome library and practice playback workflow passed on retry after an initial screenshot timeout. Cut points and the source hash are in [JapSeva audio provenance](JAPSEVA_AUDIO.md). Sanskrit pronunciation awaits independent review. No production deployment.
+
+
+
+
 JapSeva inline practice audio (2026-12-05 IST). The active Jaap screen uses icon-only speaker/pause and audio settings beside the mantra name. Settings retain count, repeat target, reset, speed and source credit. Playback closes settings and keeps the existing Jaap dial and undo/mala row available. Four targeted Chrome workflows passed after the reset test was updated to reopen settings. The actual mobile screen was inspected. Commit 056e31ec deployed as Worker 195243ca-7cbc-4df1-abc0-f76c27ee40ca. Read-only production requests verified the inline player assets and the Gayatri recording.
 
 JapSeva and household apps production verification (2026-12-05 IST). Commits 0818410e and deaa78b8 deployed as Worker e4e1ebf9-007c-4cb8-855c-dbbd8272a256 from committed source. Live mobile Chrome confirmed that Gayatri and shorter library shelves start at their heading and first mantra, both Hisabio top shortcuts open their intended views, and Kiraya Saathi leads to the property editor from a fresh browser. No production records were written or migrated.

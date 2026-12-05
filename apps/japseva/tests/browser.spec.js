@@ -328,7 +328,12 @@ test('library exposes playback and practice uses the new Shiva and Vasudeva reco
  await expect(shortcut).toBeVisible();await shortcut.click();
  await expect(shortcut).toHaveAttribute('aria-pressed','true');
  expect(await shortcut.evaluate(button=>button.scrollWidth<=button.clientWidth)).toBe(true);
- await expect(page.locator('#library article:not([hidden])')).toHaveCount(90);
+ await expect(page.locator('#library article:not([hidden])')).toHaveCount(95);
+ for(const id of ['reading-ramayana','reading-bhagavata','reading-mahabharata','reading-gita-four','reading-bhagavata-four']){
+  const row=page.locator('#library [data-mantra-id='+id+']');
+  await expect(row.getByRole('button',{name:/Play audio/})).toBeVisible();
+  await expect(row.locator('audio')).toHaveAttribute('src','/japseva/audio/b033/'+id+'.wav');
+ }
  for(const id of ['gayatri-hamsa','gayatri-bagalamukhi']){
   await expect(page.locator('[data-mantra-id='+id+']')).toBeHidden();
  }

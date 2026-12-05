@@ -12,7 +12,7 @@ test('Ratna guide keeps instructions multilingual and reuses existing alternativ
 test('collection entries have three-language meanings and reading aids without invented recordings',async()=>{
  const {mantras,recordings,audioMantraIds}=await import('../apps/japseva/frontend/library.mjs');
  assert.equal(mantras.length,110);assert.equal(new Set(mantras.map(m=>m.id)).size,110);
- assert.equal(audioMantraIds.length,90);
+ assert.equal(audioMantraIds.length,95);
  assert.equal(recordings.gayatri.asset,'/japseva/audio/b001/gayatri.wav');
  const {staticAssets}=require('../server/static-assets.js'),{existsSync}=require('node:fs');
  for(const id of audioMantraIds){
