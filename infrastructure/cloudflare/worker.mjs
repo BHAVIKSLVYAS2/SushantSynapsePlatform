@@ -1,10 +1,14 @@
 import adsense from '../../packages/ui/adsense.cjs';
+import studio from '../../apps/audio-to-video/policy.cjs';
+import lyricVideo from '../../apps/lyric-video/policy.cjs';
+import toolModes from '../../packages/app-registry/tool-modes.cjs';
 import vedicPrivacy from '../../apps/rashifal-kundli/privacy.cjs';
 import pages from './pages.json' with {type: 'json'};
 import {publicSeoResponse} from '../../packages/app-registry/public-seo.mjs';
 const independent = new Set(['/qr-maker','/qr-maker/','/photo-resize','/photo-resize/','/bill-splitter','/bill-splitter/','/privacy', '/privacy/', '/terms', '/terms/', '/contact', '/contact/', '/legal', '/legal/', '/legal/third-party-notices', '/legal/third-party-notices/', '/showcase', '/showcase/', '/support', '/support/', '/ritual-assist', '/ritual-assist/', '/ritual-assist/guides', '/ritual-assist/guides/', '/ritual-assist/calendar', '/ritual-assist/calendar/', '/take-a-break', '/take-a-break/', '/moment-studio', '/moment-studio/', '/moment-studio/cards', '/moment-studio/cards/', '/moment-studio/certificates', '/moment-studio/certificates/', '/team-mixer', '/team-mixer/', '/picksy', '/picksy/', '/', '/timetable-lite', '/timetable-lite/']);
 independent.add('/tournament-lite');independent.add('/tournament-lite/');
 independent.add('/feedback');independent.add('/feedback/');
+independent.add('/audio-to-video');independent.add('/audio-to-video/');
 const security = {
   'Strict-Transport-Security': 'max-age=3600',
   'X-Synapse-Frontend': 'cloudflare',
@@ -43,7 +47,9 @@ export async function handle(request, env, originFetch = fetch, sourceOptions = 
     return new Response(request.method==='HEAD'?null:asset.body,{status:asset.status,headers});
   }
   const canonical = ['/advocate/', '/signin/'].includes(pathname) ? pathname.slice(0, -1) : pathname;
-  let page = pages[canonical];
+  const tool=toolModes.toolRoute(url);
+  if(tool?.redirect)return new Response(null,{status:308,headers:{...security,Location:tool.redirect}});
+  let page = pages[tool?.page||canonical];
   if (!page) return new Response('Not found', {status: 404, headers: security});
   let offline = false;
   if (!independent.has(canonical)&&!vedicPrivacy.isVedic(canonical)) {
@@ -60,6 +66,7 @@ export async function handle(request, env, originFetch = fetch, sourceOptions = 
   const response = await env.ASSETS.fetch(new Request(new URL(page, url)));
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(security)) headers.set(name, value);
+  if(studio.studioPath.test(canonical))headers.set('Content-Security-Policy',tool?.page==='/lyric-video'?lyricVideo.policy:studio.policy);
   if(vedicPrivacy.isVedic(canonical))for(const [key,value]of Object.entries(vedicPrivacy.headers))headers.set(key,value);
   if (offline) headers.set('Retry-After', '30');
   const pageResponse=new Response(request.method === 'HEAD' ? null : response.body, {status: offline ? 503 : response.status, headers});

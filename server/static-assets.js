@@ -17,6 +17,7 @@ const staticAssets={
  '/shared/care-copy.mjs':'packages/ui/care-copy.mjs',
  '/shared/care-workspace.mjs':'packages/ui/care-workspace.mjs',
  '/shared/care.css':'packages/ui/care.css',
+ '/shared/tool-modes.css':'packages/ui/tool-modes.css',
  '/kiraya-saathi':'apps/kiraya-saathi/frontend/index.html',
  '/kiraya-saathi/':'apps/kiraya-saathi/frontend/index.html',
  ...Object.fromEntries(['app.mjs','copy.mjs','engine.mjs','storage.mjs','receipt.mjs','style.css','icon.svg'].map(file=>['/kiraya-saathi/'+file,'apps/kiraya-saathi/frontend/'+file])),

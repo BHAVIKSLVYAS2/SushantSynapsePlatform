@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Apps Consolidation Proposal</title>
+  <style>
+    :root{--bg:#f4f7fb;--surface:#fff;--text:#172033;--muted:#64748b;--line:#dbe3ef;--accent:#075e54;--accent-soft:#e8f4f1;--amber:#9a6700;--amber-soft:#fff7df;--red:#9b1c1c;--red-soft:#fff0f0;--blue:#275eaa;--blue-soft:#edf4ff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1120px;margin:auto;padding:32px 20px 56px}header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}h1,h2,h3{line-height:1.2}h1{font-size:38px;margin:0 0 8px}h2{font-size:24px;margin:30px 0 12px}h3{font-size:17px;margin:0 0 8px}.meta{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}.metric{font-size:30px;font-weight:800;color:var(--accent)}.tag{display:inline-block;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:750;margin:2px 4px 2px 0}.tag.green{background:var(--accent-soft);color:var(--accent)}.tag.amber{background:var(--amber-soft);color:var(--amber)}.tag.red{background:var(--red-soft);color:var(--red)}.tag.blue{background:var(--blue-soft);color:var(--blue)}table{width:100%;border-collapse:collapse;background:var(--surface)}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px}th{background:#eef3fa;font-size:13px}.decision{border-left:4px solid var(--accent);padding:12px 14px;background:var(--accent-soft);border-radius:8px;margin:12px 0}.warning{border-left:4px solid var(--amber);padding:12px 14px;background:var(--amber-soft);border-radius:8px;margin:12px 0}.stop{border-left:4px solid var(--red);padding:12px 14px;background:var(--red-soft);border-radius:8px;margin:12px 0}.phase{display:grid;grid-template-columns:120px 1fr;gap:14px;border-top:1px solid var(--line);padding:14px 0}.phase:first-of-type{border-top:0}.phase-no{font-weight:800;color:var(--accent)}ul,ol{margin:8px 0 8px 20px;padding:0}li{margin:5px 0}.small{font-size:13px;color:var(--muted)}code{font-size:.92em}.links a{color:var(--accent)}@media(max-width:800px){.grid,.cards{grid-template-columns:1fr}.phase{grid-template-columns:1fr}h1{font-size:31px}table{display:block;overflow-x:auto}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Free Apps: Consolidation & Improvement Proposal</h1>
+    <p class="meta">Prepared 5 December 2026 · Evidence review of the public catalogue · Proposal only; no implementation or data migration</p>
+  </header>
+
+  <section>
+    <h2>Executive conclusion</h2>
+    <div class="decision"><strong>Recommendation:</strong> consolidate discovery and shared engineering, not all app data or workflows into one product. Keep independent browser stores and app-specific rules, while adding a consistent collection shell, shared exports, recovery guidance and cross-app links.</div>
+    <div class="grid">
+      <div class="card"><div class="metric">16</div><strong>public/free catalogue apps</strong></div>
+      <div class="card"><div class="metric">3</div><strong>major merges already completed</strong></div>
+      <div class="card"><div class="metric">0</div><strong>database migrations proposed now</strong></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Public/free app inventory</h2>
+    <table>
+      <thead><tr><th>App</th><th>Primary value</th><th>Current storage</th><th>Consolidation position</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Audio Video Studio</strong><br><span class="small">/audio-to-video</span></td><td>MP4 cover, visualizer, timed lyrics</td><td>Browser-local media task</td><td><span class="tag green">Keep merged</span></td></tr>
+        <tr><td><strong>Kiraya Saathi</strong><br><span class="small">/kiraya-saathi</span></td><td>Rent, deposits, bills, receipts</td><td>IndexedDB</td><td><span class="tag blue">Keep independent</span></td></tr>
+        <tr><td><strong>JapSeva</strong><br><span class="small">/japseva</span></td><td>Practice, learning, certificates</td><td>IndexedDB</td><td><span class="tag blue">Keep independent</span></td></tr>
+        <tr><td><strong>Hisabio</strong><br><span class="small">/rozhisab</span></td><td>Daily household services and bills</td><td>IndexedDB</td><td><span class="tag blue">Keep independent</span></td></tr>
+        <tr><td><strong>Ritvayam</strong><br><span class="small">/rashifal-kundli</span></td><td>Kundli, Rashifal, matching, time tools</td><td>Browser-local preferences/saved profiles</td><td><span class="tag amber">Separate expert workflow</span></td></tr>
+        <tr><td><strong>QR Maker</strong><br><span class="small">/qr-maker</span></td><td>Static QR creation</td><td>Transient/on-device</td><td><span class="tag blue">Utility package</span></td></tr>
+        <tr><td><strong>Photo Resize</strong><br><span class="small">/photo-resize</span></td><td>Photo/signature crop and export</td><td>Transient/on-device</td><td><span class="tag blue">Utility package</span></td></tr>
+        <tr><td><strong>Bill Splitter</strong><br><span class="small">/bill-splitter</span></td><td>Expense sharing and settlements</td><td>Transient/browser state</td><td><span class="tag blue">Utility package</span></td></tr>
+        <tr><td><strong>Moment Studio</strong><br><span class="small">/moment-studio</span></td><td>Cards, certificates, invitations</td><td>Browser task state</td><td><span class="tag green">Keep merged</span></td></tr>
+        <tr><td><strong>Take a Break</strong><br><span class="small">/take-a-break</span></td><td>Puzzles and daily play</td><td>Browser/local profile</td><td><span class="tag green">Canonical game hub</span></td></tr>
+        <tr><td><strong>Picksy</strong><br><span class="small">/picksy</span></td><td>Random picker and team mixer</td><td>Browser task state</td><td><span class="tag amber">Canonicalize as game/tool mode</span></td></tr>
+        <tr><td><strong>Focus</strong><br><span class="small">/focus</span></td><td>Tasks and focus timer</td><td>Browser-local</td><td><span class="tag blue">Keep independent</span></td></tr>
+        <tr><td><strong>Ritual Assist</strong><br><span class="small">/ritual-assist</span></td><td>Vrat, Shraddha, Barsi and checklists</td><td>Browser/local task state</td><td><span class="tag blue">Traditions module</span></td></tr>
+        <tr><td><strong>Tournament Lite</strong><br><span class="small">/tournament-lite</span></td><td>Fixtures, scoring, standings</td><td>Browser localStorage</td><td><span class="tag blue">Keep independent</span></td></tr>
+        <tr><td><strong>BatchFee Lite</strong><br><span class="small">/batchfee-lite</span></td><td>Batches, fees, receipts, reminders</td><td>IndexedDB</td><td><span class="tag amber">Possible education suite</span></td></tr>
+        <tr><td><strong>Timetable Lite</strong><br><span class="small">/timetable-lite</span></td><td>Conflict-free weekly schedules</td><td>Browser local backup/state</td><td><span class="tag amber">Possible education suite</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Already successfully consolidated</h2>
+    <div class="cards">
+      <div class="card"><h3>Audio Video Studio</h3><p>Lyric Video is a mode of Audio Video Studio; the legacy route redirects rather than creating a second product.</p></div>
+      <div class="card"><h3>Moment Studio</h3><p>Certificates and celebration content are presented inside one cards/certificate workspace.</p></div>
+      <div class="card"><h3>Picksy</h3><p>Decision Wheel and Team Mixer already resolve to the Picksy app identity; this is already a merge pattern.</p></div>
+      <div class="card"><h3>Household care and property care</h3><p>Hisabio and Kiraya share reusable care rules and UI while preserving separate IndexedDB workspaces.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Merge decisions</h2>
+    <table>
+      <thead><tr><th>Proposal</th><th>Decision</th><th>Reason</th><th>Benefit</th></tr></thead>
+      <tbody>
+        <tr><td>Merge all free apps into one mega-app</td><td><span class="tag red">Reject</span></td><td>Independent domains, schemas, privacy expectations and browser stores</td><td>Avoids accidental cross-app data mixing and high migration risk</td></tr>
+        <tr><td>Merge BatchFee + Timetable into an Academy suite</td><td><span class="tag amber">Pilot as modules</span></td><td>Natural shared batch/student/schedule context, but currently separate browser data models</td><td>Fewer repeated setup steps; less navigation</td></tr>
+        <tr><td>Merge Hisabio + Kiraya product shells</td><td><span class="tag amber">Shared shell only</span></td><td>Both are personal financial ledgers, but rent and household billing rules differ</td><td>Common recovery, export and care links without data coupling</td></tr>
+        <tr><td>Merge Ritual Assist + JapSeva + Ritvayam traditions</td><td><span class="tag blue">Shared discovery package</span></td><td>Different purposes: preparation, practice and astrology calculations</td><td>One traditions collection without false workflow equivalence</td></tr>
+        <tr><td>Merge QR, Photo, Bill Splitter and export tools</td><td><span class="tag blue">Shared utility package</span></td><td>They share export, download and on-device processing patterns</td><td>Fewer repeated download/preview implementations</td></tr>
+        <tr><td>Merge Focus + Timetable + Tournament</td><td><span class="tag red">Do not merge</span></td><td>Personal tasks, school schedules and sports fixtures need distinct data contracts</td><td>Preserves clear mental models and low migration risk</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Highest-value improvements, in priority order</h2>
+    <ol>
+      <li><strong>One free-app data contract.</strong> Add a common recovery/status component that clearly distinguishes browser-only data, export availability, stale-tab protection and last-saved state.</li>
+      <li><strong>Canonical routes and legacy aliases.</strong> One source for old URLs, canonical modes, redirects and search cards. Avoid two cards for the same underlying capability.</li>
+      <li><strong>Consistent export and import UX.</strong> Reuse the existing backup language, password-free JSON scope, format validation and explicit replacement confirmation; never silently move data between apps.</li>
+      <li><strong>Shared “Today” links without data aggregation.</strong> Show contextual shortcuts only when relevant; never expose private balances or records on the public home page.</li>
+      <li><strong>Shared media/export primitives.</strong> Consolidate download, object-URL cleanup, print/PDF, PNG, CSV and MIME validation into packages; keep app renderers separate.</li>
+      <li><strong>Browser durability language.</strong> Tell users that clearing site data removes records and that export copies are not cloud backups.</li>
+      <li><strong>Offline and PWA honesty.</strong> Mark readiness only after assets and storage are available; distinguish app availability from data availability.</li>
+      <li><strong>Accessibility and mobile QA matrix.</strong> Use one route/viewport/theme/language suite for every free app before release.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Proposed implementation phases</h2>
+    <div class="phase"><div class="phase-no">Phase 0<br><span class="small">1 week</span></div><div><h3>Contract and baseline</h3><p>Inventory public routes, IndexedDB/localStorage keys, export formats, legacy aliases and test coverage. Publish a canonical app metadata test and freeze no-migration boundaries.</p></div></div>
+    <div class="phase"><div class="phase-no">Phase 1<br><span class="small">2–3 weeks</span></div><div><h3>Discovery improvements</h3><p>Reduce duplicate catalogue entries, retain canonical URLs, improve collections/search and add contextual cross-app shortcuts. No storage or calculation changes.</p></div></div>
+    <div class="phase"><div class="phase-no">Phase 2<br><span class="small">3–4 weeks</span></div><div><h3>Shared engineering primitives</h3><p>Extract only proven download, CSV, receipt, print, media, storage status and browser recovery helpers. App-specific engines and UI remain under <code>apps/&lt;id&gt;</code>.</p></div></div>
+    <div class="phase"><div class="phase-no">Phase 3<br><span class="small">4–6 weeks</span></div><div><h3>Education suite pilot</h3><p>Create a single Academy entry with BatchFee and Timetable as modules. Preserve separate IndexedDB workspaces and all existing URLs. No automatic profile/data merge until isolated migration tests pass.</p></div></div>
+    <div class="phase"><div class="phase-no">Phase 4<br><span class="small">Optional</span></div><div><h3>Personal records shell</h3><p>Add a user-selected Household / Rent overview with export shortcuts and contextual care links. Keep Hisabio and Kiraya financial stores separate and never merge their histories.</p></div></div>
+  </section>
+
+  <section>
+    <h2>Education suite design: the strongest safe merge</h2>
+    <div class="warning"><strong>Scope:</strong> merge navigation and setup, not the persisted academic, fee and timetable records.</div>
+    <div class="cards">
+      <div class="panel"><h3>BatchFee module</h3><ul><li>Batches and students</li><li>Fee schedules and receipts</li><li>Payments and WhatsApp drafts</li><li>Existing IndexedDB workspace</li></ul></div>
+      <div class="panel"><h3>Timetable module</h3><ul><li>Classes and teachers</li><li>Conflict-free schedules</li><li>PDF/image exports</li><li>Existing browser state/workers</li></ul></div>
+    </div>
+    <p><strong>Optional shared setup:</strong> academy name and language can be convenience preferences only. They must not become a shared database identity or silently synchronize separate records.</p>
+  </section>
+
+  <section>
+    <h2>Hard exclusions</h2>
+    <div class="stop"><strong>Do not merge or claim data sharing for:</strong> accounts, private workspaces, personal financial records, religious or astrology records, tournament cloud saving, payment status, WhatsApp delivery, teacher pronunciation, or external provider integrations.</div>
+    <ul>
+      <li>No browser data is reset or migrated to demonstrate consolidation.</li>
+      <li>No real payment, message delivery or cloud sync is introduced.</li>
+      <li>No astrology or religious source is upgraded to expert-reviewed merely through navigation changes.</li>
+      <li>No app becomes licensed or account-based solely because it is grouped in the catalogue.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Verification gates before implementation</h2>
+    <table>
+      <thead><tr><th>Gate</th><th>Required evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Route compatibility</td><td>Every existing public URL, canonical mode and legacy alias passes browser and asset checks</td></tr>
+        <tr><td>Data isolation</td><td>Each app store remains separate; stale-tab and corrupt-backup tests pass</td></tr>
+        <tr><td>Static delivery</td><td>Canonical assets, CSP, cache paths and no-JavaScript catalogue remain correct</td></tr>
+        <tr><td>Mobile and language</td><td>320/390/768/1440 px, Light/Dark/Deep themes and EN/HI/GU workflows pass</td></tr>
+        <tr><td>Export integrity</td><td>CSV/PDF/PNG/JSON downloads work; imports preserve or explicitly reject records</td></tr>
+        <tr><td>Offline limits</td><td>Only supported app routes and cached assets are claimed as available offline</td></tr>
+        <tr><td>Privacy</td><td>No cross-app browser record or personal field is read on the public home page</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="links">
+    <h2>Evidence references</h2>
+    <ul>
+      <li><a href="./ARCHITECTURE.md">Architecture and app ownership</a></li>
+      <li><a href="./COLLECTION_CONSOLIDATION.md">Collection consolidation completed scope</a></li>
+      <li><a href="./JAPSEVA.md">JapSeva ownership and limits</a></li>
+      <li><a href="./KIRAYA_SAATHI.md">Kiraya Saathi ownership and limits</a></li>
+      <li><a href="./ROZHISAB.md">Hisabio ownership and limits</a></li>
+      <li><a href="./TOURNAMENT_FREE_MODE.md">Tournament free browser mode</a></li>
+      <li><a href="../packages/app-registry/index.js">Shared public app registry</a></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

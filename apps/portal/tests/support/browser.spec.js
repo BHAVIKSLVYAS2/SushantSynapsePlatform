@@ -50,8 +50,12 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await expect(page.locator('.treat')).toHaveCount(4);
   await expect(page.locator('.treat small').first()).toContainText('A small sip of encouragement');
   await expect(page.locator('.support-contact')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#share')).toContainText('Other ways to help');
-  await expect(page.locator('#share')).toContainText('Contact us');
+  const channel = page.getByRole('link', {name: 'Visit the YouTube channel'});
+  await expect(channel).toHaveAttribute('href', 'https://www.youtube.com/@ssrhythmlab');
+  await expect(channel).toHaveAttribute('target', '_blank');
+  await expect(page.locator('#share').getByRole('link', {name: 'Contact us'})).toHaveAttribute('href', '/contact');
+  await page.getByRole('link', {name: 'Watch SS Rhythm Lab'}).click();
+  await expect(page).toHaveURL(/\/support#share$/);
   await page.getByRole('link', {name: 'Choose a one-time amount'}).click();
   await expect(page).toHaveURL(/\/support#contribute$/);
   await page.getByRole('button', {name: 'Pani puri · ₹99', exact: true}).click();
@@ -111,9 +115,15 @@ test('mobile themes, outage honesty and homepage discovery', async ({page, brows
   }));
   await page.goto(base + '/support');
   await expect(page.locator('#qr')).toBeVisible();
-  for (const theme of ['dark', 'light']) {
-    await require('../../../../tests/browser-theme.js').toggleTheme(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  const skip = page.getByRole('link', {name: 'Skip to support options'});
+  expect(await skip.evaluate(link => link.getBoundingClientRect().bottom)).toBeLessThan(0);
+  await skip.focus();
+  await expect(skip).toBeInViewport();
+  await skip.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+  for (const theme of ['light', 'dark', 'deep']) {
+    await require('../../../../tests/browser-theme.js').setTheme(page, theme);
+    await expect(page.getByRole('link', {name: 'Visit the YouTube channel'})).toBeVisible();
     await page.screenshot({path: 'test-results/support-mobile-' + theme + '.png', fullPage: true});
   }
   for (const width of [320, 390, 768, 1440]) {
@@ -135,8 +145,9 @@ test('mobile themes, outage honesty and homepage discovery', async ({page, brows
     const nojs = await context.newPage();
     await nojs.goto(base + '/');
     await nojs.getByRole('link', {name: 'Support us', exact: true}).first().click();
+    await expect(nojs.getByRole('link', {name: 'Visit the YouTube channel'})).toHaveAttribute('href', 'https://www.youtube.com/@ssrhythmlab');
     await expect(nojs.locator('noscript p').filter({hasText: 'Enable JavaScript'})).toContainText('Enable JavaScript');
-    await expect(nojs.getByRole('navigation', {name: 'Support and contact'}).getByRole('link', {name: 'Contact'})).toBeVisible();
+    await expect(nojs.locator('#share').getByRole('link', {name: 'Contact us'})).toBeVisible();
   } finally {
     await context.close();
   }

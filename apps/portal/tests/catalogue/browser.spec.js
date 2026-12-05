@@ -1,6 +1,6 @@
 const {test,expect}=require('../../../../tests/browser-fixture.js');
 
-const publicCardCount=17;
+const publicCardCount=15;
 
 test('Ritvayam follows the supplied ivory navy gold reference and preserves live controls',async({page})=>{
  await page.setViewportSize({width:1024,height:1000});
@@ -196,3 +196,58 @@ for(const installed of [false,true]){
   });
  });
 }
+
+test('Audio Video Studio is one launcher with reversible mode navigation',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto(base+'/');
+ const card=page.locator('.public-app[data-app-id=audio-to-video]');
+ await expect(card).toContainText('Audio Video Studio');
+ await expect(page.locator('.public-app[data-app-id=lyric-video]')).toHaveCount(0);
+ await page.locator('#home-search-input').fill('lyric video');await expect(card).toBeVisible();
+ await expect(page.locator('.public-app:not([hidden])')).toHaveCount(1);await card.click();
+ const modes=page.getByRole('navigation',{name:'Studio modes'});
+ await expect(modes.getByRole('link',{name:'Cover & Visualizer'})).toHaveAttribute('aria-current','page');
+ await expect(page.locator('.platform-switch')).toContainText('Audio Video Studio');
+ await expect(page.locator('#media')).toBeAttached();
+ await page.evaluate(()=>SynapseTheme.write('light'));
+ await page.screenshot({path:'.publish/audio-video-studio-cover.png',animations:'disabled'});
+ await modes.getByRole('link',{name:'Lyric Video'}).click();await expect(page).toHaveURL(base+'/audio-to-video?mode=lyrics');
+ await expect(modes.getByRole('link',{name:'Lyric Video'})).toHaveAttribute('aria-current','page');
+ await expect(page.locator('.platform-switch')).toContainText('Audio Video Studio');
+ await page.locator('#lyrics').fill('A saved lyric line');await expect(page.locator('#draft-status')).toContainText('draft saved');
+ await page.screenshot({path:'.publish/audio-video-studio-lyrics.png',animations:'disabled'});
+ await modes.getByRole('link',{name:'Cover & Visualizer'}).click();await expect(page).toHaveURL(base+'/audio-to-video');
+ await page.goBack();await expect(page).toHaveURL(base+'/audio-to-video?mode=lyrics');
+ await expect(page.locator('#lyrics')).toHaveValue('A saved lyric line');
+ await page.goto(base+'/lyric-video');await expect(page).toHaveURL(base+'/audio-to-video?mode=lyrics');
+ await expect(page.locator('#lyrics')).toHaveValue('A saved lyric line');
+ await page.setViewportSize({width:320,height:700});
+ for(const theme of ['light','dark','deep']){
+  await page.evaluate(theme=>SynapseTheme.write(theme),theme);
+  expect(await modes.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
+ }
+});
+
+test('Picksy is one launcher for the wheel and balanced teams',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>localStorage.setItem('synapse-home-layout-v1',JSON.stringify({order:[],pins:['team-mixer','decision-wheel']})));
+ await page.goto(base+'/');await expect(page.locator('.public-apps>.catalogue-item').first()).toHaveAttribute('data-app-id','decision-wheel');
+ await page.locator('#home-search-input').fill('team mixer');
+ const picksy=page.locator('.public-app[data-app-id=decision-wheel]');
+ await expect(page.locator('.public-app:not([hidden])')).toHaveCount(1);await expect(picksy).toBeVisible();await picksy.click();
+ const modes=page.getByRole('navigation',{name:'Picksy modes'});
+ await expect(modes.getByRole('link',{name:'Pick a name'})).toHaveAttribute('aria-current','page');
+ await expect(page.locator('.platform-switch use')).toHaveAttribute('href','#home-art-wheel');
+ await page.evaluate(()=>SynapseTheme.write('light'));
+ await page.screenshot({path:'.publish/picksy-wheel-mode.png',animations:'disabled'});
+ await modes.getByRole('link',{name:'Make teams'}).click();await expect(page).toHaveURL(base+'/picksy?mode=teams');
+ await expect(modes.getByRole('link',{name:'Make teams'})).toHaveAttribute('aria-current','page');
+ await expect(page.locator('.platform-switch use')).toHaveAttribute('href','#home-art-wheel');
+ await page.locator('#names').fill('Aarav\nAnanya\nMeera\nRiya');await page.locator('#team-count').fill('2');
+ await page.locator('#mix').click();await expect(page.locator('#teams article')).toHaveCount(2);
+ for(const team of await page.locator('#teams article').all())await expect(team.locator('li')).toHaveCount(2);
+ await expect(page.locator('#exports')).toBeVisible();
+ await page.screenshot({path:'.publish/picksy-teams-mode.png',animations:'disabled'});
+ await page.goto(base+'/team-mixer/');await expect(page).toHaveURL(base+'/picksy?mode=teams');
+ await modes.getByRole('link',{name:'Pick a name'}).click();await expect(page).toHaveURL(base+'/picksy');
+ await expect(page.locator('#spin')).toBeEnabled();
+});

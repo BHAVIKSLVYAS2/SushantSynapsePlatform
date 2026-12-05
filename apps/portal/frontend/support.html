@@ -16,6 +16,7 @@
   <script type="module" src="/shared/whatsapp.js?v=20261010-contact-direct"></script>
   <link rel="stylesheet" href="/shared/premium.css?v=20261018-refined">
   <link rel="stylesheet" href="/shared/platform-shell.css?v=20261018-refined">
+  <link rel="stylesheet" href="/shared/controls.css">
   <script src="/shared/platform-shell.js?v=20261016-wins" defer></script>
 </head>
 <body data-ui-app="portal" class="platform-shell-pending">
@@ -28,13 +29,13 @@
     <a href="/support">Support us</a><a href="/showcase">Watch demos</a><a href="/contact">Contact</a>
     <a href="https://wa.me/917874166009?text=Hello%2C%20I%20would%20like%20to%20contact%20Sushant%20Synapse." target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
   </nav>
-  <main id="main" class="support-page">
+  <main id="main" class="support-page" tabindex="-1">
     <section class="support-hero">
       <div class="support-hero-copy">
         <h1>Help us keep good tools free<span aria-hidden="true">.</span></h1>
         <div class="support-hero-actions">
           <a class="primary" href="#contribute">Choose a one-time amount <span aria-hidden="true">↓</span></a>
-          <a class="support-text-link" href="#share">Other ways to help <span aria-hidden="true">↘</span></a>
+          <a class="support-text-link" href="#share">Watch SS Rhythm Lab <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <svg class="support-cup" viewBox="0 0 160 140" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -61,10 +62,16 @@
         </section>
         <p id="status" role="status" aria-live="polite"></p>
       </section>
-      <aside id="share" class="support-partner">
-        <h2>Other ways to help</h2>
+      <aside id="share" class="support-partner" aria-labelledby="rhythm-title">
+        <div class="support-channel">
+          <span class="support-channel-icon" aria-hidden="true"></span>
+          <h2 id="rhythm-title" translate="no">SS Rhythm Lab</h2>
+          <p>Watch and subscribe to our music channel on YouTube.</p>
+          <a class="primary" href="https://www.youtube.com/@ssrhythmlab" target="_blank" rel="noopener noreferrer">Visit the YouTube channel <span aria-hidden="true">↗</span></a>
+        </div>
         <div class="support-way">
-          <div><strong>Send a note</strong><p>Tell us what would make a tool more useful.</p><a class="secondary" href="/contact">Contact us ↗</a></div>
+          <p>Have an idea for one of our tools?</p>
+          <a class="secondary" href="/contact">Contact us</a>
         </div>
       </aside>
     </div>

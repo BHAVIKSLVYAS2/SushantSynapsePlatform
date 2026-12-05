@@ -101,3 +101,17 @@ test('optional isolated multithread export',async({page})=>{
   expect((await encode(page)).h).toBe(480);
   }finally{proxy.closeAllConnections();proxy.close();}
 });
+
+test('Lyric Video opens from the studio and downloads an MP4',async({page})=>{
+ await page.goto(fixture.base+'/audio-to-video');
+ await page.getByRole('navigation',{name:'Studio modes'}).getByRole('link',{name:'Lyric Video'}).click();
+ await expect(page).toHaveURL(fixture.base+'/audio-to-video?mode=lyrics');
+ await page.locator('#file').setInputFiles(sound('wav',1));
+ await page.locator('#lyrics').fill('Sample lyric');
+ await expect(page.locator('#export')).toBeEnabled();
+ await page.locator('#export').click();
+ await expect(page.locator('#status')).toHaveText('Your MP4 is ready.',{timeout:35000});
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#save').click()]);
+ const bytes=fs.readFileSync(await download.path());
+ expect(bytes.subarray(4,8).toString()).toBe('ftyp');
+});

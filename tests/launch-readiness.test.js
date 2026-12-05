@@ -9,14 +9,37 @@ test('edge protections preserve CSP, cookies and public caching while errors and
 });
 test('Lyric Video allows local media on its page routes only',async()=>{
  const {secureResponse}=await import('../infrastructure/cloudflare/response-security.mjs');
- for(const path of ['/lyric-video','/lyric-video/','/lyric-video/app.js','/']){
+ for(const path of ['/audio-to-video?mode=lyrics','/audio-to-video/?mode=lyrics','/lyric-video/app.js','/?mode=lyrics']){
   const response=secureResponse(new Request('https://example.test'+path),new Response('fixture',{headers:{'Content-Security-Policy':"default-src 'self'"}}));
   const csp=response.headers.get('Content-Security-Policy');
-  if(path==='/lyric-video'||path==='/lyric-video/'){
+  if(path.startsWith('/audio-to-video')){
    assert.match(csp,/media-src 'self' blob:/);
-   assert.match(csp,/script-src 'self';/);
+   assert.match(csp,/script-src 'self';/);assert.doesNotMatch(csp,/wasm-unsafe-eval/);
    assert.match(response.headers.get('Permissions-Policy'),/microphone=\(\)/);
   }else assert.equal(csp,"default-src 'self'");
+ }
+});
+test('legacy lyrics and team URLs redirect to their modes without opening an asset',async()=>{
+ const {default:worker}=await import('../infrastructure/cloudflare/fullstack-worker.mjs');
+ const env={ASSETS:{fetch(){throw Error('Redirect should not consult assets');}}};
+ for(const [legacy,entry] of [['/lyric-video/','/audio-to-video?ref=bookmark&mode=lyrics'],['/team-mixer/','/picksy?ref=bookmark&mode=teams']]){
+  const response=await worker.fetch(new Request('https://example.test'+legacy+'?ref=bookmark'),env);
+  assert.equal(response.status,308);
+  assert.equal(response.headers.get('location'),entry);
+ }
+});
+test('Cloudflare canonical tool modes serve their own pages and keep the default pages',async()=>{
+ const {default:worker}=await import('../infrastructure/cloudflare/fullstack-worker.mjs');
+ const env={ASSETS:{fetch(request){return new Response(new URL(request.url).pathname);}}};
+ for(const [url,page] of [
+  ['/audio-to-video','audio-to-video'],
+  ['/audio-to-video?mode=lyrics','lyric-video'],
+  ['/picksy?mode=unknown','picksy'],
+  ['/picksy/?mode=teams','team-mixer'],
+ ]){
+  const response=await worker.fetch(new Request('https://example.test'+url),env);
+  assert.equal(response.status,200,url);
+  assert.equal(await response.text(),`/_pages/${page}.html`,url);
  }
 });
 test('shared legal composition adds its stylesheet and language runtime only once',()=>{

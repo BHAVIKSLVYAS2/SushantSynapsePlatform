@@ -1,11 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Audio to Video Studio · Free WAV and MP3 to MP4 converter</title>
+<title>Audio Video Studio · Free WAV and MP3 to MP4 converter</title>
 <meta name="description" content="Make a music video from a song and cover image, add a waveform, or replace MP4 visuals. Export locally for YouTube, Shorts or Reels.">
 <link rel="canonical" href="https://apps.sushantsynapse.com/audio-to-video">
-<link rel="stylesheet" href="/shared/premium.css"><link rel="stylesheet" href="/shared/platform-shell.css"><link rel="stylesheet" href="/audio-to-video/style.css">
+<link rel="stylesheet" href="/shared/premium.css"><link rel="stylesheet" href="/shared/platform-shell.css"><link rel="stylesheet" href="/audio-to-video/style.css"><link rel="stylesheet" href="/shared/tool-modes.css">
 <script src="/shared/theme.js"></script><script defer src="/shared/platform-shell.js"></script><script type="module" src="/audio-to-video/studio.js"></script></head>
-<body data-ui-app="audio-to-video"><main><header><h1>Audio to Video Studio</h1></header>
+<body data-ui-app="audio-to-video" class="platform-shell-pending"><main id="main"><header><h1>Audio Video Studio</h1></header>
+  <nav class="tool-modes" aria-label="Studio modes">
+   <a href="/audio-to-video" aria-current="page">Cover &amp; Visualizer</a>
+   <a href="/audio-to-video?mode=lyrics">Lyric Video</a>
+  </nav>
 <div class="workspace"><form id="config"><fieldset id="settings"><legend>Source</legend>
 <label>Conversion mode<select id="mode"><option>Audio to video</option><option>Replace video cover</option></select></label>
 <div id="uploads"></div>
@@ -32,4 +36,4 @@
 <section id="preview"><h2>Preview</h2><canvas aria-label="Cover composition preview" width="640" height="360"></canvas><audio controls></audio>
 <p id="estimate"></p><p id="warning"></p><progress value="0" max="1" aria-label="Conversion progress"></progress><p id="status" role="status">Choose your recording and cover image.</p><p id="clock"></p>
 <button id="cancel" hidden>Cancel conversion</button><div id="result" hidden><video controls playsinline></video><p id="metadata"></p><label>Output filename<input id="filename" maxlength="100"></label><a id="download" download>Download MP4</a> <button id="reset">Create another video</button></div></section></div>
-<footer><p>Video processing stays in this browser. For timed lyrics, use <a href="/lyric-video">Lyric Video</a>.</p><small>Encoder: FFmpeg.wasm with x264. <a href="/audio-to-video/COPYING.txt">License</a> · <a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v12.15">Encoder source and build instructions</a></small></footer></main></body></html>
+<footer><p>Video processing stays in this browser.</p><small>Encoder: FFmpeg.wasm with x264. <a href="/audio-to-video/COPYING.txt">License</a> · <a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v12.15">Encoder source and build instructions</a></small></footer></main></body></html>
