@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+JapSeva and household apps production verification (2026-12-05 IST). Commits 0818410e and deaa78b8 deployed as Worker e4e1ebf9-007c-4cb8-855c-dbbd8272a256 from committed source. Live mobile Chrome confirmed that Gayatri and shorter library shelves start at their heading and first mantra, both Hisabio top shortcuts open their intended views, and Kiraya Saathi leads to the property editor from a fresh browser. No production records were written or migrated.
+
 JapSeva library shelf scrolling (2026-12-05 IST, local). Reproduced a mobile scroll jump that left the first Gayatri entry outside the viewport. Opening a shelf now switches the expanded section and aligns its heading under the platform header. Shelf closing and reader navigation retain their existing behavior. Three Chrome workflows passed, including long-to-short shelf switches and keyboard opening. No production deployment.
 
 Hisabio and Kiraya Saathi compact lists (2026-12-05 IST, local). Monthly Hisab and Calendar appear above Today setup or delivery rows. Monthly Hisab shows the balance on its shortcut once services are present. Hisabio deliveries and service bills and Kiraya rent bills use divider lists while preserving their controls and breakdowns. Hisabio offline asset cache advanced to v9. All 19 Chrome workflows passed, including both shortcut routes, payment and receipt actions, layout, language, offline restart and setup. Mobile screenshots were inspected. No production deployment.
