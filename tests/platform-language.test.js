@@ -29,8 +29,10 @@ test('shared interface copy has complete authored Hindi and Gujarati entries',as
  for(const [source,[hi,gu]]of Object.entries(interfaceCopy)){assert.ok(source&&hi&&gu,source);assert.match(hi,/[\u0900-\u097f]/,source);assert.match(gu,/[\u0a80-\u0aff]/,source);}
 });
 test('short game and browser-storage messages retain Hindi and Gujarati translations',async()=>{
- const {translateText}=await import('../packages/ui/language-copy-data.mjs');
+ const {translateText}=await import('../packages/ui/language-copy.mjs');
  assert.equal(translateText('Match found.','hi'),'जोड़ी मिली।');
  assert.equal(translateText('Solved with hints. Try another practice round.','hi'),'संकेत लेकर हल किया। एक और अभ्यास पहेली आज़माएँ।');
  assert.equal(translateText('Tournaments are saved in this browser. Clearing site data removes them.','gu'),'ટુર્નામેન્ટ આ જ બ્રાઉઝરમાં સચવાય છે. સાઇટનો ડેટા સાફ કરવાથી તે ભૂંસાય છે.');
+ assert.equal(translateText('Saved locally as you work','hi'),'काम करते ही उपकरण पर सुरक्षित');
+ assert.equal(translateText('Saved locally as you work','gu'),'કામ કરતાં જ ઉપકરણ પર સાચવેલું');
 });

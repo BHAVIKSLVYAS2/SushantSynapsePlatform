@@ -1234,6 +1234,7 @@ Certificate Type|प्रमाणपत्र का प्रकार|પ્
 Donation amount (₹)|दान की राशि (₹)|દાનની રકમ (₹)
 Amount in words|शब्दों में राशि|શબ્દોમાં રકમ
 Organization Name|संस्था का नाम|સંસ્થાનું નામ
+Saved locally as you work|काम करते ही उपकरण पर सुरक्षित|કામ કરતાં જ ઉપકરણ પર સાચવેલું
 Saved organisations|सहेजी गई संस्थाएँ|સાચવેલી સંસ્થાઓ
 Choose a saved organisation|सहेजी गई संस्था चुनें|સાચવેલી સંસ્થા પસંદ કરો
 Save organisation|संस्था सहेजें|સંસ્થા સાચવો
