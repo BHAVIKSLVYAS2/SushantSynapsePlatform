@@ -60,11 +60,11 @@ const collectionGroups={home:['rozhisab','kiraya-saathi'],utility:['qr-maker','p
 collectionGroups.create.push('lyric-video');
 collectionGroups.create.push('audio-to-video');
 for(const app of apps)app.groups=Object.entries(collectionGroups).filter(([,ids])=>ids.includes(app.id)).map(([key])=>key);
-const featuredOrder=['ritual-assist','moment-studio','daily-spark','batchfee-lite'];
+const featuredOrder=['ritual-assist','japseva','moment-studio','daily-spark','batchfee-lite'];
 for(const app of apps){const rank=featuredOrder.indexOf(app.id);app.featured=rank>=0;if(app.featured)app.homeOrder=rank-featuredOrder.length;}
 const featuredApps=()=>featuredOrder.map(id=>apps.find(a=>a.id===id)).filter(Boolean);
 // Default launcher order; personal arrangements are presentation preferences only.
-const homeOrder=['ritual-assist','moment-studio','daily-spark','japseva','rozhisab','kiraya-saathi','batchfee-lite'];
+const homeOrder=['ritual-assist','japseva','moment-studio','daily-spark','rozhisab','kiraya-saathi','batchfee-lite'];
 for(const app of apps){const rank=homeOrder.indexOf(app.id);if(rank>=0)app.homeOrder=rank-20;}
 for(const app of apps.filter(a=>a.catalogueParent)){const parent=apps.find(a=>a.id===app.catalogueParent);if(parent)Object.assign(app,{art:parent.art,purpose:parent.purpose,groups:parent.groups});}
 const visibleApps=()=>apps.filter(a=>!a.catalogueParent&&!a.catalogueHidden).slice().sort((a,b)=>a.homeOrder-b.homeOrder);
