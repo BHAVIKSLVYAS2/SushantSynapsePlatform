@@ -3,8 +3,8 @@ test('reading size and spacing apply to short, chapter and Ratna text, persist a
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base+'/japseva');await page.locator('[data-tab=learn]').click();
  for(const [id,query]of [['gayatri','Gayatri'],['rudram-complete','Complete Namakam'],['puja-ratna-abhimantran','Ratna']]){
   await page.locator('#mantra-search').fill(query);await openGuide(page,id);if(id==='puja-ratna-abhimantran'){await page.locator('#library .ratna-grid button').first().click();for(let i=0;i<2;i++)await page.locator('.book-page-navigation button').last().click();}
-  const text=page.locator('#library .mantra:visible').first(),settings=page.locator('.book-reading-settings'),size=page.locator('.book-settings-panel select').first(),spacing=page.locator('.book-settings-panel select').last();await settings.locator(':scope>summary').click();await size.selectOption('34');await spacing.selectOption('2.5');
-  await settings.locator(':scope>summary').click();
+  const text=page.locator('#library .mantra:visible').first(),increase=page.getByRole('button',{name:/Increase text size/}),decrease=page.getByRole('button',{name:/Decrease text size/}),spacing=page.getByRole('button',{name:/Line spacing/}),reset=page.getByRole('button',{name:'Reset text',exact:true});
+  await reset.click();await increase.click();await increase.click();await spacing.click();await spacing.click();
   for(const learn of [false,true]){await page.locator('.reading-mode input').setChecked(learn);await expect(text).toHaveCSS('font-size','34px');await expect(text).toHaveCSS('line-height','85px');}
   const verse=page.locator('#library .verse-pair:visible').first();
   await expect(verse.locator(':scope > :nth-child(1)')).toHaveAttribute('lang','sa-Deva');
@@ -32,11 +32,10 @@ test('reading size and spacing apply to short, chapter and Ratna text, persist a
   if(id==='gayatri'){
    const source=page.locator('#library .reading-context:visible');await source.locator('summary').click();
    await expect(source.locator('p')).toBeVisible();await expect(source).toContainText('Ṛgveda');
-   await expect(page.locator('#library .library-audio>summary:visible')).toBeVisible();
+   await expect(page.locator('#library .mantra-recording>summary:visible')).toBeVisible();
   }
-  await settings.locator(':scope>summary').click();
-  await page.locator('.book-settings-panel button').click();await expect(size).toHaveValue('26');await expect(spacing).toHaveValue('2.05');await expect(text).toHaveCSS('font-size','26px');
-  await size.selectOption('22');await spacing.selectOption('1.9');await settings.locator(':scope>summary').click();await page.locator('.platform-back').click();
+  await reset.click();await expect(spacing).toHaveAccessibleName('Line spacing (2.05×)');await expect(text).toHaveCSS('font-size','26px');
+  await decrease.click();await spacing.click();await spacing.click();await spacing.click();await page.locator('.platform-back').click();
  }
  await page.locator('#mantra-search').fill('Mahamrityunjaya');await openGuide(page,'mahamrityunjaya');
  const analysis=page.locator('#library .connected-reader');
@@ -45,12 +44,12 @@ test('reading size and spacing apply to short, chapter and Ratna text, persist a
  await analysis.locator('.connected-word').first().click();
  await expect(analysis.locator('.connected-gloss:visible')).not.toBeEmpty();
  await expect(analysis).toContainText('review pending');
- await page.reload();await page.locator('[data-tab=learn]').click();await openGuide(page,'puja-ratna-abhimantran');await page.locator('.book-reading-settings>summary').click();await expect(page.locator('.book-settings-panel select').first()).toHaveValue('22');await expect(page.locator('.book-settings-panel select').last()).toHaveValue('1.9');await expect(page.locator('#library .ratna-step .mantra')).toHaveCSS('font-size','22px');await expect(page.locator('#library .ratna-step .mantra')).toHaveCSS('line-height','41.8px');
+ await page.reload();await page.locator('[data-tab=learn]').click();await openGuide(page,'puja-ratna-abhimantran');await expect(page.getByRole('button',{name:/Line spacing/})).toHaveAccessibleName('Line spacing (1.9×)');await expect(page.locator('#library .ratna-step .mantra')).toHaveCSS('font-size','22px');await expect(page.locator('#library .ratna-step .mantra')).toHaveCSS('line-height','41.8px');
  await page.emulateMedia({reducedMotion:'no-preference'});
  const nextPage=page.locator('.book-page-navigation button').last();
  await nextPage.evaluate(node=>node.addEventListener('click',()=>{for(const animation of document.querySelector('.book-turn-leaf')?.getAnimations()||[])animation.pause();},{once:true}));
  await nextPage.click();await expect(page.locator('.book-turn-leaf')).toHaveCount(1);
- await page.locator('.book-settings-panel select').first().selectOption('30');await expect(page.locator('.book-turn-leaf,.book-turn-fold')).toHaveCount(0);await expect(page.locator('#library .ratna-step .mantra')).toHaveCSS('font-size','30px');
+ await page.getByRole('button',{name:/Increase text size/}).click();await page.getByRole('button',{name:/Increase text size/}).click();await expect(page.locator('.book-turn-leaf,.book-turn-fold')).toHaveCount(0);await expect(page.locator('#library .ratna-step .mantra')).toHaveCSS('font-size','30px');
  await page.screenshot({path:'.publish/japseva-reading-settings-mobile.png'});expect(await page.locator('.book-reader-scroll').evaluate(n=>n.scrollWidth<=n.clientWidth+1)).toBe(true);expect(errors).toEqual([]);
 });
 test('book has one navigation pair and corner-driven page turns for chapters and Ratna',async({page})=>{
@@ -103,6 +102,7 @@ test('compact reader exposes pronunciation and script controls before the first 
   const script=reader.locator('.book-script-selector');
   const help=reader.locator('.book-sound-help>summary');
   const mode=reader.locator('.reading-mode input');
+  await expect(reader.locator('.book-text-actions>button:visible')).toHaveCount(4);
   await mode.uncheck();
   await expect(script).toBeVisible();
   await expect(help).toHaveAccessibleName('Pronunciation help');
@@ -287,28 +287,31 @@ test('separate request, ongoing and history views remain usable on phones with r
 
 test('counted practice audio repeats to target, survives reload and never changes chanting certificates',async({page})=>{
  await create(page);const panel=page.locator('#practice-audio .audio-practice'),audio=page.locator('#practice-audio audio'),count=panel.locator('output');
+ await page.setViewportSize({width:320,height:750});
+ await expect(audio).toHaveAttribute('src','/japseva/audio/b001/gayatri.wav');
+ await expect(panel.locator('.practice-playback')).toHaveCount(1);
+ await expect(panel.locator('.practice-speaker')).toBeVisible();
  await page.locator('#practice-audio .practice-audio-settings>summary').click();await expect(count).toContainText('0 / 108');await panel.getByLabel('Audio repeat target').fill('2');await audio.evaluate(a=>a.playbackRate=4);await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect(panel.locator('p[role="status"]')).toHaveText('Audio target complete.',{timeout:30000});await expect(count).toHaveText('2 / 2 audio plays');expect(await audio.evaluate(a=>a.paused)).toBe(true);
  const saved=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());expect(saved.audioPlays.gayatri.count).toBe(2);expect(saved.sankalps[0].count).toBe(0);expect(saved.sankalps[0].completedAt).toBeNull();
  await page.reload();await page.locator('.request-open').first().click();await expect(count).toHaveText('2 / 2 audio plays');await page.locator('#practice-audio .practice-audio-settings>summary').click();await panel.getByLabel('Audio repeat target').fill('3');await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(.3);await panel.getByRole('button',{name:'Pause mantra',exact:true}).click();await expect(count).toHaveText('2 / 3 audio plays');
  await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(.3);await audio.evaluate(a=>a.currentTime=a.duration-.1);await expect(panel.locator('p[role="status"]')).toContainText('Skipped audio was not counted');await expect(count).toHaveText('2 / 3 audio plays');
  page.once('dialog',d=>d.accept());await panel.getByRole('button',{name:'Reset audio count',exact:true}).click();await expect(count).toHaveText('0 / 3 audio plays');
- for(const key of ['shiva','vasudeva']){await page.locator('[data-tab=learn]').click();await openGuide(page,key,true);await page.locator('[data-mantra-id='+key+'] .library-use').click();await page.locator('#sankalp-form button').click();await page.locator('#practice-audio .practice-audio-settings>summary').click();await panel.getByLabel('Audio repeat target').fill('1');await audio.evaluate(a=>a.playbackRate=4);await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect(count).toHaveText('1 / 1 audio plays',{timeout:15000});expect(await audio.evaluate(a=>a.paused)).toBe(true);}
- const separate=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());expect(separate.audioPlays.gayatri.count).toBe(0);expect(separate.audioPlays.shiva.count).toBe(1);expect(separate.audioPlays.vasudeva.count).toBe(1);expect(separate.sankalps.every(s=>s.count===0&&!s.completedAt)).toBe(true);
+ for(const key of ['shiva','vasudeva','gayatri-bhairavi']){await page.locator('[data-tab=learn]').click();await openGuide(page,key,true);await page.locator('[data-mantra-id='+key+'] .library-use').click();await page.locator('#sankalp-form button').click();await expect(audio).toHaveAttribute('src','/japseva/audio/'+(key==='gayatri-bhairavi'?'b003':'b004')+'/'+key+'.wav');if(key==='gayatri-bhairavi'){await expect(panel.locator('.practice-playback')).toHaveCount(1);await expect(panel.locator('.practice-playback')).toBeInViewport();await page.screenshot({path:'.publish/japseva-bhairavi-practice-320.png'});}await page.locator('#practice-audio .practice-audio-settings>summary').click();await panel.getByLabel('Audio repeat target').fill('1');await audio.evaluate(a=>a.playbackRate=4);await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect(count).toHaveText('1 / 1 audio plays',{timeout:15000});expect(await audio.evaluate(a=>a.paused)).toBe(true);}
+ const separate=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());expect(separate.audioPlays.gayatri.count).toBe(0);expect(separate.audioPlays.shiva.count).toBe(1);expect(separate.audioPlays.vasudeva.count).toBe(1);expect(separate.audioPlays['gayatri-bhairavi'].count).toBe(1);expect(separate.sankalps.every(s=>s.count===0&&!s.completedAt)).toBe(true);
  await page.reload();await page.locator('[data-tab=learn]').click();await expect(page.locator('#learn audio:visible')).toHaveCount(0);
 });
 
-test('no-login journey saves across reload, produces PDF and transfers backup to a fresh browser',async({page,browser})=>{
+test('no-login journey saves across reload, produces PDF without browser backups',async({page})=>{
  const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/japseva'))requests.push(r.url());});await create(page);
  await page.getByRole('button',{name:'＋ 1 mala · 108',exact:true}).click();await expect(page.getByRole('button',{name:'View completion certificate'})).toBeVisible();await page.reload();await page.locator('[data-tab=history]').click();await expect(page.locator('.count')).toContainText('108');await page.getByRole('button',{name:'View completion certificate'}).click();await expect(page.locator('#certificate')).toBeVisible();expect(await page.locator('#certificate-canvas').evaluate(c=>[c.width,c.height])).toEqual([3508,2480]);
- let pending=page.waitForEvent('download');await page.locator('#save-pdf').click();const pdf=await pending;const pdfStream=await pdf.createReadStream(),chunks=[];for await(const c of pdfStream)chunks.push(c);expect(Buffer.concat(chunks).subarray(0,8).toString()).toBe('%PDF-1.4');
- await page.getByText('Browser storage & backups',{exact:true}).click();pending=page.waitForEvent('download');await page.locator('#export-backup').click();const backup=await pending,stream=await backup.createReadStream(),parts=[];for await(const c of stream)parts.push(c);const bytes=Buffer.concat(parts);expect(JSON.parse(bytes).sankalps[0].count).toBe(108);
- const context=await require('../../../tests/browser-fixture.js').acknowledgedContext(browser);try{const other=await context.newPage();await other.goto(base+'/japseva');await expect(other.locator('.practice-card')).toHaveCount(0);await other.getByText('Browser storage & backups',{exact:true}).click();other.once('dialog',d=>d.accept());await other.locator('#import-backup').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:bytes});await other.locator('[data-tab=history]').click();await expect(other.locator('.count')).toContainText('108');await other.reload();await other.locator('[data-tab=history]').click();await expect(other.locator('.count')).toContainText('108');await other.getByRole('button',{name:'View completion certificate'}).click();await expect(other.locator('#certificate')).toBeVisible();}finally{await context.close();}
+ const pending=page.waitForEvent('download');await page.locator('#save-pdf').click();const pdf=await pending;const pdfStream=await pdf.createReadStream(),chunks=[];for await(const c of pdfStream)chunks.push(c);expect(Buffer.concat(chunks).subarray(0,8).toString()).toBe('%PDF-1.4');
+ await expect(page.locator('#data-settings, #export-backup, #import-backup')).toHaveCount(0);
+ await expect(page.locator('#print-certificate')).toBeVisible();
  expect(errors).toEqual([]);expect(requests).toEqual([]);await page.locator('#certificate-canvas').screenshot({path:'.publish/japseva-certificate.png'});
 });
-test('stale tabs and malformed imports cannot overwrite saved counts',async({page})=>{
+test('stale tabs cannot overwrite saved counts',async({page})=>{
  await create(page,3);const other=await page.context().newPage();await other.goto(base+'/japseva');await expect(other.locator('.count')).toContainText('0');await other.evaluate(async()=>{window.old=await(await import('/japseva/storage.mjs')).read();});await page.locator('.practice-dial').click();await expect(page.locator('.count')).toContainText('1');
  const message=await other.evaluate(async()=>{const {write,command}=await import('/japseva/storage.mjs');try{await write(command(window.old,'/'+window.old.sankalps[0].id+'/count',{amount:1}),window.old.version);return 'saved';}catch(e){return e.message;}});expect(message).toContain('another tab');await other.close();await page.reload();await expect(page.locator('.count')).toContainText('1');
- await page.getByText('Browser storage & backups',{exact:true}).click();await page.locator('#import-backup').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":"not-japseva"}')});await expect(page.locator('#notice')).toContainText('Could not import');await page.reload();await expect(page.locator('.count')).toContainText('1');
 });
 test('storage denial gives an honest error without a false saved workspace',async({page})=>{await page.addInitScript(()=>Object.defineProperty(window,'indexedDB',{value:undefined}));await page.goto(base+'/japseva');await expect(page.locator('#notice')).toContainText('Browser storage is unavailable');await expect(page.locator('#workspace')).toBeHidden();});
 test('existing version 2 browser records upgrade without resetting clients or practice',async({page})=>{
@@ -370,6 +373,7 @@ test('library exposes playback and practice uses the new Shiva and Vasudeva reco
  await gayatri.evaluate(audio=>{audio.muted=true;});
  await page.getByRole('button',{name:'Play audio',exact:true}).click();
  await expect.poll(()=>gayatri.evaluate(audio=>audio.currentTime)).toBeGreaterThan(0);
+ await expect.poll(()=>gayatri.evaluate(audio=>Number(audio.duration.toFixed(2)))).toBe(13.46);
  await page.locator('.platform-back').click();
  await expect.poll(()=>gayatri.evaluate(audio=>audio.paused)).toBe(true);
  await openGuide(page,'ganesha');
@@ -413,6 +417,13 @@ test('B032 Rudram excerpts play only on their matching chapters',async({page})=>
  await chapter.selectOption('1');
  await expect(play).toBeHidden();
  await expect.poll(()=>first.evaluate(audio=>audio.paused)).toBe(true);
+ await chapter.selectOption('9');
+ const scroll=page.locator('.book-reader-stage > .book-reader-scroll');
+ await page.evaluate(()=>localStorage.setItem('japseva-reading:place:rudram-complete:1',JSON.stringify({top:300,max:1000,width:390})));
+ await scroll.evaluate(node=>node.scrollTop=350);
+ await expect.poll(()=>scroll.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);
+ await chapter.selectOption('1');
+ await expect.poll(()=>scroll.evaluate(node=>node.scrollTop)).toBe(0);
  await chapter.selectOption('9');
  await tenth.evaluate(audio=>{audio.muted=true;});
  await play.click();
@@ -500,4 +511,22 @@ test('personal sankalp counts rapid presses and offers its certificate immediate
  await expect(page.locator('#certificate')).toBeVisible();
  const saved=await page.evaluate(async()=>await(await import('/japseva/storage.mjs')).read());
  expect(saved.clients.map(c=>c.name)).toEqual(['Personal Practice']);expect(saved.sankalps[0].count).toBe(3);
+});
+
+test('expanding a mantra shelf keeps its heading and first entry in view',async({page})=>{
+ await page.setViewportSize({width:390,height:700});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto(base+'/japseva');await page.locator('[data-tab=learn]').click();
+ const shelves=page.locator('#library .library-index-group');await expect(shelves).toHaveCount(6);
+ for(const index of [1,2,1,3]){
+  const shelf=shelves.nth(index),heading=shelf.locator(':scope > summary');
+  await heading.evaluate(node=>node.scrollIntoView({block:'end',behavior:'instant'}));
+  if(index===3){await heading.focus();await heading.press('Enter');}else await heading.click();
+  await expect(shelf).toHaveAttribute('open','');
+  await expect(shelves.locator('xpath=self::details[@open]')).toHaveCount(1);
+  await expect(shelf.locator('.library-index-entries > article').first()).toBeInViewport();
+  await expect.poll(async()=>{
+   const box=await heading.boundingBox();const header=await page.locator('.platform-shell').boundingBox();
+   return Math.abs(box.y-header.y-header.height);
+  }).toBeLessThanOrEqual(24);
+ }
 });

@@ -6,8 +6,9 @@ const make=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cl
 export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,ending,onBack,onAdvance}){
  const stage=make('div','book-reader-stage'),scroll=make('div','book-reader-scroll'),corner=make('button','book-page-corner'),hint=make('span','book-corner-hint'),nav=make('nav','book-page-navigation'),previous=make('button'),next=make('button'),status=make('span'),kind=make('small'),position=make('span'),contents=make('button','book-contents');
  let row=null,language='en',matches=[],swipe=null,scriptHome=null,boundaries;
- const top=make('div','book-reader-top'),actions=make('div','book-reader-actions'),controlRow=make('div','book-control-row'),scriptSelector=make('div','book-script-selector book-reading-script'),chapterPosition=make('span'),previousTarget=make('small'),nextTarget=make('small');
+ const top=make('div','book-reader-top'),actions=make('div','book-reader-actions'),help=make('div','book-reader-actions book-reader-help'),contentsLabel=make('span'),controlRow=make('div','book-control-row'),scriptSelector=make('div','book-script-selector book-reading-script'),chapterPosition=make('span'),previousTarget=make('small'),nextTarget=make('small');
  top.append(contents,actions);toolbar.prepend(top);controlRow.append(modeLabel);toolbar.append(controlRow,scriptSelector);ending.hidden=true;scroll.append(ending);
+ contents.append('←',contentsLabel);toolbar.querySelector('.mantra-reader-title').append(help);
  scriptSelector.setAttribute('role','group');
  const scriptButtons=[['hi','devanagari'],['en','roman'],['gu','gujarati']].map(([value,label])=>{
   const button=make('button');button.type='button';button.dataset.readingScript=value;
@@ -21,11 +22,11 @@ export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,endi
  });
  // Keep an independent position for each chapter, including across browser visits.
  let saveTimer,restoreFrame=0,restoring=false,positionKey=null,pendingTurn=null;
- const settings=mountReadingSettings(book,controlRow,actions,soundRows,()=>{cancelPageTurn(stage);const max=scroll.scrollHeight-scroll.clientHeight,ratio=max>0?scroll.scrollTop/max:0;return ()=>{scroll.scrollTop=ratio*Math.max(0,scroll.scrollHeight-scroll.clientHeight);savePlace();};});
+ const settings=mountReadingSettings(book,controlRow,actions,help,soundRows,()=>{cancelPageTurn(stage);const max=scroll.scrollHeight-scroll.clientHeight,ratio=max>0?scroll.scrollTop/max:0;return ()=>{scroll.scrollTop=ratio*Math.max(0,scroll.scrollHeight-scroll.clientHeight);savePlace();};});
  function keyFor(active){return active.m.id+':'+(active.reader?.navigation().position??0);}
  function textGeometry(){const text=row?.reader?.element.querySelector('.chapter-verse-pairs:not([hidden]),.chapter-text:not([hidden])')||row?.primaryText;if(!text?.isConnected)return null;return {start:text.getBoundingClientRect().top-scroll.getBoundingClientRect().top+scroll.scrollTop,height:text.getBoundingClientRect().height};}
  function savePlace(){clearTimeout(saveTimer);if(!positionKey||restoring||stage.hidden)return;const text=textGeometry(),ok=writePreference('place:'+positionKey,{top:scroll.scrollTop,max:Math.max(0,scroll.scrollHeight-scroll.clientHeight),width:scroll.clientWidth,offset:text?scroll.scrollTop-text.start:null,textHeight:text?.height});settings.setSaved(ok);}
- function restorePlace(){cancelAnimationFrame(restoreFrame);clearTimeout(saveTimer);positionKey=keyFor(row);const saved=readPreference('place:'+positionKey);restoring=true;scroll.scrollTop=0;restoreFrame=requestAnimationFrame(()=>{restoreFrame=requestAnimationFrame(()=>{if(saved&&Number.isFinite(saved.top)&&saved.top>=0){const max=Math.max(0,scroll.scrollHeight-scroll.clientHeight),text=textGeometry();if(text&&Number.isFinite(saved.offset)&&saved.offset>=0&&saved.textHeight>0){scroll.scrollTop=text.start+saved.offset*text.height/saved.textHeight;}else scroll.scrollTop=saved.width===scroll.clientWidth?saved.top:(saved.max>0?saved.top/saved.max*max:0);}restoring=false;savePlace();});});}
+ function restorePlace(resume=false){cancelAnimationFrame(restoreFrame);clearTimeout(saveTimer);positionKey=keyFor(row);const saved=resume?readPreference('place:'+positionKey):null;restoring=true;scroll.scrollTo({top:0,behavior:'instant'});restoreFrame=requestAnimationFrame(()=>{restoreFrame=requestAnimationFrame(()=>{if(saved&&Number.isFinite(saved.top)&&saved.top>=0){const max=Math.max(0,scroll.scrollHeight-scroll.clientHeight),text=textGeometry();if(text&&Number.isFinite(saved.offset)&&saved.offset>=0&&saved.textHeight>0){scroll.scrollTop=text.start+saved.offset*text.height/saved.textHeight;}else scroll.scrollTop=saved.width===scroll.clientWidth?saved.top:(saved.max>0?saved.top/saved.max*max:0);}else scroll.scrollTo({top:0,behavior:'instant'});restoring=false;savePlace();});});}
  scroll.addEventListener('scroll',()=>{if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(savePlace,180);},{passive:true});
  window.addEventListener('pagehide',savePlace);document.addEventListener('visibilitychange',()=>{if(document.hidden)savePlace();});
  stage.addEventListener('japseva-chapter-will-change',event=>{savePlace();cancelPageTurn(stage);pendingTurn={snapshot:capturePage(library),direction:event.detail?.direction||1};});
@@ -62,7 +63,7 @@ export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,endi
   language=nextLanguage;row=active;matches=filtered;boundaries=options;settings.translate(language);paintScripts();
   const t=words[language]||words.en;
   const {atEnd,startLabel,endLabel}=boundaries;
-  contents.textContent='← '+t.contents;hint.textContent=t.corner;
+  contentsLabel.textContent=t.contents;contents.setAttribute('aria-label',t.contents);hint.textContent=t.corner;
   previous.replaceChildren(t.previous,previousTarget);next.replaceChildren(t.next,nextTarget);
   const readingIndex=matches.indexOf(row),chapter=row?.reader?.navigation();
   kind.textContent=atEnd?'':t.reading;position.textContent=atEnd?'':readingIndex<0?'—':(readingIndex+1)+' / '+matches.length;
@@ -95,7 +96,7 @@ export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,endi
  function clearPlace(){cancelAnimationFrame(restoreFrame);clearTimeout(saveTimer);restoring=false;positionKey=null;pendingTurn=null;}
  function showEnding(show){ending.hidden=!show;toolbar.hidden=library.hidden=show;}
  return {paint,save:savePlace,capture(){return capturePage(library);},
-  open(active,direction,snapshot){settings.close();restoreScript();row=active;showEnding(false);mountScript(active.reader?.scriptControl()||scriptLabel);scroll.append(toolbar,library);stage.hidden=nav.hidden=false;restorePlace();document.body.classList.add('japseva-book-open');if(snapshot)turnPage(library,direction,snapshot);},
+  open(active,direction,snapshot,resume){settings.close();restoreScript();row=active;showEnding(false);mountScript(active.reader?.scriptControl()||scriptLabel);scroll.append(toolbar,library);stage.hidden=nav.hidden=false;restorePlace(resume);document.body.classList.add('japseva-book-open');if(snapshot)turnPage(library,direction,snapshot);},
   openEnd(){savePlace();clearPlace();const snapshot=capturePage(library);settings.close();showEnding(true);scroll.scrollTop=0;if(snapshot)turnPage(ending,1,snapshot);},
   close(){savePlace();clearPlace();settings.close();cancelPageTurn(stage);restoreScript();showEnding(false);stage.hidden=nav.hidden=true;book.insertBefore(library,stage);document.body.classList.remove('japseva-book-open');},
   step,scroll

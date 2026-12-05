@@ -18,7 +18,7 @@
 #main #learn .book-reading .chapter-reader>.chapter-verse-pairs{order:1}
 #main .chapter-meaning-review{font-size:12px;line-height:1.8;color:var(--ui-muted)}
 body.japseva-book-open{overflow:hidden}
-body.japseva-book-open #main>.intro,body.japseva-book-open #main>.tabs,body.japseva-book-open #main>.backup-tools,body.japseva-book-open #main>footer{display:none}
+body.japseva-book-open #main>.intro,body.japseva-book-open #main>.tabs,body.japseva-book-open #main>footer{display:none}
 body.japseva-book-open #synapse-beta-note{visibility:hidden}
 body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main #learn .mantra-book.book-reading{position:fixed;z-index:30;inset-block:calc(var(--shell-height,72px) + 8px) 8px;left:50%;transform:translateX(-50%);width:min(700px,calc(100vw - 24px));max-width:none;margin:0;padding:0;display:flex;flex-direction:column;border:0;background:transparent;box-shadow:none;overflow:visible}
@@ -28,7 +28,7 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main #learn .book-reading .book-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:0 0 8px;margin:0 0 12px;border-bottom:1px solid var(--ui-edge)}
 #main #learn .book-reading .book-toolbar h2{font:500 16px/1.5 Georgia,'Nirmala UI',serif!important;margin:0;text-align:end;overflow-wrap:break-word}
 #main .book-toolbar h2:focus{outline:none}
-#main .mantra-reader-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+#main .mantra-reader-title{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px}
 #main .mantra-reader-title h2{min-width:0}
 #main #learn .book-toolbar .mantra-playback,
 #main #learn #library .mantra-index-playback{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;border-radius:999px;cursor:pointer}
@@ -48,7 +48,7 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main .mantra-recording audio{display:block;width:100%;max-width:360px}
 #main #learn .mantra-recording{padding:0;margin:0 0 10px;border:0;background:transparent}
 #main #learn .mantra-recording>summary{min-height:44px;align-content:center;color:var(--ui-accent);font-size:13px;cursor:pointer}
-#main .book-contents{font-size:12px;padding:8px 0;border:0;background:transparent;color:var(--ui-accent);min-height:44px}
+#main .book-contents{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:8px 0;border:0;background:transparent;color:var(--ui-accent);min-height:44px}
 #main .book-reader-top,
 #main .book-control-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
 #main .book-control-row{flex-wrap:wrap}
@@ -58,26 +58,25 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
 #main #learn .book-reading #library{margin:0}
 #main #learn .book-reading #library .library-guide-body{padding:0;max-width:none;margin:0}
 #main #learn .book-reading .learning-copy>.mantra,#main #learn .book-reading .chapter-text,#main #learn .book-reading .ratna-reader .mantra{font-family:'Nirmala UI','Kohinoor Devanagari',serif;font-weight:500;font-size:var(--reading-size,26px);line-height:var(--reading-spacing,2.05);letter-spacing:0;white-space:pre-line;overflow-wrap:break-word;padding-block:0;margin:8px 0 22px}
-#main .book-reading-settings,#main .book-sound-help{grid-column:1/-1;min-width:0;margin:0;padding:0;border:0;background:transparent}
-#main .book-reader-actions{display:flex;align-items:center;gap:6px;position:relative}
+#main .book-reader-actions{display:flex;align-items:center;gap:4px;position:relative}
+#main .book-reader-help{grid-column:3}
 #main #learn .book-reader-actions>details{position:static;margin:0;padding:0;border:0;background:transparent}
+#main #learn .book-text-actions>button,
 #main #learn .book-reader-actions>details>summary{
- display:grid;place-items:center;list-style:none;width:44px;height:44px;
+ display:grid;place-items:center;list-style:none;width:44px;min-width:44px;height:44px;padding:0;
  border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft);
  color:var(--ui-accent);font-size:14px;font-weight:650;cursor:pointer
 }
 #main #learn .book-reader-actions>details>summary::-webkit-details-marker{display:none}
 #main #learn .book-reader-actions>details>summary::after{content:none}
 #main #learn .book-reader-actions>details[open]>summary{border-color:var(--ui-accent)}
-#main #learn .book-reader-actions :is(.book-settings-panel,.book-sound-panel){
+#main #learn .book-text-actions>button:focus-visible,#main #learn .book-reader-actions>details>summary:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+#main #learn .book-reader-actions .book-sound-panel{
  position:absolute;z-index:4;inset-block-start:calc(100% + 5px);inset-inline-end:0;
  width:min(300px,calc(100vw - 80px));max-height:48dvh;overflow-y:auto;
  padding:12px;border:1px solid var(--ui-edge);border-radius:12px;background:var(--ui-solid)
 }
-#main .book-settings-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 12px}
-#main .book-settings-panel label{display:grid;gap:4px;font-size:12px;min-width:0}
-#main .book-settings-panel select,#main .book-settings-panel button{min-height:44px;width:100%;font-size:12px}
-#main .book-settings-panel .muted{grid-column:1/-1;font-size:11px;margin:0;line-height:1.6}
+#main .book-type-notice{flex-basis:100%;font-size:12px;margin:0}
 #main .book-sound-help p,#main .book-sound-help dl{font-size:13px;line-height:1.8;overflow-wrap:anywhere}
 #main .book-sound-help dt{font-weight:600;margin-top:8px}
 #main .book-sound-help dd{margin:0}
@@ -266,6 +265,9 @@ body.japseva-book-open #learn>:not(.mantra-book){display:none}
  #main #learn .mantra-book:not(.book-reading) .library-entry-meta{grid-column:1;grid-row:auto;max-width:none;text-align:start}
 }
 @media(max-width:420px){
+ #main #learn .book-reader-top{gap:4px}
+ #main #learn .book-contents{justify-content:center;min-width:44px;font-size:19px}
+ #main #learn .book-contents span{display:none}
  #main #learn .book-toolbar .mantra-playback{width:44px;padding:0}
  #main #learn .book-toolbar .mantra-playback span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 }

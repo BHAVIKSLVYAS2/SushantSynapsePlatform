@@ -16,7 +16,12 @@ export function mountLibraryIndex(library,rows){
  const groups=labels.en.map((_,i)=>{
   const node=document.createElement('details'),summary=document.createElement('summary'),title=document.createElement('span'),count=document.createElement('span'),body=document.createElement('div');
   node.className='library-index-group';body.className='library-index-entries';count.className='library-group-count';title.setAttribute('role','heading');title.setAttribute('aria-level','3');summary.append(title,count);node.append(summary,body);library.append(node);
-  summary.addEventListener('click',()=>{if(!node.open)for(const group of groups)if(group.node!==node)group.node.open=false;});
+  summary.addEventListener('click',event=>{
+   if(node.open)return;
+   event.preventDefault();
+   for(const group of groups)group.node.open=group.node===node;
+   summary.scrollIntoView({block:'start',behavior:'instant'});
+  });
   const groupRows=rows.filter(row=>shelf(row.m.id)===i);
   node.addEventListener('toggle',()=>{
    if(!node.open)for(const row of groupRows)if(row.card.parentNode===body)row.stopPlayback?.();

@@ -12,12 +12,19 @@ test('Ratna guide keeps instructions multilingual and reuses existing alternativ
 test('collection entries have three-language meanings and reading aids without invented recordings',async()=>{
  const {mantras,recordings,audioMantraIds}=await import('../apps/japseva/frontend/library.mjs');
  assert.equal(mantras.length,110);assert.equal(new Set(mantras.map(m=>m.id)).size,110);
- assert.deepEqual(audioMantraIds,['gayatri','shiva','vasudeva']);
+ assert.equal(audioMantraIds.length,90);
+ assert.equal(recordings.gayatri.asset,'/japseva/audio/b001/gayatri.wav');
+ const {staticAssets}=require('../server/static-assets.js'),{existsSync}=require('node:fs');
+ for(const id of audioMantraIds){
+  assert.ok(mantras.find(m=>m.id===id)?.audio,id);
+  assert.ok(staticAssets[recordings[id].asset]&&existsSync(staticAssets[recordings[id].asset]),id);
+ }
+ assert.equal(staticAssets['/japseva/audio/gayatri-mantra.ogg'],undefined);
  for(const m of mantras){assert.match(m.text,/[\u0900-\u097f]/);for(const lang of ['en','hi','gu'])for(const field of ['names','meanings','aids'])assert.ok(m[field][lang]?.trim(),m.id+' '+field+' '+lang);
   assert.match(m.aids.hi,/[\u0900-\u097f]/);assert.match(m.aids.gu,/[\u0a80-\u0aff]/);
   if(m.audio)assert.equal(m.audio,recordings[m.id].asset);else assert.equal(recordings[m.id],undefined);
  }
- for(const m of mantras.slice(4)){assert.ok(m.sourceUrl.startsWith('https://'));assert.equal(m.audio,undefined);}
+ for(const m of mantras.slice(4))assert.ok(m.sourceUrl.startsWith('https://'));
 });
 test('five puja collections retain full chapter sequences, compact saved records and distinct recitation targets',async()=>{
  const {pujaCollections}=await import('../apps/japseva/frontend/puja-collections.mjs');
@@ -56,7 +63,7 @@ test('audio plays persist separately, stop at target and accept older backups',a
  const {empty,command,validate}=await import('../apps/japseva/frontend/storage.mjs');const legacy=empty();delete legacy.audioPlays;assert.deepEqual(validate(legacy).audioPlays,{});
  let s=command(empty(),'/audio/gayatri',{action:'target',target:2});s=command(s,'/audio/gayatri',{action:'increment'});s=command(s,'/audio/gayatri',{action:'increment'});assert.deepEqual(s.audioPlays.gayatri,{target:2,count:2});assert.equal(s.sankalps.length,0);assert.throws(()=>command(s,'/audio/gayatri',{action:'increment'}));assert.throws(()=>command(s,'/audio/gayatri',{action:'target',target:1}));assert.deepEqual(validate(JSON.parse(JSON.stringify(s))),s);
  for(const target of [0,-1,1.1,'3',1000001])assert.throws(()=>command(s,'/audio/gayatri',{action:'target',target}));assert.throws(()=>validate({...s,audioPlays:{unknown:{count:1,target:2}}}));s=command(s,'/audio/gayatri',{action:'reset'});assert.equal(s.audioPlays.gayatri.count,0);
- for(const key of ['shiva','vasudeva']){s=command(s,'/audio/'+key,{action:'target',target:1});s=command(s,'/audio/'+key,{action:'increment'});assert.deepEqual(s.audioPlays[key],{count:1,target:1});assert.throws(()=>command(s,'/audio/'+key,{action:'increment'}));}assert.equal(s.audioPlays.gayatri.count,0);assert.equal(s.sankalps.length,0);assert.deepEqual(validate(JSON.parse(JSON.stringify(s))),s);assert.throws(()=>command(s,'/audio/ganesha',{action:'increment'}));
+ for(const key of ['shiva','vasudeva','gayatri-bhairavi','ganesha']){s=command(s,'/audio/'+key,{action:'target',target:1});s=command(s,'/audio/'+key,{action:'increment'});assert.deepEqual(s.audioPlays[key],{count:1,target:1});assert.throws(()=>command(s,'/audio/'+key,{action:'increment'}));}assert.equal(s.audioPlays.gayatri.count,0);assert.equal(s.sankalps.length,0);assert.deepEqual(validate(JSON.parse(JSON.stringify(s))),s);assert.throws(()=>command(s,'/audio/gayatri-hamsa',{action:'increment'}));
 });
 
 test('complete Rudram retains all 22 anuvakas and counts whole recitations without oversized records',async()=>{

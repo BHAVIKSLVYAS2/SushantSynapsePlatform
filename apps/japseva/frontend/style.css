@@ -33,7 +33,7 @@ body[data-ui-app=japseva]>.skip{position:absolute;top:-80px}body[data-ui-app=jap
 #main audio{display:block;width:100%;max-width:100%;min-width:0;margin:4px 0 16px}#main .audio-tools{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-bottom:16px}#main .audio-tools label{display:flex;align-items:center;gap:8px;margin:0;font-size:13px}#main .audio-tools input{width:22px;height:22px;min-height:22px;accent-color:var(--ui-accent)}#main .audio-tools select{width:90px}
 #main .audio-practice{border-top:1px solid var(--ui-edge);padding-top:16px;margin:16px 0}#main .audio-practice h4{font-size:16px;margin:0 0 8px}#main .audio-practice output{display:block;font-size:25px;line-height:1.4;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ui-ink);margin:8px 0 16px}#main .audio-practice label{max-width:260px}#main .audio-practice button{margin:4px 6px 4px 0}#main .audio-practice [role=status]{font-size:13px;min-height:24px;color:var(--ui-muted)}
 #main #notice:not(:empty){border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-solid);color:var(--ui-muted);font-size:13px;padding:12px 14px;margin:0 0 16px}#main #notice[data-error=true]{color:var(--ui-ink);border-color:var(--ui-accent)}
-#main .backup-tools{margin-top:28px}#main .backup-tools p{font-size:13px;color:var(--ui-muted)}#main .backup-tools label{max-width:480px}#main #certificate{margin-top:24px}#main #certificate-canvas{display:block;width:100%;height:auto;border:1px solid var(--ui-edge);border-radius:10px}#main footer{padding-top:24px;margin:24px 0 0;border-top:1px solid var(--ui-edge);font-size:12px;color:var(--ui-muted)}
+#main #certificate{margin-top:24px}#main #certificate-canvas{display:block;width:100%;height:auto;border:1px solid var(--ui-edge);border-radius:10px}
 @media(max-width:760px){#main{padding:22px 16px 36px}#main h1{font-size:28px}#main h2{font-size:21px}#main .setup-grid,#main #sankalps,#main #library,#main #library>.with-audio{grid-template-columns:minmax(0,1fr)}#main .setup-grid form+form,#main .learning-audio{padding-inline-start:0;border-inline-start:0;border-top:1px solid var(--ui-edge);padding-top:20px}#main .stats{gap:8px}#main .stats span{padding:12px 10px;font-size:13px}#main details,#main article{padding:16px}#main #library,#main #sankalps{gap:16px}}
 @media(prefers-reduced-motion:reduce){#main *{transition:none!important;scroll-behavior:auto!important}}
 @media print{@page{size:A4 landscape;margin:0}body *{visibility:hidden}#main #certificate,#main #certificate *{visibility:visible}#main #certificate{position:absolute;inset:0;margin:0;padding:0}#main #certificate .section-heading{display:none}#main #certificate-canvas{border:0;border-radius:0;width:297mm;height:210mm;object-fit:contain}}
@@ -125,19 +125,24 @@ body[data-ui-app=japseva]>.skip{position:absolute;top:-80px}body[data-ui-app=jap
 #main .practice-context .tag{text-transform:none;font-size:13px;letter-spacing:0}
 #main .practice-context h2{font-family:Georgia,'Nirmala UI',serif;font-size:32px;margin:2px 0;line-height:1.25}
 #main .practice-context .practice-mantra-name{margin:4px 0;color:var(--ui-muted)}
-#main #practice-audio{max-width:720px;margin:0 auto 12px;border-block:1px solid var(--ui-edge);padding:10px 0}
-#main #practice-audio .learning-audio{border:0;padding:0}
+#main #practice-audio{max-width:720px;margin:0 auto 12px;padding:12px;border:1px solid var(--ui-edge);border-radius:12px;background:var(--ui-soft)}
 #main #practice-audio audio{display:none}
 #main #practice-audio .audio-practice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:0;margin:0;border:0}
 #main #practice-audio .audio-practice h4{font-size:14px;grid-column:1;margin:0}
 #main #practice-audio .audio-practice output{font-size:12px;grid-column:2;text-align:end;margin:0;color:var(--ui-muted)}
-#main #practice-audio .audio-practice>button{margin:0;min-height:48px}
-#main #practice-audio .audio-practice>button:first-of-type{background:var(--ui-accent);color:var(--ui-on-accent);border-color:var(--ui-accent)}
+#main #practice-audio .practice-playback{
+ display:inline-flex;grid-column:1/-1;align-items:center;justify-content:center;gap:8px;
+ min-height:48px;margin:0;padding:8px 12px;border-radius:10px;
+ background:var(--ui-accent);color:var(--ui-on-accent);border-color:var(--ui-accent);font-weight:650
+}
+#main #practice-audio .practice-playback svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#main #practice-audio .practice-playback[data-playing=false] .practice-pause,
+#main #practice-audio .practice-playback[data-playing=true] .practice-speaker{display:none}
+#main #practice-audio .practice-playback:focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
 #main #practice-audio .audio-practice>p{grid-column:1/-1;margin:0;font-size:12px;min-height:0}
 #main #practice-audio .audio-practice>p:last-of-type{color:var(--ui-muted)}
-#main #practice-audio :is(.practice-audio-settings,.practice-recording-details){grid-column:1/-1;padding:0;border:0;background:transparent;margin:0}
+#main #practice-audio .practice-audio-settings{grid-column:1/-1;padding:0;border:0;background:transparent;margin:0}
 #main #practice-audio summary{min-height:44px;padding:8px 0;font-size:12px;color:var(--ui-muted)}
-#main #practice-audio .audio-tools>label:first-child{display:none}
 #main #practice-audio .practice-audio-settings label{max-width:240px}
 #main .practice-dial{animation:none}
 
