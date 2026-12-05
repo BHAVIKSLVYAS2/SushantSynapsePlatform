@@ -4,7 +4,7 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
-JapSeva inline practice audio (2026-12-05 IST). The active Jaap screen uses icon-only speaker/pause and audio settings beside the mantra name. Settings retain count, repeat target, reset, speed and source credit. Playback closes settings and keeps the existing Jaap dial and undo/mala row available. Four targeted Chrome workflows passed after the reset test was updated to reopen settings. The actual mobile screen was inspected.
+JapSeva inline practice audio (2026-12-05 IST). The active Jaap screen uses icon-only speaker/pause and audio settings beside the mantra name. Settings retain count, repeat target, reset, speed and source credit. Playback closes settings and keeps the existing Jaap dial and undo/mala row available. Four targeted Chrome workflows passed after the reset test was updated to reopen settings. The actual mobile screen was inspected. Commit 056e31ec deployed as Worker 195243ca-7cbc-4df1-abc0-f76c27ee40ca. Read-only production requests verified the inline player assets and the Gayatri recording.
 
 JapSeva and household apps production verification (2026-12-05 IST). Commits 0818410e and deaa78b8 deployed as Worker e4e1ebf9-007c-4cb8-855c-dbbd8272a256 from committed source. Live mobile Chrome confirmed that Gayatri and shorter library shelves start at their heading and first mantra, both Hisabio top shortcuts open their intended views, and Kiraya Saathi leads to the property editor from a fresh browser. No production records were written or migrated.
 
