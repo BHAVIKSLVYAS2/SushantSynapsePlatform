@@ -14,12 +14,13 @@ import {renderStudyPassage} from './study-passage.mjs';
 import {mountConnectedReader} from './connected-reader.mjs';
 const sameText=(a,b)=>String(a||'').normalize('NFC').replace(/[\s|\u00b7\u0964\u0965.,]+/gu,'')===String(b||'').normalize('NFC').replace(/[\s|\u00b7\u0964\u0965.,]+/gu,'');
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-const b032Chapters={
- 'puja-rudrabhishek':{1:'puja-rudrabhishek-c02'},
- 'puja-ganapati':{1:'puja-ganapati-c02'},
- 'puja-navchandi':{17:'puja-navchandi-c18-p03'},
- 'rudram-complete':{0:'rudram-complete-c01-p02',9:'rudram-complete-c10-p02'},
- 'puja-ratna-abhimantran':{4:'puja-ratna-abhimantran-c05'}
+const chapterRecordings={
+ 'puja-rudrabhishek':{1:'b032/puja-rudrabhishek-c02',27:'b026/puja-rudrabhishek-c28'},
+ 'puja-ganapati':{1:'b032/puja-ganapati-c02'},
+ 'puja-navchandi':{2:'b026/puja-navchandi-c03',17:'b032/puja-navchandi-c18-p03'},
+ 'puja-satyanarayan':{3:'b026/puja-satyanarayan-c04'},
+ 'rudram-complete':{0:'b032/rudram-complete-c01-p02',9:'b032/rudram-complete-c10-p02'},
+ 'puja-ratna-abhimantran':{4:'b032/puja-ratna-abhimantran-c05'}
 };
 const generatedCredit={
  en:'Generated with Suno',
@@ -83,8 +84,8 @@ export function mountCollection(learn,onUse=()=>{}){
   return {audio,caption,summary,panel:review,chapter};
  }
  if(m.audio)row.generatedAudio=mountGeneratedAudio(m.audio);
- if(b032Chapters[m.id])row.chapterAudio=Object.entries(b032Chapters[m.id]).map(([position,track])=>({
-  ...mountGeneratedAudio('/japseva/audio/b032/'+track+'.wav',true),position:Number(position)
+ if(chapterRecordings[m.id])row.chapterAudio=Object.entries(chapterRecordings[m.id]).map(([position,track])=>({
+  ...mountGeneratedAudio('/japseva/audio/'+track+'.wav',true),position:Number(position)
  }));
  if(!m.chapters){
   const pairs=el('div',undefined,'verse-pairs learn-only'),row=cards.at(-1);

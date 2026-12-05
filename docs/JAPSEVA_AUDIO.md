@@ -1,5 +1,42 @@
 # JapSeva audio provenance
 
+## Suno batch B026 checked 6 December 2026
+
+The supplied `Batch B026.wav` is 414.16 seconds of 48 kHz, 16-bit stereo PCM.
+SHA-256 `2b4d009bfed22b31ae097775d4041162b8702bd7437925c2661b52fa4f48412f`.
+Local Whisper.cpp transcription distinguished the deity invocations and the
+waveform provided quiet cut points. The three players are scoped to the
+matching Sixteen Offerings chapters and are labelled as excerpts.
+
+| JapSeva chapter | WAV basename under `audio/b026` | Source interval (seconds) | Clip format |
+| --- | --- | --- | --- |
+| Rudrabhishek, chapter 28 | `puja-rudrabhishek-c28` | 0–193.20 | 32 kHz stereo PCM |
+| Navchandi, chapter 3 | `puja-navchandi-c03` | 193.20–352.55 | 32 kHz stereo PCM |
+| Satyanarayan Pujan, chapter 4 | `puja-satyanarayan-c04` | 352.55–382.65 | Original 48 kHz stereo PCM |
+
+The two longer clips were resampled with FFmpeg to keep each WAV below 25 MB.
+The source repeats lines in the offerings and returns to the Durga invocation
+after the Satyanarayan opening. Only that opening is attached to Satyanarayan.
+Review did not identify Namakam 3 in the supplied recording, so there is no B026
+clip for that reading. Sanskrit pronunciation has not been independently reviewed.
+
+## Suno batch B033 checked 6 December 2026
+
+The supplied `Batch B033.wav` is 168.96 seconds of 48 kHz, 16-bit stereo PCM.
+SHA-256 `e653127f3ad7d65db2d87bd4fafb094d627fb99d11fdfcbf9484a60552b6e59a`.
+Local Whisper.cpp transcription identified the five readings in manifest order,
+including all four verse landmarks in each Chatushloki. Transcription and
+quieter waveform passages guided the cuts. The clips preserve every source
+PCM frame in order. Sanskrit pronunciation has not been independently reviewed.
+
+| Library reading | WAV basename under `audio/b033` | Source interval (seconds) |
+| --- | --- | --- |
+| Ekashloki Ramayana | `reading-ramayana` | 0–26.6546 |
+| Ekashloki Bhagavata | `reading-bhagavata` | 26.6546–52.7998 |
+| Ekashloki Mahabharata | `reading-mahabharata` | 52.7998–77.6471 |
+| Chatushloki Gita | `reading-gita-four` | 77.6471–122.9042 |
+| Chatushloki Bhagavata | `reading-bhagavata-four` | 122.9042–168.9600 |
+
 ## Additional recordings verified 14 November 2026
 
 Wikimedia Commons imageinfo/extmetadata was checked directly. Original file size,

@@ -15,7 +15,7 @@ test('pilot keeps sandhi intact and every draft interpretation maps to exact sur
 test('generated recordings carry no canonical alignment or licence claims',async()=>{
  const {canonicalMantras}=await import('../apps/japseva/frontend/library.mjs');
  const playable=canonicalMantras.filter(r=>r.legacy.audio);
- assert.equal(playable.length,90);
+ assert.equal(playable.length,95);
  for(const record of playable)assert.equal(record.audio,null);
 });
 test('validation rejects corrupted spans, false expert claims and stale annotation/audio versions',async()=>{
