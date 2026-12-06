@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+JapSeva autoplay counter and Mantra Library production release (2026-12-06 IST). Commit `78bbb438` deployed as Worker `ab1167e4-bb32-4d3c-93fa-cc4798b79e93` with `--keep-vars`. Live mobile Chrome verified `/mantra-library`, the Gayatri deep link, and the counter advancing from 1 / 2 to 2 / 2 above the Jaap dial with audio settings closed. The manual Jaap count stayed at zero. Production health returned 200. The test used disposable browser-local data with API writes blocked.
+
 JapSeva autoplay counter (2026-12-06 IST, local). The completed audio-play count and repeat target appear below the playback controls and above the Jaap dial, including when the audio settings are closed. Mobile Chrome verified visibility during playback, repeat completion, pause, reload, language changes, and separate chanting totals. The 320 px layout was inspected. Production deployment is pending.
 
 Mantra Library direct entry (2026-12-06 IST, local). `/mantra-library` opens the Library in JapSeva and supports existing `?reading=` deep links. `/japseva` still opens practice. Chrome verified the direct route, a Gayatri deep link, the JapSeva practice entry, the Timetable Excel workflow and Hisabio’s first-screen shortcuts. Production deployment is pending.
