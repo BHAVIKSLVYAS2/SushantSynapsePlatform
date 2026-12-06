@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Support mobile redesign production release (2026-12-06 IST). Commit `b23891d8` deployed as Worker `412bbc00-0627-4368-88d5-9ee4ca263c3f` with `--keep-vars`. Six local Chrome tests passed. Live mobile Chrome verified the Gen Z layout and all four amount previews with simulated unavailable payments, plus the QR and selected amount with simulated active UPI. The YouTube and WhatsApp actions remained available. Production health returned 200. No payment or settings writes occurred.
+
 Support page unavailable-payment preview (2026-12-06 IST, local). The Gen Z mobile layout shows all four contribution amounts when payment is unavailable or the settings request fails. Amounts cannot be selected in those states. The QR and payment controls appear only with a configured destination, and SS Rhythm Lab and WhatsApp remain accessible. Hosted checkout continues to set its own amount.
 
 Support page mobile redesign (2026-12-06 IST, local). The Support page uses a bold blue headline panel, chai illustration, compact amount tiles and a distinct SS Rhythm Lab card. On phones the recipient and amount sit beside the QR, full-width actions wrap as needed, and the WhatsApp form stays within the viewport. Chrome checks covered 320, 390, 768 and 1440 px layouts, three themes, payment states, WhatsApp and the no-JavaScript fallback. Production deployment is pending.
