@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Timetable Lite Excel production release (2026-12-06 IST). Commit `98603e49` deployed as Worker `6075737c-61ee-4132-8f6c-0c732b041fb7` with `--keep-vars`. Mobile Chrome verified the live Fees batch, enrolment, payment and receipt workflow, then downloaded and edited the Timetable sample, imported it, generated 20 lessons and exported Excel and PDF. Production health returned 200. The check used disposable browser-local data with API writes blocked.
+
 Timetable Lite Excel workflow (2026-12-06 IST, local). Academy’s Timetable mode offers a filled .xlsx sample, workbook validation before replacement, and Excel export with a Timetable sheet after generation. Imports and exports run in the browser. JSON remains the complete backup format for logos, holidays and generated entries. Chrome verified the edited sample, Excel-formatted times, 20 generated lessons, export, invalid-row feedback, cancellation, and the 320 px first screen. Academy’s Fees checks covered creating a batch, recording a payment and opening its receipt. The Cloudflare production dry run passed.
 
 Academy name handoff production release (2026-12-06 IST). Commit `41e2adec` deployed as Worker `6756a057-dfc6-4eab-aa12-20918f4027d8` with `--keep-vars`. Mobile Chrome verified both directions in an isolated profile, including unchanged saved names before Save and persisted names afterward. The shared module and health endpoint returned 200. The old standalone tool routes returned 404. The check used synthetic browser-local data with API writes blocked.
