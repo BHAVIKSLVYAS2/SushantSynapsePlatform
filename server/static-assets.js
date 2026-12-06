@@ -79,6 +79,7 @@ const staticAssets={
  '/shared/download.mjs':'packages/ui/download.mjs',
  '/shared/share-text.mjs':'packages/ui/share-text.mjs',
  '/shared/browser-draft.mjs':'packages/ui/browser-draft.mjs',
+ '/shared/academy-name.mjs':'packages/ui/academy-name.mjs',
  '/shared/navigation.mjs':'packages/ui/navigation.mjs',
  '/shared/text.mjs':'packages/ui/text.mjs',
  '/shared/crc32.mjs':'packages/ui/crc32.mjs',
