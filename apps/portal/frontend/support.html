@@ -36,8 +36,18 @@
     </section>
     <div class="support-layout">
       <section id="contribute" class="support-card" aria-labelledby="contribute-title">
-        <h2 id="contribute-title">One-time contribution</h2>
-        <div id="treats" class="treat-grid" aria-label="Contribution amount"></div>
+        <h2 id="contribute-title">Buy us a chai</h2>
+        <div id="treats" class="treat-grid" aria-label="Contribution amount">
+          <form id="custom-amount-form" hidden>
+            <fieldset id="custom-amount-controls" disabled>
+              <label for="custom-amount">Other amount (₹)</label>
+              <div class="custom-amount-fields">
+                <input id="custom-amount" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+                <button class="secondary" type="submit">Use amount</button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
         <p id="availability" role="status">Enable JavaScript to check support availability.</p>
         <noscript><p>Enable JavaScript to check verified payment details and choose a contribution.</p></noscript>
         <section id="payment" class="payment" aria-label="Payment details" hidden>

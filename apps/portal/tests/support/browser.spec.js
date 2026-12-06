@@ -49,7 +49,8 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await expect(page.locator('#availability')).not.toContainText('share a tool');
   await expect(page.locator('#payment')).toBeHidden();
   await expect(page.locator('#treats')).toBeVisible();
-  await expect(page.locator('#treats button:disabled')).toHaveCount(4);
+  await expect(page.locator('#treats .treat:disabled')).toHaveCount(4);
+  await expect(page.locator('#custom-amount')).toBeDisabled();
   await expect(page.locator('#treats button[aria-pressed="true"]')).toHaveCount(0);
   await expect(page.locator('.treat')).toHaveCount(4);
   await expect(page.locator('.treat small').first()).toContainText('A small sip of encouragement');
@@ -89,6 +90,16 @@ test('support choices, owner settings, payment links and disabling', async ({pag
     });
     if (decoded !== null) expect(decoded).toBe(target);
   }
+  const customAmount = page.locator('#custom-amount');
+  await customAmount.fill('0');
+  await page.getByRole('button', {name: 'Use amount'}).click();
+  await expect(page.locator('#amount')).toHaveText('₹249');
+  await customAmount.fill('75.50');
+  await page.getByRole('button', {name: 'Use amount'}).click();
+  await expect(page.locator('#amount')).toHaveText('₹75.50');
+  await expect(page.locator('#qr')).toBeVisible();
+  expect(new URL(await page.locator('#pay').getAttribute('href')).searchParams.get('am')).toBe('75.5');
+  await expect(page.locator('#treats button[aria-pressed="true"]')).toHaveCount(0);
   await page.locator('#copy').click();
   await expect(page.locator('#copy-value')).toHaveValue('test@bank');
   await expect(page.locator('#copy-value')).toBeFocused();
@@ -103,7 +114,7 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await page.getByRole('button', {name: 'Save support settings'}).click();
   await expect(page.locator('#payment')).toBeHidden();
   await expect(page.locator('#treats')).toBeVisible();
-  await expect(page.locator('#treats button:disabled')).toHaveCount(4);
+  await expect(page.locator('#treats .treat:disabled')).toHaveCount(4);
   await expect(page.locator('#availability')).toContainText('currently unavailable');
   expect(errors).toEqual([]);
 });
@@ -169,7 +180,7 @@ test('mobile themes, outage honesty and homepage discovery', async ({page, brows
   await expect(page.locator('#availability')).not.toContainText('share a tool');
   await expect(page.locator('#payment')).toBeHidden();
   await expect(page.locator('#treats')).toBeVisible();
-  await expect(page.locator('#treats button:disabled')).toHaveCount(4);
+  await expect(page.locator('#treats .treat:disabled')).toHaveCount(4);
   await page.goto(base + '/');
   await page.getByRole('link', {name: 'Support us', exact: true}).first().click();
   await expect(page).toHaveURL(/\/support/);

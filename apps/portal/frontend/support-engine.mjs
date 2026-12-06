@@ -10,4 +10,14 @@ export function validateSupport(input){
  if(result.isActive&&!result.upiId&&!result.paymentUrl)throw Error('Add a verified UPI ID or HTTPS payment link before enabling support');
  return result;
 }
-export function paymentTarget(config,treat){const valid=validateSupport(config);if(!valid.isActive)return '';if(valid.upiId){if(!treats.some(t=>t.amount===treat.amount&&t.name===treat.name))throw Error('Invalid contribution');return 'upi://pay?'+new URLSearchParams({pa:valid.upiId,pn:valid.title,am:String(treat.amount),cu:'INR',tn:'Support with '+treat.name});}return valid.paymentUrl;}
+export function customContribution(amount){
+ if(typeof amount!=='number'||amount<=0||!/^\d+(\.\d{1,2})?$/.test(String(amount))||!Number.isSafeInteger(Math.round(amount*100)))throw Error('Enter a positive amount with up to two decimal places.');
+ return {name:'Other amount',amount};
+}
+export function paymentTarget(config,treat){
+ const valid=validateSupport(config);if(!valid.isActive)return '';if(!valid.upiId)return valid.paymentUrl;
+ const custom=treat?.name==='Other amount';
+ if(custom)customContribution(treat.amount);
+ else if(!treats.some(t=>t.amount===treat?.amount&&t.name===treat.name))throw Error('Invalid contribution');
+ return 'upi://pay?'+new URLSearchParams({pa:valid.upiId,pn:valid.title,am:String(treat.amount),cu:'INR',tn:custom?'Support Sushant Synapse':'Support with '+treat.name});
+}
