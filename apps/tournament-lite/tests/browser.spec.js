@@ -149,8 +149,10 @@ test('Cricket quick team entry and tied knockout work on a phone',async({page})=
  await page.reload();await expect(page.locator('.champion h2')).toHaveText(winnerName);
 });
 
-test('completed tournament backup restores in an empty browser profile',async({page,browser})=>{
- await create(page,'Backup Cup','Chess');
+test('only unplayed fixtures can reset and the Excel sample creates a separate tournament',async({page})=>{
+ const {Workbook}=require('exceljs');
+ await page.setViewportSize({width:320,height:844});
+ await create(page,'Existing Cup','Chess');
  await page.getByRole('button',{name:'Add / edit participants'}).click();
  await page.getByLabel('Player name',{exact:true}).fill('Alpha');
  await page.getByRole('button',{name:'Add entry',exact:true}).click();
@@ -172,15 +174,41 @@ test('completed tournament backup restores in an empty browser profile',async({p
  await expect(page.getByRole('button',{name:'Reset unplayed fixtures',exact:true})).toHaveCount(0);
  await page.locator('[data-action=back]').click();
  const downloaded=page.waitForEvent('download');
- await page.getByRole('button',{name:'Download backup',exact:true}).click();
- const backup=await downloaded;
- const context=await require('../../../tests/browser-fixture').acknowledgedContext(browser);
- try{
-  const restored=await context.newPage();await restored.goto(base+'/tournament-lite');
-  await expect(restored.getByRole('button',{name:'Restore backup',exact:true})).toBeVisible();
-  await restored.locator('#restore-backup').setInputFiles(await backup.path());
-  await restored.getByRole('button',{name:/Open tournament/}).click();
-  await expect(restored.locator('.champion')).toBeVisible();
-  expect(await restored.evaluate(()=>TournamentLocal.load().tournaments[0].status)).toBe('Completed');
- }finally{await context.close();}
+ await page.getByRole('button',{name:'Download Excel sample',exact:true}).click();
+ const sample=await downloaded;
+ expect(sample.suggestedFilename()).toBe('tournament-lite-sample.xlsx');
+ const workbook=new Workbook();
+ await workbook.xlsx.readFile(await sample.path());
+ workbook.getWorksheet('Tournament').getCell('B2').value='Excel Cricket Cup';
+ workbook.getWorksheet('Participants').getCell('A3').value='Falcons';
+ const input=page.locator('#tournament-excel');
+ const upload=async()=>input.setInputFiles({name:'filled.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(await workbook.xlsx.writeBuffer())});
+ const chooser=page.waitForEvent('filechooser');
+ await page.getByRole('button',{name:'Upload filled Excel',exact:true}).click();
+ expect((await chooser).isMultiple()).toBe(false);
+ const stored=()=>page.evaluate(()=>localStorage.getItem(TournamentLocal.key));
+ const before=await stored();
+ await upload();
+ await expect(page.locator('#excel-status')).toContainText('Participants row 3');
+ expect(await stored()).toBe(before);
+ workbook.getWorksheet('Participants').getCell('A3').value='Tigers XI';
+ workbook.getWorksheet('Tournament').getCell('B12').value=4;
+ await upload();
+ await expect(page.locator('#excel-status')).toContainText('equal qualifiers per group');
+ expect(await stored()).toBe(before);
+ workbook.getWorksheet('Tournament').getCell('B12').value=2;
+ await upload();
+ await expect(page.getByRole('heading',{name:'Excel Cricket Cup',exact:true})).toBeVisible();
+ await expect(page.locator('#content .match')).toHaveCount(2);
+ await page.getByRole('button',{name:'Participants',exact:true}).click();
+ await expect(page.locator('#content')).toContainText('Tigers XI');
+ await expect(page.locator('#content')).toContainText('Kabir, Isha');
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Excel Cricket Cup',exact:true})).toBeVisible();
+ const all=await page.evaluate(()=>TournamentLocal.load().tournaments);
+ expect(all).toHaveLength(2);
+ expect(all[0].status).toBe('Completed');
+ await page.locator('[data-action=back]').click();
+ await expect(page.getByRole('button',{name:/download backup|restore backup/i})).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

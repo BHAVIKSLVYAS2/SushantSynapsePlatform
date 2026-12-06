@@ -17,7 +17,10 @@ test('setup steps fit narrow screens and keep all six steps available',async({pa
  }
  await page.evaluate(()=>SynapseLanguage.set('en'));
  for(const width of [320,390,768,1440])for(const theme of ['light','dark']){await page.setViewportSize({width,height:900});await setTheme(page,theme);await expect(page.locator('#steps button')).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
- await page.setViewportSize({width:320,height:780});expect(await page.locator('#steps').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);const firstInput=await page.getByLabel('Institute name',{exact:true}).boundingBox();expect(firstInput.y+firstInput.height).toBeLessThanOrEqual(780);
+ await page.setViewportSize({width:320,height:780});
+ await expect(page.getByRole('button',{name:'Download sample Excel'})).toBeInViewport();
+ await expect(page.getByRole('button',{name:'Upload Excel'})).toBeInViewport();
+ expect(await page.locator('#steps').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);const firstInput=await page.getByLabel('Institute name',{exact:true}).boundingBox();expect(firstInput.y+firstInput.height).toBeLessThanOrEqual(780);
  await page.setViewportSize({width:320,height:900});await page.locator('#steps').screenshot({path:'.publish/ui-ux-audit/timetable-steps-after.png'});
  const builder=page.locator('#period-builder'),notice=page.locator('#period-build-note');
  await expect(notice).toBeHidden();
@@ -45,15 +48,16 @@ test('help and sample downloads preserve work; complete browser state survives r
  expect(await reopened.evaluate(()=>JSON.parse(localStorage.getItem('synapse-timetable-lite-v1')))).toEqual(setup);
  await expect(reopened.getByLabel('Institute name',{exact:true})).toHaveValue('Sample Academy');await expect(reopened.locator('#workspace')).toContainText('Short break');
  await reopened.locator('#steps [data-step="1"]').click();await expect(reopened.locator('#workspace')).toContainText('Class 7');await reopened.locator('#steps [data-step="5"]').click();await expect(reopened.locator('.timetable')).toBeVisible();
+ await reopened.locator('#help summary').click();
  event=reopened.waitForEvent('download');await reopened.locator('#backup').click();const backup=await event;expect(JSON.parse(fs.readFileSync(await backup.path(),'utf8'))).toEqual(setup);
- await reopened.locator('#help summary').click();await reopened.setViewportSize({width:320,height:850});expect(await reopened.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await reopened.setViewportSize({width:320,height:850});expect(await reopened.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('corrupt storage is preserved and quota failure leaves an exportable setup',async({page})=>{
  await page.goto(base+'/academy?mode=timetable');await page.evaluate(()=>localStorage.setItem('synapse-timetable-lite-v1','broken JSON'));await page.reload();await expect(page.locator('#message')).toContainText('has not been overwritten');
  await page.getByLabel('Institute name',{exact:true}).fill('Recovery');await page.getByRole('button',{name:'Save institute & days'}).click();expect(await page.evaluate(()=>localStorage.getItem('synapse-timetable-lite-v1'))).toBe('broken JSON');await expect(page.locator('#save-status')).toContainText('Saving paused');
  await page.evaluate(()=>localStorage.removeItem('synapse-timetable-lite-v1'));await page.reload();await page.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError');};});
  await page.getByLabel('Institute name',{exact:true}).fill('Unsaved but recoverable');await page.getByRole('button',{name:'Save institute & days'}).click();await expect(page.locator('#save-status')).toContainText('Not saved');
- const event=page.waitForEvent('download');await page.locator('#backup').click();const backup=await event;expect(JSON.parse(fs.readFileSync(await backup.path(),'utf8')).institute.name).toBe('Unsaved but recoverable');
+ await page.locator('#help summary').click();const event=page.waitForEvent('download');await page.locator('#backup').click();const backup=await event;expect(JSON.parse(fs.readFileSync(await backup.path(),'utf8')).institute.name).toBe('Unsaved but recoverable');
 });
 test.beforeAll(async()=>{dir=fs.mkdtempSync(path.join(os.tmpdir(),'synapse-timetable-'));child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:'0',DATA_DIR:dir},stdio:['ignore','pipe','pipe']});await new Promise((resolve,reject)=>{let out='';const timer=setTimeout(()=>reject(Error('Startup timeout')),15000);child.stdout.on('data',c=>{out+=c;const m=out.match(/localhost:(\d+)/);if(m){base='http://127.0.0.1:'+m[1];clearTimeout(timer);resolve();}});child.once('error',reject);});});
 test.afterAll(async()=>{if(child?.exitCode===null)await new Promise(resolve=>{child.once('exit',resolve);child.kill();});if(dir)fs.rmSync(dir,{recursive:true,force:true});});
@@ -66,7 +70,7 @@ test('Excel sample can be edited, imported, generated and exported on mobile',as
  const {default:{Workbook}}=await import('exceljs');
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+'/academy?mode=timetable');
- await page.getByText('Import or export Excel',{exact:true}).click();
+ await expect(page.getByRole('button',{name:'Download sample Excel'})).toBeInViewport();
  const sampleEvent=page.waitForEvent('download');
  await page.getByRole('button',{name:'Download sample Excel'}).click();
  const sample=await sampleEvent;
@@ -96,6 +100,7 @@ test('Excel sample can be edited, imported, generated and exported on mobile',as
  await input.setInputFiles(await fixture());
  await expect(page.locator('#excel-status')).toContainText('Import cancelled.');
  expect(await stored()).toBe(original);
+ await page.locator('#help summary').click();
  const exportEvent=page.waitForEvent('download');
  await page.getByRole('button',{name:'Export Excel',exact:true}).click();
  const exported=new Workbook();
@@ -115,6 +120,7 @@ test('complete anonymous setup, real generation, editing, persistence, exports a
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('synapse-timetable-lite-v1')));expect(saved.entries).toHaveLength(20);await page.locator('[data-cell][draggable]').first().click();await page.locator('[data-cell].selected').click();await expect(page.locator('#message')).toContainText('All constraints still pass');await page.getByRole('button',{name:'Undo last adjustment'}).click();
  for(const mode of ['teacher','master','class']){await page.locator('#view').selectOption(mode);if(mode==='master')await page.locator('[data-setup-section="5"] details summary').first().click();await expect(page.locator('.timetable').first()).toBeVisible();}
  await page.getByLabel('Calendar week').fill('2026-09-28');for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}await setTheme(page,'light');await page.screenshot({path:'test-results/timetable-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await setTheme(page,'dark');await page.screenshot({path:'test-results/timetable-mobile.png',fullPage:true});
+ await page.locator('#help summary').click();
  for(const [button,ext] of [['Download PDF','pdf'],['Download image','png'],['Export backup','json']]){const promise=page.waitForEvent('download');await page.getByRole('button',{name:button,exact:true}).click();const dl=await promise;await dl.saveAs('test-results/timetable.'+ext);const bytes=fs.readFileSync('test-results/timetable.'+ext);if(ext==='pdf'){expect(bytes.subarray(0,8).toString()).toBe('%PDF-1.4');expect(bytes.toString('latin1')).toContain('/Count 1');}if(ext==='png')expect(bytes.readUInt32BE(16)).toBe(2380);}
  await page.locator('#scope').selectOption('classes');for(const [button,ext] of [['Download PDF','pdf'],['Download image','zip']]){const event=page.waitForEvent('download');await page.getByRole('button',{name:button,exact:true}).click();const dl=await event;await dl.saveAs('test-results/timetable-all.'+ext);const bytes=fs.readFileSync('test-results/timetable-all.'+ext);if(ext==='pdf')expect(bytes.toString('latin1')).toContain('/Count 2');else expect(bytes.readUInt32LE()).toBe(0x04034b50);}
  await page.evaluate(()=>{window.print=()=>{};});await page.getByRole('button',{name:'Print',exact:true}).click();await expect(page.locator('#print-area .print-sheet')).toHaveCount(2);await page.emulateMedia({media:'print'});for(const header of await page.locator('body>header').all())await expect(header).toBeHidden();await page.pdf({path:'test-results/timetable-print.pdf',preferCSSPageSize:true});await page.emulateMedia({media:'screen'});

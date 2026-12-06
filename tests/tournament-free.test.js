@@ -8,7 +8,7 @@ test('Browser engine retains all six sports and formats and guards invalid or st
   t=local.save('/'+t.id,{revision:t.revision,type:'generate',input:{}});assert.ok(t.matches.length);
   assert.throws(()=>local.save('/'+t.id,{revision:1,type:'details',input:{}}),/changed/);
  }
- assert.equal(local.load().tournaments.length,24);const before=local.backup();assert.throws(()=>local.save('',{name:'Invalid',sport:'Unknown'}),/sport/);assert.equal(local.backup(),before);
+ assert.equal(local.load().tournaments.length,24);const before=c.localStorage.getItem(local.key);assert.throws(()=>local.save('',{name:'Invalid',sport:'Unknown'}),/sport/);assert.equal(c.localStorage.getItem(local.key),before);
 });
 test('Retired edge tournament routes never initialise the shared database',async()=>{
  const {edgeApi}=await import('../server/edge-index.mjs');let touched=false;const env={PUBLIC_ORIGIN:'https://example.test',PLATFORM_DB:{prepare(){touched=true;throw Error('DB accessed');}}};

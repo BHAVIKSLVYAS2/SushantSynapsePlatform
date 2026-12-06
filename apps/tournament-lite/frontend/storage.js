@@ -21,20 +21,15 @@ globalThis.TournamentLocal=(()=>{
   else{event=state.events.find(e=>'/'+e.id===path);if(!event)throw Error('Tournament not found. Refresh and try again.');if(body.revision!==event.revision)throw Error('Tournament changed. Refresh before saving again.');if(body.type==='publish')throw Error('Live sharing is unavailable in this browser-only version.');event.data=TournamentEngine.apply(structuredClone(event.data),body.type,body.input||{});event.revision++;}
   write(state);return output(event);
  }
- function restore(json){
-  const current=read();checkBaseline();
-  if(current.events.length)throw Error('This browser already has tournaments. Open Tournament Lite in a fresh browser profile to restore this backup.');
-  let events,tournaments;
-  try{
-   const backup=JSON.parse(json);
-   if(backup?.version!==1||!Array.isArray(backup.events)||!backup.events.length)throw Error();
-   events=backup.events.map(TournamentEngine.restoreEvent);
-   if(new Set(events.map(event=>event.id)).size!==events.length)throw Error();
-   tournaments=events.map(output);
-  }catch{throw Error('Choose a valid Tournament Lite backup containing at least one tournament.');}
-  write({version:1,events});
-  return {tournaments};
+ function createFromSetup(details,participants){
+  const state=read();checkBaseline();
+  const data=TournamentEngine.create(details);
+  TournamentEngine.apply(data,'participants',{participants});
+  TournamentEngine.apply(data,'generate',{});
+  const event={id:crypto.randomUUID(),revision:1,data};
+  state.events.push(event);
+  write(state);
+  return output(event);
  }
- function backup(){return JSON.stringify(read(),null,2);}
- return {load,save,backup,restore,key};
+ return {load,save,createFromSetup,key};
 })();

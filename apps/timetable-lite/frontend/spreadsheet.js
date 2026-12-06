@@ -1,5 +1,6 @@
 import {DAYS, emptySetup, validateSetup, className} from './engine.js';
 import {download} from './export.js';
+import {loadExcel} from '/shared/excel-workbook.mjs';
 
 const MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const sheets={
@@ -14,17 +15,6 @@ const join=values=>values.join(' | ');
 const split=value=>value.split('|').map(item=>item.trim()).filter(Boolean);
 const yes=value=>value?'Yes':'No';
 const classKey=(name,section)=>JSON.stringify([name,section]);
-
-let library;
-function loadExcel(){
- return library??=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='/timetable-lite/exceljs.min.js';
-  script.onload=()=>window.ExcelJS?resolve(window.ExcelJS):reject(Error('Excel support could not load. Try again.'));
-  script.onerror=()=>reject(Error('Excel support could not load. Try again.'));
-  document.head.append(script);
- }).catch(error=>{library=null;throw error;});
-}
 
 export async function exportWorkbook(setup,sample=false){
  const {Workbook}=await loadExcel(),book=new Workbook();

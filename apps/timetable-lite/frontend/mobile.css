@@ -1,6 +1,4 @@
-.setup-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin-bottom:20px}
-.setup-tools>.card{margin:0;min-width:0}
-.setup-tools:has(>details[open]){grid-template-columns:minmax(0,1fr)}
+#excel-status:empty{display:none}
 @media(max-width:560px){
  label{font-size:14px}
  label small,small,.step,.utility,.privacy,.note,th,.cell small,td small{font-size:12px}
@@ -14,9 +12,8 @@
  main{padding:16px 12px}
  .hero{gap:10px;margin-bottom:16px}
  .utility{margin:12px 0}
- .setup-tools{margin-bottom:12px}
- .setup-tools>.card{padding:10px}
- .setup-tools summary{font-size:12px}
+ #help{margin-bottom:12px;padding:10px}
+ #help summary{font-size:12px}
  #steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
  #steps button{min-height:44px;padding:6px 4px;font-size:12px;gap:2px;flex-direction:column;justify-content:center}
  #steps button span{width:20px;height:20px;font-size:10px}

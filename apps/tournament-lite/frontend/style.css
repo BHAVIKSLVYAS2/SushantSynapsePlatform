@@ -16,6 +16,11 @@
 #paste-entries,#random-entries{margin-top:10px}
 #cricket-team-form{margin-bottom:16px;gap:12px}
 #cricket-team-form .error{margin:0}
+.excel-setup{margin-bottom:16px}
+.excel-setup h2{margin:0}
+.excel-setup p{margin:6px 0 12px}
+.excel-setup #excel-status:empty{display:none}
+.excel-setup #excel-status{margin:10px 0 0;overflow-wrap:anywhere}
 @media(max-width:650px){
  .local-notice{margin-top:12px;padding:12px 14px;font-size:.875rem}
  .local-notice p{margin-top:4px}
