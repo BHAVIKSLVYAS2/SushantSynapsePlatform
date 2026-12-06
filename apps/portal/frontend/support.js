@@ -6,7 +6,7 @@ function theme(){document.documentElement.dataset.theme=window.SynapseTheme.read
 theme();$('#theme').addEventListener('change',theme);
 const request=(path,options={})=>requestJson('/api/'+path,{timeoutMs:10000,...options});
 async function render(){
- const current=++version,target=paymentTarget(config,selected);$('#treats').hidden=!!target&&!config.upiId;$('#payment').hidden=!target;$('#availability').hidden=!!target;$('#manual-copy').hidden=true;$('#status').textContent='';$('#qr').hidden=true;
+ const current=++version,target=paymentTarget(config,selected);$('#treats').hidden=!(target&&config.upiId);$('#payment').hidden=!target;$('#availability').hidden=!!target;$('#manual-copy').hidden=true;$('#status').textContent='';$('#qr').hidden=true;
  for(const button of $('#treats').children)button.setAttribute('aria-pressed',String(button.dataset.amount===String(selected.amount)));
  if(!target){$('#availability').textContent='Payments are currently unavailable. You can still contact us.';return;}
  $('#amount').textContent=config.upiId?'₹'+selected.amount:'Choose an amount at checkout';$('#recipient').textContent='Recipient · '+config.title;$('#details').textContent=config.upiId||new URL(config.paymentUrl).hostname;$('#pay').href=target;$('#pay').textContent=config.upiId?'Open payment app ↗':'Open secure checkout ↗';$('#pay').rel='noopener noreferrer';$('#payment-note').textContent=config.upiId?'Scan this QR with a UPI app, or open your payment app on this device.':'The hosted checkout controls the amount and payment options.';$('#qr-status').textContent='Preparing QR…';

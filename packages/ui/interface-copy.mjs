@@ -382,6 +382,7 @@ Always optional|हमेशा वैकल्पिक|હંમેશાં �
 One-time only|सिर्फ़ एक बार|ફક્ત એક વખત
 No account needed here|यहाँ खाते की ज़रूरत नहीं|અહીં ખાતું જરૂરી નથી
 Choose an amount|राशि चुनें|રકમ પસંદ કરો
+One-time contribution|एक बार का योगदान|એક વખતનું યોગદાન
 Chai|चाय|ચા
 Coffee|कॉफ़ी|કૉફી
 Pani puri|पानी पुरी|પાણીપૂરી

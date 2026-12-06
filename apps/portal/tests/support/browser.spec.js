@@ -48,20 +48,16 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await expect(page.locator('#availability')).toContainText('currently unavailable');
   await expect(page.locator('#availability')).not.toContainText('share a tool');
   await expect(page.locator('#payment')).toBeHidden();
+  await expect(page.locator('#treats')).toBeHidden();
   await expect(page.locator('.treat')).toHaveCount(4);
   await expect(page.locator('.treat small').first()).toContainText('A small sip of encouragement');
   await expect(page.locator('.support-contact')).not.toHaveAttribute('open', '');
   const channel = page.getByRole('link', {name: 'Visit the YouTube channel'});
   await expect(channel).toHaveAttribute('href', 'https://www.youtube.com/@ssrhythmlab');
   await expect(channel).toHaveAttribute('target', '_blank');
-  await expect(page.locator('#share').getByRole('link', {name: 'Contact us'})).toHaveAttribute('href', '/contact');
-  await page.getByRole('link', {name: 'Watch SS Rhythm Lab'}).click();
-  await expect(page).toHaveURL(/\/support#share$/);
-  await page.getByRole('link', {name: 'Choose a one-time amount'}).click();
-  await expect(page).toHaveURL(/\/support#contribute$/);
-  await page.getByRole('button', {name: 'Pani puri · ₹99', exact: true}).click();
-  await expect(page.locator('[data-amount="99"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#payment')).toBeHidden();
+  await expect(page.locator('#main a[href*="youtube.com"]')).toHaveCount(1);
+  await expect(page.locator('.support-hero a')).toHaveCount(0);
+  await expect(page.locator('#main a[href="/contact"]')).toHaveCount(0);
   await page.screenshot({path: '.publish/support-simple-desktop.png', fullPage: true});
 
   expect((await page.request.post(base + '/api/auth/setup', {
@@ -76,6 +72,7 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await page.getByRole('button', {name: 'Save support settings'}).click();
   await expect(page.locator('#owner-status')).toContainText('saved');
   await expect(page.locator('#qr')).toBeVisible();
+  await expect(page.locator('#treats')).toBeVisible();
 
   for (const amount of [20, 49, 99, 249]) {
     await page.locator('[data-amount="' + amount + '"]').click();
@@ -103,6 +100,7 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await page.locator('[name=isActive]').uncheck();
   await page.getByRole('button', {name: 'Save support settings'}).click();
   await expect(page.locator('#payment')).toBeHidden();
+  await expect(page.locator('#treats')).toBeHidden();
   await expect(page.locator('#availability')).toContainText('currently unavailable');
   expect(errors).toEqual([]);
 });
@@ -115,7 +113,7 @@ test('support availability copy matches existing contact options', async ({page}
   }));
   await page.goto(base + '/support');
   await expect(page.locator('#availability')).toHaveText('Payments are currently unavailable. You can still contact us.');
-  await expect(page.locator('#share')).toContainText('Contact us');
+  await expect(page.locator('.support-contact summary')).toHaveText('Contact us on WhatsApp');
   await page.unroute('**/api/support');
   await page.route('**/api/support', route => route.abort());
   await page.reload();
@@ -165,7 +163,8 @@ test('mobile themes, outage honesty and homepage discovery', async ({page, brows
     await nojs.getByRole('link', {name: 'Support us', exact: true}).first().click();
     await expect(nojs.getByRole('link', {name: 'Visit the YouTube channel'})).toHaveAttribute('href', 'https://www.youtube.com/@ssrhythmlab');
     await expect(nojs.locator('noscript p').filter({hasText: 'Enable JavaScript'})).toContainText('Enable JavaScript');
-    await expect(nojs.locator('#share').getByRole('link', {name: 'Contact us'})).toBeVisible();
+    await nojs.locator('.support-contact summary').click();
+    await expect(nojs.locator('.support-contact').getByRole('link', {name: 'Open WhatsApp to send'})).toBeVisible();
   } finally {
     await context.close();
   }

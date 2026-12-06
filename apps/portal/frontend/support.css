@@ -23,7 +23,6 @@ body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){paddi
 .support-page .treat small{grid-column:2/4;grid-row:2;color:var(--ui-muted);font-size:10px;line-height:1.5}
 .support-page #availability{padding:12px 14px;margin:14px 0 0;border:1px dashed var(--ui-edge);border-radius:12px;font-size:13px;color:var(--ui-muted);line-height:1.6}
 .support-page .support-partner>p{font-size:14px;color:var(--ui-muted);margin:18px 0}
-.support-page .support-text-link{display:inline-flex;align-items:center;gap:16px;min-height:44px;font-size:14px;color:var(--ui-accent)}
 .support-page .secondary{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
 .support-page .support-promise{font-size:12px;color:var(--ui-muted);text-align:center;margin:24px 0 32px}
 .support-page .support-contact{margin-top:16px;border-top:1px solid var(--ui-edge);border-bottom:1px solid var(--ui-edge);padding:4px 0}
@@ -54,8 +53,6 @@ body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){paddi
 .support-page .support-hero .eyebrow{margin-bottom:15px}
 .support-page .support-hero h1{max-width:20ch;margin:0;font-size:clamp(32px,4.8vw,54px);line-height:1.08;letter-spacing:-1.5px}
 .support-page .support-hero>div>p{max-width:55ch;font-size:16px;line-height:1.75}
-.support-page .support-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:16px}
-.support-page .support-hero-actions .primary{min-height:44px;padding:10px 14px}
 .support-page .support-promises{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:22px 0 0;list-style:none}
 .support-page .support-promises li{color:var(--ui-muted);font-size:11px}
 .support-page .support-promises li::before{content:"✓";margin-right:7px;color:var(--ui-accent);font-weight:700}
@@ -69,10 +66,8 @@ body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){paddi
 .support-page .support-purpose{margin:16px 0 24px;line-height:1.8}
 .support-page .support-channel-icon{display:grid;place-items:center;width:52px;height:36px;margin-bottom:14px;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft);color:var(--ui-accent)}
 .support-page .support-channel-icon::before{content:"";border-block:7px solid transparent;border-inline-start:11px solid currentColor}
-.support-page .support-channel p,.support-page .support-way p{margin:0;color:var(--ui-muted);font-size:14px;line-height:1.5}
+.support-page .support-channel p{margin:0;color:var(--ui-muted);font-size:14px;line-height:1.5}
 .support-page .support-channel .primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:14px;padding:10px 14px}
-.support-page .support-way{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--ui-edge)}
-.support-page .support-way .secondary{padding:8px 12px}
 .support-page .support-promise{padding:15px;border:1px solid var(--ui-edge);border-radius:14px;background:var(--ui-soft);font-size:12px}
 @media(max-width:760px){
   .support-page .support-hero{padding:24px}
@@ -82,7 +77,6 @@ body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){paddi
   .support-page .support-hero{margin:12px 0;padding:18px;border-radius:20px}
   .support-page .support-hero h1{font-size:clamp(29px,8.5vw,36px);letter-spacing:-1px}
   .support-page .support-hero>div>p{font-size:14px}
-  .support-page .support-hero-actions{margin-top:12px}
   .support-page .support-promises{gap:7px 14px}
   .support-page .support-promises li{font-size:10px}
   .support-page .treat{min-height:80px}
