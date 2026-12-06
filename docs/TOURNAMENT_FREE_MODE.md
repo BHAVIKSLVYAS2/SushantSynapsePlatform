@@ -6,8 +6,8 @@ applications remain separate. A unified account/saving design is future work.
 
 The public catalogue opens `/tournament-lite` directly. Tournaments save under
 `synapse-tournament-lite-v1` in this browser profile. Clearing site data removes
-them; there is no cloud sync. Download backup exports a JSON copy (automatic
-restore/import is not implemented). Print results prints the selected tab;
+them; there is no cloud sync. Download backup exports a JSON copy. Restore backup
+can load a valid copy in a browser profile with no saved tournaments. Print results prints the selected tab;
 winner PNG export remains available. Public live links and publishing are removed.
 Old `?share=` URLs open the free app with its browser-mode notice, without loading
 the old event. No old cloud tournaments are copied into visitors' browsers.

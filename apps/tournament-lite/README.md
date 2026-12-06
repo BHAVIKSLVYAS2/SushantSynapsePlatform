@@ -5,8 +5,9 @@ Free for now, with no sign-in, organisation or licence requirement. Open
 scoring, scheduling, corrections and winner PNGs use the existing rules.
 
 Records save in this browser profile only. Clearing site data removes them;
-there is no cloud sync or live sharing. Download backup exports a JSON copy
-(automatic import is not implemented); Print results prints the selected tab.
+there is no cloud sync or live sharing. Download backup exports a JSON copy.
+Restore backup opens a valid copy in a browser profile with no saved tournaments.
+Print results prints the selected tab.
 All old server API routes return 410 and old viewer links no longer load events.
 Unified login/data saving will be designed separately across the apps.
 

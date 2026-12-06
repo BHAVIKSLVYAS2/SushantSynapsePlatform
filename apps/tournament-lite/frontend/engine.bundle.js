@@ -234,8 +234,17 @@ var TournamentEngine = (() => {
         for (const x of rows) x.nrr = x.balls ? 6 * x.runs / x.balls - 6 * x.against / x.againstBalls : 0;
         return rows.sort((a, b) => b.points - a.points || (t.sport === "Cricket" ? b.nrr - a.nrr : b.difference - a.difference) || t.participants.findIndex((p) => p.id === a.id) - t.participants.findIndex((p) => p.id === b.id));
       }
+      function qualifiedEntries(t) {
+        const matches = t.matches.filter((m) => m.stage === "league");
+        if (!t.format.includes("+") || !matches.length || matches.some((m) => !m.result)) return [];
+        if (!t.groups) return standings(t).slice(0, t.qualifiers).map((row) => row.id);
+        const ranked = Object.keys(t.groups).map((group) => standings(t, group)), ids = [];
+        for (let rank = 0; rank < t.qualifiers / ranked.length; rank++) for (const rows of ranked) ids.push(rows[rank].id);
+        return ids;
+      }
       function progress(t) {
-        for (const m of t.matches.filter((x) => x.stage === "knockout")) {
+        const bracket = t.matches.filter((x) => x.stage === "knockout");
+        for (const m of bracket) {
           if (m.sources) {
             const src = m.sources.map((id) => t.matches.find((x) => x.id === id)), ids = src.map((x) => x.result?.winner || null);
             if (m.a !== ids[0] || m.b !== ids[1]) {
@@ -249,17 +258,13 @@ var TournamentEngine = (() => {
             m.status = "completed";
           }
         }
-        const matches = t.matches.filter((x) => x.stage === "league");
-        if (t.format.includes("+") && matches.length && matches.every((x) => x.result) && !t.matches.some((x) => x.stage === "knockout")) {
-          let ids;
-          if (t.groups) {
-            const groups = Object.keys(t.groups), ranked = groups.map((g) => standings(t, g));
-            ids = [];
-            for (let rank = 0; rank < t.qualifiers / groups.length; rank++) for (const rows of ranked) ids.push(rows[rank].id);
-          } else ids = standings(t).slice(0, t.qualifiers).map((x) => x.id);
-          t.qualified = ids;
-          knockout(t, ids);
-          progress(t);
+        if (!bracket.length) {
+          const ids = qualifiedEntries(t);
+          if (ids.length) {
+            t.qualified = ids;
+            knockout(t, ids);
+            progress(t);
+          }
         }
       }
       function apply(t, type, b) {
@@ -296,16 +301,24 @@ var TournamentEngine = (() => {
             league(t, ids, "");
           }
           progress(t);
+        } else if (type === "resetFixtures") {
+          check(t.matches.length && t.matches.every((m) => (!m.result || m.result.bye) && !m.score && m.status !== "live"), "Fixtures can only be reset before scoring or live play starts");
+          t.matches = [];
+          delete t.groups;
+          delete t.qualified;
         } else if (type === "result" || type === "score") {
           const m = t.matches.find((x) => x.id === b.id);
           check(m && !m.result?.bye, "Match not found or automatic bye");
-          const result = score(t, m, b, type === "score");
+          const result = score(t, m, b, type === "score"), partial = result.games && !result.winner;
           if (m.stage === "league" && t.matches.some((x) => x.stage === "knockout")) {
-            check(b.confirmReset === true, "Confirm clearing the knockout stage before correcting a league result");
-            t.matches = t.matches.filter((x) => x.stage === "league");
-            delete t.qualified;
+            const candidate = { ...t, matches: t.matches.map((match) => match === m ? { ...m, result: partial ? null : result } : match) };
+            if (String(qualifiedEntries(candidate)) !== String(t.qualified)) {
+              check(b.confirmReset === true, "This result changes playoff qualification or seeding. Confirm rebuilding the knockout stage to save.");
+              t.matches = t.matches.filter((x) => x.stage === "league");
+              delete t.qualified;
+            }
           }
-          if (result.games && !result.winner) {
+          if (partial) {
             m.score = result;
             m.result = null;
             m.status = "live";
