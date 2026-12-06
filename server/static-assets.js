@@ -23,6 +23,8 @@ const staticAssets={
  '/shared/canvas-pdf.mjs':'packages/ui/canvas-pdf.mjs',
  '/japseva':'apps/japseva/frontend/index.html',
  '/japseva/':'apps/japseva/frontend/index.html',
+ '/mantra-library':'apps/japseva/frontend/index.html',
+ '/mantra-library/':'apps/japseva/frontend/index.html',
  ...Object.fromEntries(['gayatri-bhairavi','gayatri-bhuvaneshwari','gayatri-chhinnamasta','gayatri-dhumavati','gayatri-tara','gayatri-tvarita','gayatri-matangi','gayatri-batuka-bhairava','gayatri-mahishamardini','gayatri-jayadurga','gayatri-panduranga','gayatri-dhanvantari'].map(id=>['/japseva/audio/b003/'+id+'.wav','apps/japseva/frontend/audio/b003/'+id+'.wav'])),
  ...Object.fromEntries(['saha-navavatu','purnamadah','reading-hanuman-manojavam','reading-ganapati-atharvashirsha','reading-guru','mahamrityunjaya','reading-narasimha','reading-mahalakshmi','reading-navagraha','reading-rama-raksha','puja-rudrabhishek-c02','puja-ganapati-c02','puja-navchandi-c18-p03','rudram-complete-c01-p02','rudram-complete-c10-p02','puja-ratna-abhimantran-c05'].map(id=>['/japseva/audio/b032/'+id+'.wav','apps/japseva/frontend/audio/b032/'+id+'.wav'])),
  ...Object.fromEntries(['reading-ramayana','reading-bhagavata','reading-mahabharata','reading-gita-four','reading-bhagavata-four'].map(id=>['/japseva/audio/b033/'+id+'.wav','apps/japseva/frontend/audio/b033/'+id+'.wav'])),

@@ -1,4 +1,15 @@
 const {test,expect}=require('../../../tests/browser-fixture.js'),{spawn}=require('node:child_process'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');let child,base=process.env.JAPSEVA_TEST_BASE,dir;
+test('Mantra Library has a direct URL while JapSeva still opens practice',async({page})=>{
+ await page.goto(base+'/mantra-library');
+ await expect(page.locator('[data-tab=learn]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#mantra-search')).toBeVisible();
+ await expect(page.locator('#practice')).toBeHidden();
+ await page.goto(base+'/mantra-library/?reading=gayatri');
+ await expect(page.locator('[data-mantra-id=gayatri] .library-guide-body')).toBeVisible();
+ await page.goto(base+'/japseva');
+ await expect(page.locator('[data-tab=learn]')).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#practice')).toBeVisible();
+});
 test('reading size and spacing apply to short, chapter and Ratna text, persist and reset',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base+'/japseva');await page.locator('[data-tab=learn]').click();
  for(const [id,query]of [['gayatri','Gayatri'],['rudram-complete','Complete Namakam'],['puja-ratna-abhimantran','Ratna']]){
@@ -264,6 +275,9 @@ test('practice repeat audio survives counting and language changes without alter
  const panel=page.locator('#practice-audio'),audio=panel.locator('audio');await expect(audio).toHaveCount(1);await expect(page.locator('audio')).toHaveCount(1);
  await panel.locator('.practice-audio-settings>summary').click();await panel.getByLabel('Audio repeat target').fill('2');await audio.evaluate(a=>{window.practicePlayer=a;a.playbackRate=4;});
  await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect.poll(()=>audio.evaluate(a=>a.currentTime)).toBeGreaterThan(.2);
+ await expect(panel.locator('.practice-audio-settings')).not.toHaveAttribute('open','');
+ await expect(panel.locator('output')).toBeVisible();
+ expect(await panel.locator('output').evaluate(output=>output.getBoundingClientRect().bottom<document.querySelector('.practice-dial').getBoundingClientRect().top)).toBe(true);
  await page.locator('.practice-dial').click();await expect(page.locator('.practice-dial .count')).toHaveText('1 / 1,080');
  expect(await audio.evaluate(a=>a===window.practicePlayer&&!a.paused)).toBe(true);
  await page.evaluate(()=>SynapseLanguage.set('gu'));expect(await audio.evaluate(a=>a===window.practicePlayer&&!a.paused)).toBe(true);await page.evaluate(()=>SynapseLanguage.set('en'));

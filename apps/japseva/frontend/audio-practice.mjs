@@ -68,5 +68,5 @@ export function audioPractice(audio,mantraId,onSaved=()=>{}){
   if(!played){stop();setStatus('Recording was not fully played. No play was counted.');return;}
   const revision=generation;settling=true;try{await save({action:'increment'});if(current.count>=current.target){stop();setStatus('Audio target complete.');}else if(running&&revision===generation){rewind();invalid=false;played=false;setStatus('Saved. Playing the next repetition.');await play();}}catch(e){stop();setStatus('Could not save audio count: '+e.message);}finally{settling=false;paint();}
  });
- translate('en');refresh();return {element:box,options,refresh,stop,translate};
+ translate('en');refresh();return {element:box,options,count,refresh,stop,translate};
 }
