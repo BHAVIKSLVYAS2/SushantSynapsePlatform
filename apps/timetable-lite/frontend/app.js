@@ -1,5 +1,6 @@
 import {DAYS,substitutionPlan,emptySetup,makePeriods,minutes,validateShape,validateSetup,validateEntries,available,className,move,generate} from './engine.js';
 import {sendAcademyName, takeAcademyName} from '/shared/academy-name.mjs';
+import {exportWorkbook, importWorkbook} from './spreadsheet.js';
 import {exportTimetables,printTimetables,download} from './export.js';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>crypto.randomUUID();
 const KEY='synapse-timetable-lite-v1',steps=['Schedule','Classes','Subjects','Teachers','Allocation','Generate'];
@@ -66,9 +67,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id==='undo'&&undo){state.entries=undo;undo=null;selected=null;save();render();notify('Last adjustment undone.');}
  if(b.id==='help-download')download(new Blob([$('#help-content').innerText],{type:'text/plain;charset=utf-8'}),'timetable-lite-help.txt');
  if(b.id==='sample-download'){
- const sample=emptySetup();sample.institute.name='Sample Academy';sample.days=DAYS.slice(0,5);sample.periods=makePeriods('08:00','12:15',45,[{name:'Short break',start:'09:30',end:'09:45'}]);
- sample.classes=[{id:'c1',name:'Class 6',section:'A'},{id:'c2',name:'Class 7',section:'A'}];sample.subjects=[{id:'s1',name:'Mathematics',core:true},{id:'s2',name:'English',core:false}];sample.teachers=sample.subjects.map((s,i)=>({id:'t'+(i+1),name:['Ms. Sample Shah','Mr. Sample Patel'][i],subjects:[s.id],days:[...sample.days],periods:[]}));
- sample.allocations=sample.classes.flatMap(c=>sample.subjects.map((s,i)=>({id:c.id+s.id,classId:c.id,subjectId:s.id,teacherId:'t'+(i+1),weekly:5,daily:1,double:false})));
+ const sample=sampleSetup();
  const result=generate(sample);if(!result.ok){notify('Sample could not be prepared.',true);return;}sample.entries=result.entries;download(new Blob([JSON.stringify(sample,null,2)],{type:'application/json'}),'timetable-lite-sample.json');
  }
  if(b.id==='backup')download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'timetable-lite-backup.json');
@@ -81,6 +80,56 @@ document.addEventListener('change',async e=>{const el=e.target;if(el.name==='sub
 });
 document.addEventListener('dragstart',e=>{const c=e.target.closest('[data-cell]');if(c){selected=Number(c.dataset.index);e.dataTransfer.setData('text/plain',String(selected));e.dataTransfer.effectAllowed='move';}});document.addEventListener('dragover',e=>{if(e.target.closest('[data-cell]'))e.preventDefault();});document.addEventListener('drop',e=>{const c=e.target.closest('[data-cell]');if(c){e.preventDefault();if(selected!==null)adjust(c);}});
 function applyTheme(value){document.body.dataset.theme=value==='deep'?'dark':value;}let theme='light';try{theme=window.SynapseTheme.preference();}catch{}$('#theme').value=theme;applyTheme(theme);render();
+function sampleSetup(){
+ const sample=emptySetup();sample.institute.name='Sample Academy';sample.days=DAYS.slice(0,5);sample.periods=makePeriods('08:00','12:15',45,[{name:'Short break',start:'09:30',end:'09:45'}]);
+ sample.classes=[{id:'c1',name:'Class 6',section:'A'},{id:'c2',name:'Class 7',section:'A'}];sample.subjects=[{id:'s1',name:'Mathematics',core:true},{id:'s2',name:'English',core:false}];sample.teachers=sample.subjects.map((s,i)=>({id:'t'+(i+1),name:['Ms. Sample Shah','Mr. Sample Patel'][i],subjects:[s.id],days:[...sample.days],periods:[]}));
+ sample.allocations=sample.classes.flatMap(c=>sample.subjects.map((s,i)=>({id:c.id+s.id,classId:c.id,subjectId:s.id,teacherId:'t'+(i+1),weekly:5,daily:1,double:false})));
+ return sample;
+}
+function excelStatus(message,error=false){
+ const status=$('#excel-status');
+ status.textContent=message;
+ status.className=error?'error':'';
+}
+const excelFile=$('#excel-file'),excelChoose=$('#excel-choose');
+excelChoose.onclick=()=>excelFile.click();
+for(const [id,sample] of [['excel-sample',true],['excel-export',false]]){
+ const button=$('#'+id);
+ button.onclick=async()=>{
+  button.disabled=true;
+  excelStatus('Preparing Excel workbook…');
+  try{
+   if(!sample&&loadError)throw Error('Recover the saved setup before exporting to Excel.');
+   await exportWorkbook(sample?sampleSetup():structuredClone(state),sample);
+   excelStatus('Excel workbook downloaded.');
+  }catch(error){excelStatus(error.message,true);}
+  finally{button.disabled=false;}
+ };
+}
+excelFile.onchange=async()=>{
+ const file=excelFile.files[0];
+ if(!file)return;
+ excelChoose.disabled=true;
+ excelStatus('Checking workbook…');
+ try{
+  const next=await importWorkbook(file);
+  const summary=next.classes.length+' classes, '+next.teachers.length+' teachers and '+next.allocations.length+' lesson allocations';
+  const hasWork=loadError||drafts.size||JSON.stringify(state)!==JSON.stringify(emptySetup());
+  if(hasWork&&!confirm('Import '+summary+' from Excel and replace this browser’s current setup? Cancel to export a backup first.')){
+   excelStatus('Import cancelled.');
+   return;
+  }
+  worker?.terminate();
+  worker=null;loadError='';drafts.clear();editing=null;step=5;
+  commit(next,{invalidate:false});render();
+  excelStatus('Imported '+summary+'.');
+  const generation=$('[data-setup-section="5"]');
+  generation.open=true;
+  $('#generate').focus();
+  notify('Excel setup imported. Choose Generate timetable to create your weekly schedule.');
+ }catch(error){excelStatus(error.message,true);}
+ finally{excelFile.value='';excelChoose.disabled=false;}
+};
 if(!loadError){
  const sharedName=takeAcademyName('timetable');
  if(sharedName){

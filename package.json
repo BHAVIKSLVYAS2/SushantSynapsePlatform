@@ -44,6 +44,7 @@
   "dependencies": {
     "@ffmpeg/core": "0.12.10",
     "@ffmpeg/core-mt": "0.12.10",
+    "exceljs": "4.4.0",
     "mssql": "^12.7.4"
   },
   "optionalDependencies": {
