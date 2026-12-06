@@ -8,7 +8,7 @@ import path from 'node:path';
 let child,base,dir;
 
 test('setup steps fit narrow screens and keep all six steps available',async({page})=>{
- await page.goto(base+'/timetable-lite');
+ await page.goto(base+'/academy?mode=timetable');
  const storageLabel=page.locator('#save-status');
  await expect(storageLabel).toHaveText('Timetable stays in this browser');
  for(const [language,label] of [['hi','समय-सारणी इसी ब्राउज़र में रहती है'],['gu','સમયપત્રક આ જ બ્રાઉઝરમાં રહે છે']]){
@@ -31,7 +31,7 @@ test('setup steps fit narrow screens and keep all six steps available',async({pa
 
 });
 test('help and sample downloads preserve work; complete browser state survives reopening and backup restore',async({page,context})=>{
- page.on('dialog',d=>d.accept());await page.goto(base+'/timetable-lite');
+ page.on('dialog',d=>d.accept());await page.goto(base+'/academy?mode=timetable');
  await page.getByLabel('Institute name',{exact:true}).fill('My retained institute');await page.getByRole('button',{name:'Save institute & days'}).click();
  const before=await page.evaluate(()=>localStorage.getItem('synapse-timetable-lite-v1'));
  await page.locator('#help summary').click();
@@ -41,7 +41,7 @@ test('help and sample downloads preserve work; complete browser state survives r
  const {validateEntries}=await import('../frontend/engine.js');expect(validateEntries(setup,setup.entries)).toEqual([]);expect(setup.entries).toHaveLength(20);
  setup.holidays=[{id:'h1',date:'2026-10-02',name:'Sample holiday'}];setup.institute.logo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
  await page.locator('#import').setInputFiles({name:'sample.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(setup))});await expect(page.locator('#message')).toContainText('Backup imported');
- await page.close();const reopened=await context.newPage();await reopened.goto(base+'/timetable-lite');
+ await page.close();const reopened=await context.newPage();await reopened.goto(base+'/academy?mode=timetable');
  expect(await reopened.evaluate(()=>JSON.parse(localStorage.getItem('synapse-timetable-lite-v1')))).toEqual(setup);
  await expect(reopened.getByLabel('Institute name',{exact:true})).toHaveValue('Sample Academy');await expect(reopened.locator('#workspace')).toContainText('Short break');
  await reopened.locator('#steps [data-step="1"]').click();await expect(reopened.locator('#workspace')).toContainText('Class 7');await reopened.locator('#steps [data-step="5"]').click();await expect(reopened.locator('.timetable')).toBeVisible();
@@ -49,7 +49,7 @@ test('help and sample downloads preserve work; complete browser state survives r
  await reopened.locator('#help summary').click();await reopened.setViewportSize({width:320,height:850});expect(await reopened.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('corrupt storage is preserved and quota failure leaves an exportable setup',async({page})=>{
- await page.goto(base+'/timetable-lite');await page.evaluate(()=>localStorage.setItem('synapse-timetable-lite-v1','broken JSON'));await page.reload();await expect(page.locator('#message')).toContainText('has not been overwritten');
+ await page.goto(base+'/academy?mode=timetable');await page.evaluate(()=>localStorage.setItem('synapse-timetable-lite-v1','broken JSON'));await page.reload();await expect(page.locator('#message')).toContainText('has not been overwritten');
  await page.getByLabel('Institute name',{exact:true}).fill('Recovery');await page.getByRole('button',{name:'Save institute & days'}).click();expect(await page.evaluate(()=>localStorage.getItem('synapse-timetable-lite-v1'))).toBe('broken JSON');await expect(page.locator('#save-status')).toContainText('Saving paused');
  await page.evaluate(()=>localStorage.removeItem('synapse-timetable-lite-v1'));await page.reload();await page.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError');};});
  await page.getByLabel('Institute name',{exact:true}).fill('Unsaved but recoverable');await page.getByRole('button',{name:'Save institute & days'}).click();await expect(page.locator('#save-status')).toContainText('Not saved');
@@ -58,12 +58,12 @@ test('corrupt storage is preserved and quota failure leaves an exportable setup'
 test.beforeAll(async()=>{dir=fs.mkdtempSync(path.join(os.tmpdir(),'synapse-timetable-'));child=spawn(process.execPath,['server/index.js'],{env:{...process.env,PORT:'0',DATA_DIR:dir},stdio:['ignore','pipe','pipe']});await new Promise((resolve,reject)=>{let out='';const timer=setTimeout(()=>reject(Error('Startup timeout')),15000);child.stdout.on('data',c=>{out+=c;const m=out.match(/localhost:(\d+)/);if(m){base='http://127.0.0.1:'+m[1];clearTimeout(timer);resolve();}});child.once('error',reject);});});
 test.afterAll(async()=>{if(child?.exitCode===null)await new Promise(resolve=>{child.once('exit',resolve);child.kill();});if(dir)fs.rmSync(dir,{recursive:true,force:true});});
 test('mobile setup labels stay readable and step controls have touch-sized targets',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto(base+'/timetable-lite');await expect(page.locator('#steps button').first()).toBeVisible();
+ await page.setViewportSize({width:390,height:844});await page.goto(base+'/academy?mode=timetable');await expect(page.locator('#steps button').first()).toBeVisible();
  const sizes=await page.evaluate(()=>({step:parseFloat(getComputedStyle(document.querySelector('#steps button')).fontSize),stepHeight:document.querySelector('#steps button').getBoundingClientRect().height,label:parseFloat(getComputedStyle(document.querySelector('#workspace label')).fontSize),input:parseFloat(getComputedStyle(document.querySelector('#workspace input:not([type=hidden])')).fontSize),inputHeight:document.querySelector('#workspace input:not([type=hidden])').getBoundingClientRect().height}));
  expect(sizes.step).toBeGreaterThanOrEqual(13);expect(sizes.stepHeight).toBeGreaterThanOrEqual(44);expect(sizes.label).toBeGreaterThanOrEqual(14);expect(sizes.input).toBeGreaterThanOrEqual(16);expect(sizes.inputHeight).toBeGreaterThanOrEqual(44);
 });
 test('complete anonymous setup, real generation, editing, persistence, exports and responsive views',async({page})=>{
- const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));page.on('dialog',d=>d.accept());await page.goto(base+'/timetable-lite');
+ const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));page.on('dialog',d=>d.accept());await page.goto(base+'/academy?mode=timetable');
  await page.getByLabel('Institute name',{exact:true}).fill('Synapse Academy');await page.getByRole('button',{name:'Save institute & days'}).click();await page.getByRole('button',{name:'Build periods',exact:true}).click();await expect(page.locator('[data-setup-section="0"] tbody tr')).toHaveCount(9);
  await page.locator('#steps [data-step="1"]').click();for(const name of ['Class 6','Class 7']){await page.getByLabel('Class / batch name').fill(name);await page.getByLabel('Section (optional)').fill('A');await page.getByRole('button',{name:'Add class',exact:true}).click();}
  await page.locator('#steps [data-step="2"]').click();for(const name of ['Mathematics','English']){await page.getByLabel('Subject name').fill(name);await page.getByRole('button',{name:'Add subject',exact:true}).click();}
@@ -80,7 +80,7 @@ test('complete anonymous setup, real generation, editing, persistence, exports a
  await page.locator('#import').setInputFiles('test-results/timetable.json');await expect(page.locator('#message')).toContainText('Backup imported');expect(errors).toEqual([]);expect(requests.filter(x=>x.includes('/api/')&&!['/api/auth/status','/api/platform/visitors'].includes(new URL(x).pathname))).toEqual([]);expect((await page.request.get(base+'/api/state')).status()).toBe(401);
 });
 test('preflight failures, availability restrictions, holiday display and setup invalidation',async({page})=>{
- page.on('dialog',d=>d.accept());await page.goto(base+'/timetable-lite');await page.locator('[data-step="5"]').click();await page.getByRole('button',{name:'Generate timetable',exact:true}).click();await expect(page.locator('#message')).toContainText('Unable to satisfy all timetable constraints.');
+ page.on('dialog',d=>d.accept());await page.goto(base+'/academy?mode=timetable');await page.locator('[data-step="5"]').click();await page.getByRole('button',{name:'Generate timetable',exact:true}).click();await expect(page.locator('#message')).toContainText('Unable to satisfy all timetable constraints.');
  const {emptySetup,makePeriods}=await import('../frontend/engine.js');const setup=emptySetup();setup.institute.name='Test Institute';setup.periods=makePeriods('08:00','12:00',45);setup.classes=[{id:'c1',name:'Class 6',section:'A'}];setup.subjects=[{id:'s1',name:'Mathematics',core:true}];setup.teachers=[{id:'t1',name:'Mr. Shah',subjects:['s1'],days:setup.days,periods:[]}];setup.allocations=[{id:'a1',classId:'c1',subjectId:'s1',teacherId:'t1',weekly:5,daily:1,double:false}];setup.holidays=[{id:'holiday',date:'2026-09-28',name:'Institute holiday'}];setup.teachers[0].days=[];setup.entries=[];await page.locator('#import').setInputFiles({name:'setup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(setup))});await page.locator('[data-step="5"]').click();await expect(page.locator('#workspace')).toContainText('available for only 0');await page.getByRole('button',{name:'Generate timetable',exact:true}).click();await expect(page.locator('#message')).toContainText('Mr. Shah');
  setup.teachers[0].days=setup.days;await page.locator('#import').setInputFiles({name:'setup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(setup))});await page.locator('[data-step="5"]').click();await page.getByRole('button',{name:'Generate timetable',exact:true}).click();await expect(page.locator('.timetable')).toBeVisible();await page.getByLabel('Calendar week').fill('2026-09-28');await expect(page.locator('.timetable thead')).toContainText('Institute holiday');await page.locator('[data-step="1"]').click();await page.getByRole('button',{name:'Edit',exact:true}).first().click();await page.getByLabel('Class / batch name').fill('Updated Class');await page.getByRole('button',{name:'Save class',exact:true}).click();expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('synapse-timetable-lite-v1')).entries)).toEqual([]);
 });

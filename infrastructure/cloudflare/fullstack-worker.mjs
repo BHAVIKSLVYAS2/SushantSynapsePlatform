@@ -42,10 +42,6 @@ async function handleRequest(request,env){
   const {default:pages}=await import('./pages.json',{with:{type:'json'}});
   const canonical=['/advocate/','/signin/'].includes(url.pathname)?url.pathname.slice(0,-1):url.pathname;
   const tool=toolModes.toolRoute(url);
-  if(tool?.redirect){
-   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
-   return new Response(null,{status:308,headers:{Location:tool.redirect}});
-  }
   const page=pages[tool?.page||canonical];
   if(page){
    if(env.FREE_MODE==='true'&&env.FULL_APPS!=='true'&&/^\/digital-samaj(\/|$)/.test(canonical))return new Response('This workspace is unavailable in the free cloud version. Existing records are preserved in the local workspace.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});

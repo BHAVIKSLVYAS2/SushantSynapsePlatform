@@ -22,9 +22,9 @@ test('denied storage remains usable',async({browser})=>{
 
 test('saved themes survive OS changes and legacy app initializers',async({page})=>{
  await page.emulateMedia({colorScheme:'dark'});await page.goto(base+'/');await setTheme(page,'dark');
- for(const route of ['/batchfee-lite','/tournament-lite','/digital-samaj','/moment-studio/certificates']){await page.goto(base+route);await expect.poll(()=>page.evaluate(()=>SynapseTheme.preference())).toBe('dark');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');}
+ for(const route of ['/academy?mode=fees','/tournament-lite','/digital-samaj','/moment-studio']){await page.goto(base+route);await expect.poll(()=>page.evaluate(()=>SynapseTheme.preference())).toBe('dark');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');}
  await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await setTheme(page,'deep');
- for(const route of ['/batchfee-lite','/tournament-lite','/digital-samaj','/moment-studio/certificates']){await page.goto(base+route);await expect.poll(()=>page.evaluate(()=>SynapseTheme.preference())).toBe('deep');await expect(page.locator('html')).toHaveAttribute('data-theme-style','deep');}
+ for(const route of ['/academy?mode=fees','/tournament-lite','/digital-samaj','/moment-studio']){await page.goto(base+route);await expect.poll(()=>page.evaluate(()=>SynapseTheme.preference())).toBe('deep');await expect(page.locator('html')).toHaveAttribute('data-theme-style','deep');}
 });
 
 test('stale System preference migrates to Light and is not offered',async({page})=>{
@@ -42,6 +42,6 @@ test('stale System preference migrates to Light and is not offered',async({page}
 
 test('localized picker and legacy app initialisers preserve Deep Black across navigation',async({page})=>{
  await page.goto(base+'/');await page.evaluate(()=>SynapseLanguage.set('hi'));await (await settingsThemeButton(page)).click();await expect(page.locator('[data-theme-choice=deep]')).toHaveAccessibleName('गहरा काला');await page.locator('[data-theme-choice=deep]').click();
- for(const route of ['/moment-studio/cards','/moment-studio/certificates','/timetable-lite','/ritual-assist']){await page.goto(base+route);await expect(page.locator('html')).toHaveAttribute('data-theme-style','deep');await expect.poll(()=>page.evaluate(()=>SynapseTheme.preference())).toBe('deep');}
+ for(const route of ['/moment-studio?mode=cards','/moment-studio','/academy?mode=timetable','/ritual-assist']){await page.goto(base+route);await expect(page.locator('html')).toHaveAttribute('data-theme-style','deep');await expect.poll(()=>page.evaluate(()=>SynapseTheme.preference())).toBe('deep');}
  await expect(page.locator('body')).toHaveCSS('background-color','rgb(0, 0, 0)');await setTheme(page,'dark');await expect(page.locator('html')).toHaveAttribute('data-theme-style','');await expect(page.locator('html')).toHaveAttribute('lang','hi');
 });

@@ -36,7 +36,7 @@ test('personal layout supports pinning, buttons, dragging, reload and reset with
  const ids=()=>page.locator('.public-apps>.catalogue-item').evaluateAll(rows=>rows.map(r=>r.dataset.appId));
  const viewMenu=page.locator('.platform-settings>summary');
  const editLayout=async()=>{await viewMenu.click();await page.getByRole('button',{name:'Edit layout',exact:true}).click();};
- const original=await ids();expect(original[1]).toBe('japseva');expect(original[original.indexOf('kiraya-saathi')+1]).toBe('batchfee-lite');
+ const original=await ids();expect(original[1]).toBe('japseva');expect(original[original.indexOf('kiraya-saathi')+1]).toBe('academy');
  await editLayout();
  const qr=page.locator('.public-apps>.catalogue-item[data-app-id=qr-maker]');await qr.getByRole('button',{name:'Pin: QR Maker',exact:true}).click();expect((await ids())[0]).toBe('qr-maker');
  const daily=page.locator('.public-apps>.catalogue-item[data-app-id=daily-spark]');await daily.getByRole('button',{name:/Move earlier:/}).click();expect((await ids()).indexOf('daily-spark')).toBe(3);

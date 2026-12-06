@@ -4,7 +4,7 @@ let child,base,dir;
 test('shared footer appears once after app content across routes and themes',async({page})=>{
  test.setTimeout(180000);
  const {setTheme}=require('../../../../tests/browser-theme');
- for(const route of ['/','/signin','/advocate','/batchfee-lite','/digital-samaj','/tournament-lite','/ritual-assist','/ritual-assist/calendar','/rashifal-kundli/rashifal','/rashifal-kundli','/rashifal-kundli/matching','/moment-studio','/take-a-break','/feedback','/privacy','/showcase','/qr-maker']){
+ for(const route of ['/','/signin','/advocate','/academy?mode=fees','/digital-samaj','/tournament-lite','/ritual-assist','/ritual-assist/calendar','/rashifal-kundli/rashifal','/rashifal-kundli','/rashifal-kundli/matching','/moment-studio','/take-a-break','/feedback','/privacy','/showcase','/qr-maker']){
   await page.goto(base+route);const footer=page.locator('body>footer.synapse-legal-footer');await expect(footer).toHaveCount(1);await expect(footer.locator('.synapse-footer-brand strong')).toHaveText('Sushant Synapse');await expect(footer.locator('a[href="/feedback"]')).toHaveCount(1);
   for(const width of [320,1440]){await page.setViewportSize({width,height:900});for(const theme of ['light','dark']){await setTheme(page,theme);await footer.scrollIntoViewIfNeeded();await expect(footer).toBeVisible();const geometry=await footer.evaluate(el=>{const r=el.getBoundingClientRect(),style=getComputedStyle(el);return {left:r.left,right:r.right,width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,position:style.position,links:[...el.querySelectorAll('nav a')].every(a=>a.getBoundingClientRect().height>=44)};});expect(geometry.left,route).toBeGreaterThanOrEqual(0);expect(geometry.right,route).toBeLessThanOrEqual(geometry.width);expect(geometry.overflow,route).toBe(false);expect(geometry.position).toBe('relative');expect(geometry.links).toBe(true);}}
  }
@@ -87,7 +87,7 @@ test('account initials handle Unicode and auth outages without breaking public t
 
 test('platform frame persists across public apps with usable mobile switching',async({page})=>{
  test.setTimeout(300000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const routes=['/','/signin','/moment-studio','/moment-studio/cards','/ritual-assist','/ritual-assist/calendar','/timetable-lite','/take-a-break','/take-a-break?game=24','/picksy','/team-mixer','/support','/contact','/privacy','/terms','/legal/third-party-notices'];
+ const routes=['/','/signin','/moment-studio','/moment-studio?mode=cards','/ritual-assist','/ritual-assist/calendar','/academy?mode=timetable','/take-a-break','/take-a-break?game=24','/picksy','/picksy?mode=teams','/support','/contact','/privacy','/terms','/legal/third-party-notices'];
  for(const route of routes){
   await page.goto(base+route,{waitUntil:'domcontentloaded'});await expect(page.locator('.platform-shell')).toHaveCount(1);
   for(const width of [320,390,768,1440]){
@@ -103,7 +103,7 @@ test('platform frame persists across public apps with usable mobile switching',a
   }
  }
  await page.goto(base+'/');await page.keyboard.press('Tab');await expect(page.locator('.skip-link')).toBeFocused();
- await page.goto(base+'/team-mixer');await page.setViewportSize({width:320,height:850});
+ await page.goto(base+'/picksy?mode=teams');await page.setViewportSize({width:320,height:850});
  await page.locator('.platform-switch').click();await expect(page.getByRole('dialog',{name:'Switch app'})).toBeVisible();
  await page.locator('#platform-switcher input').fill('Chambers');await expect(page.locator('#platform-switcher nav a:visible')).toHaveCount(1);
  await expect(page.locator('#platform-switcher')).toContainText('Private workspaces require sign-in and assigned access.');
@@ -131,7 +131,7 @@ test('home, account, Chambers and switching retain the frame after authenticatio
  await page.setViewportSize({width:390,height:850});await page.screenshot({path:'test-results/shell-chambers-mobile.png',fullPage:true});
  await page.locator('.platform-account').click();await expect(page.locator('#profile-form')).toBeVisible();await expect(page.locator('.platform-shell')).toBeVisible();
  await page.locator('.platform-shell-brand').click();await expect(page.locator('.public-home #free-apps')).toBeVisible();
- await page.goto(base+'/batchfee-lite');await page.setViewportSize({width:768,height:900});
+ await page.goto(base+'/academy?mode=fees');await page.setViewportSize({width:768,height:900});
  expect(await page.locator('body>aside').evaluate(el=>getComputedStyle(el).position)).toBe('static');
  await page.setViewportSize({width:1440,height:900});expect((await page.locator('body>aside').boundingBox()).y).toBe(72);
  expect((await page.locator('[data-synapse-beta]').boundingBox()).x).toBeGreaterThanOrEqual(240);
@@ -147,14 +147,14 @@ test('home, account, Chambers and switching retain the frame after authenticatio
 
 test('Studio starts with the platform theme and explicit preferences persist across routes',async({browser})=>{
  const context=await require('../../../../tests/browser-fixture.js').acknowledgedContext(browser);try{
-  const page=await context.newPage();await page.goto(base+'/moment-studio/cards');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  const page=await context.newPage();await page.goto(base+'/moment-studio?mode=cards');await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   await page.evaluate(()=>SynapseTheme.write('dark',true));await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.goto(base+'/moment-studio');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await page.emulateMedia({colorScheme:'dark'});await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  await page.goto(base+'/moment-studio/cards');await page.locator('[name=title]').fill('Keep this draft');
+  await page.goto(base+'/moment-studio?mode=cards');await page.locator('[name=title]').fill('Keep this draft');
   let warning='';page.once('dialog',async dialog=>{warning=dialog.message();await dialog.dismiss();});
   await page.locator('.platform-switch').click();await page.locator('#platform-switcher input').fill('Chambers');await page.locator('#platform-switcher nav a:visible').click();
-  expect(warning).toContain('unfinished card');await expect(page).toHaveURL(base+'/moment-studio/cards?overlay=apps');await expect(page.locator('[name=title]')).toHaveValue('Keep this draft');
+  expect(warning).toContain('unfinished card');await expect(page).toHaveURL(base+'/moment-studio?mode=cards&overlay=apps');await expect(page.locator('[name=title]')).toHaveValue('Keep this draft');
   await page.keyboard.press('Tab');await expect(page.locator('.platform-transition')).toBeHidden();
-  await page.goBack();await expect(page).toHaveURL(base+'/moment-studio/cards');await expect(page.locator('[name=title]')).toHaveValue('Keep this draft');
+  await page.goBack();await expect(page).toHaveURL(base+'/moment-studio?mode=cards');await expect(page.locator('[name=title]')).toHaveValue('Keep this draft');
  }finally{await context.close();}
 });

@@ -6,7 +6,7 @@ import toolModes from '../../packages/app-registry/tool-modes.cjs';
 export function secureResponse(request,response){
  const headers=new Headers(response.headers),url=new URL(request.url);
  if(studio.studioPath.test(url.pathname))headers.set('Content-Security-Policy',studio.policy);
- if(toolModes.toolRoute(url)?.page==='/lyric-video')headers.set('Content-Security-Policy',lyricVideo.policy);
+ if(toolModes.toolRoute(url)?.mode==='lyrics')headers.set('Content-Security-Policy',lyricVideo.policy);
  headers.set('X-Content-Type-Options','nosniff');
  headers.set('X-Frame-Options','DENY');
  if(!headers.has('Referrer-Policy'))headers.set('Referrer-Policy','same-origin');

@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const dist = path.resolve(__dirname, 'dist');
 const output = path.resolve(__dirname, '../../output/playwright/runtime-audit');
-const routes = ['/', '/ritual-assist', '/rashifal-kundli', '/rashifal-kundli/rashifal', '/japseva', '/moment-studio', '/tournament-lite', '/batchfee-lite'];
+const routes = ['/', '/ritual-assist', '/rashifal-kundli', '/rashifal-kundli/rashifal', '/japseva', '/moment-studio', '/tournament-lite', '/academy?mode=fees'];
 const mime = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2' };
 const sheets = new Map();
 

@@ -16,7 +16,7 @@ function build({fullstack=false,organisations=false}={}) {
   fs.mkdirSync(output, {recursive: true});
   const pages = {}, files = new Map();
   for (const [url, source] of Object.entries(staticAssets)) {
-    const target = source.endsWith('.html') ? '/_pages/' + (url.replaceAll('/', '') || 'home') + '.html' : url;
+    const target = source.endsWith('.html') ? (url.startsWith('/_pages/')?url:'/_pages/' + (url.replaceAll('/', '') || 'home')) + '.html' : url;
     if (source.endsWith('.html')) pages[url] = target;
     files.set(target, source);
   }

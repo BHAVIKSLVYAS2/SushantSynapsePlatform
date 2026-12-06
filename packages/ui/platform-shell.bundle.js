@@ -18,8 +18,9 @@ const apps = [
   {id:'ritual-assist',public:true,name:'Ritual Assist',subtitle:'Vrat dates. Shraddha and Barsi calendars.',category:'Community',status:'Available',path:'/ritual-assist',icon:'book',accent:'amber',description:'Generate location-based Vrat and Shraddha/Barsi calendars in English and Hindi, with reminders and printable plans. Puja guides and preparation checklists are also available.',features:['Vrat calendar','Shraddha / Barsi','Calendar exports']},
   { id: 'digital-samaj', name: 'DIGITAL SAMAJ', subtitle: 'Families, roots and community', category: 'Community', status: 'Available', path: '/digital-samaj', icon: 'team', accent: 'green', description: 'Private family registry, verified directory, Vanshavali and member messaging. Requires platform access and a Samaj role.', features: ['Family registry', 'Vanshavali', 'Samaj Connect'] },
   { id: 'tournament-lite', public: true, name: 'Tournament Lite', subtitle: 'Fixtures, scores and standings.', category: 'Community', status: 'Available', path: '/tournament-lite', icon: 'calendar', accent: 'green', description: 'Create fixtures, record scores and view standings for six sports.', features: ['Six sports', 'Fixtures & brackets', 'Browser-saved tournaments'] },
-  { id: 'batchfee-lite', public: true, name: 'BatchFee Lite', subtitle: 'Batches, fees and receipts.', category: 'Education', status: 'Available', path: '/batchfee-lite', icon: 'receipt', accent: 'green', description: 'Manage batches, students, recurring fees, receipts and WhatsApp reminder drafts.', features: ['Fee tracking', 'Receipts', 'WhatsApp drafts'] },
-  { id: 'timetable-lite', public: true, name: 'Timetable Lite', subtitle: 'Build a weekly timetable.', category: 'Education', status: 'Available', path: '/timetable-lite', icon: 'calendar', accent: 'blue', description: 'Generate conflict-free weekly timetables for schools, coaching classes and training institutes.', features: ['Automatic scheduling', 'PDF & image', 'Device-local backups'] },
+  {id:'academy',public:true,name:'Academy',subtitle:'Class fees and weekly timetables.',category:'Education',status:'Available',path:'/academy',icon:'calendar',accent:'blue',description:'Open BatchFee Lite or Timetable Lite.',features:['Batches and receipts','Weekly schedules']},
+  { id: 'batchfee-lite', public: true, catalogueParent: 'academy', name: 'BatchFee Lite', subtitle: 'Batches, fees and receipts.', category: 'Education', status: 'Available', path: '/academy?mode=fees', icon: 'receipt', accent: 'green', description: 'Manage batches, students, recurring fees, receipts and WhatsApp reminder drafts.', features: ['Fee tracking', 'Receipts', 'WhatsApp drafts'] },
+  { id: 'timetable-lite', public: true, catalogueParent: 'academy', name: 'Timetable Lite', subtitle: 'Build a weekly timetable.', category: 'Education', status: 'Available', path: '/academy?mode=timetable', icon: 'calendar', accent: 'blue', description: 'Generate conflict-free weekly timetables for schools, coaching classes and training institutes.', features: ['Automatic scheduling', 'PDF & image', 'Device-local backups'] },
   { id: 'advocate', name: 'Chambers', subtitle: 'Advocate workspace', category: 'Legal', status: 'Available', path: '/advocate', icon: 'scales', accent: 'green', description: 'Cases, clients, hearings and professional fees. Your entire legal practice, in good order.', features: ['Case management', 'Hearing diary', 'Fees & payments'] },
 ];
 // Brand spellings in local scripts, never semantic translations of product names.
@@ -52,14 +53,15 @@ discovery['/kiraya-saathi']={art:'rent',purpose:'Organize',groups:['planning'],h
 discovery['/rashifal-kundli']={homeFeatureOnly:true,art:'vedic',purpose:'Learn',groups:['planning'],homeOrder:14,keywords:'ritvayam rashi rashifal kundli horoscope birth chart kundali jyotish astrology matching panchang time machine preview verification vikram samvat lunar calendar'};
 discovery['/rashifal-kundli'].keywords+=' રિત્વયમ';
 for(const app of apps)Object.assign(app,{art:app.icon==='scales'?'chambers':'documents',purpose:'Work',groups:[],homeOrder:200},discovery[app.path]||{});
-const collectionGroups={home:['rozhisab','kiraya-saathi'],utility:['qr-maker','photo-resize','bill-splitter','decision-wheel'],planning:['focus','timetable-lite','tournament-lite','batchfee-lite'],traditions:['ritual-assist','japseva','rashifal-kundli'],create:['moment-studio'],games:['daily-spark','tournament-lite'],work:['advocate','digital-samaj','pandit-booking']};
+discovery['/academy']={art:'calendar',purpose:'Organize',homeDescription:'Manage class fees or plan a weekly timetable.',keywords:'BatchFee Lite Timetable Lite student batch fees payments receipts classes teachers schedule'};
+const collectionGroups={home:['rozhisab','kiraya-saathi'],utility:['qr-maker','photo-resize','bill-splitter','decision-wheel'],planning:['focus','academy','tournament-lite'],traditions:['ritual-assist','japseva','rashifal-kundli'],create:['moment-studio'],games:['daily-spark','tournament-lite'],work:['advocate','digital-samaj','pandit-booking']};
 collectionGroups.create.push('audio-to-video');
 for(const app of apps)app.groups=Object.entries(collectionGroups).filter(([,ids])=>ids.includes(app.id)).map(([key])=>key);
-const featuredOrder=['ritual-assist','japseva','moment-studio','daily-spark','batchfee-lite'];
+const featuredOrder=['ritual-assist','japseva','moment-studio','daily-spark','academy'];
 for(const app of apps){const rank=featuredOrder.indexOf(app.id);app.featured=rank>=0;if(app.featured)app.homeOrder=rank-featuredOrder.length;}
 const featuredApps=()=>featuredOrder.map(id=>apps.find(a=>a.id===id)).filter(Boolean);
 // Default launcher order; personal arrangements are presentation preferences only.
-const homeOrder=['ritual-assist','japseva','moment-studio','daily-spark','rozhisab','kiraya-saathi','batchfee-lite'];
+const homeOrder=['ritual-assist','japseva','moment-studio','daily-spark','rozhisab','kiraya-saathi','academy'];
 for(const app of apps){const rank=homeOrder.indexOf(app.id);if(rank>=0)app.homeOrder=rank-20;}
 for(const app of apps.filter(a=>a.catalogueParent)){const parent=apps.find(a=>a.id===app.catalogueParent);if(parent)Object.assign(app,{art:parent.art,purpose:parent.purpose,groups:parent.groups});}
 const visibleApps=()=>apps.filter(a=>!a.catalogueParent&&!a.catalogueHidden).slice().sort((a,b)=>a.homeOrder-b.homeOrder);
@@ -111,10 +113,9 @@ const appArtwork="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"0\" height=\
 (() => {
  if (new URLSearchParams(location.search).get('screen') === '1') return;
  const entries=(window.SynapseCatalogue?.visibleApps()||[]).filter(app=>app.path&&app.status==='Available');
- const aliases={'/moment-studio/cards':'/moment-studio'};
  const path=location.pathname.replace(/\/$/,'')||'/';
  const localOnly=document.body.dataset.platformPrivacy==='local-only';
- const current=entries.find(app=>(aliases[path]||path)===app.path||path.startsWith(app.path+'/'));
+ const current=entries.find(app=>path===app.path||path.startsWith(app.path+'/'));
  const brandIcons={'rashifal-kundli':'/ritvayam-logo.svg','japseva':'/japseva/icon.svg','kiraya-saathi':'/kiraya-saathi/icon.svg','rozhisab':'/rozhisab/icon.svg',advocate:'/icon.svg'};
  const appIcon=(app,lazy=false)=>brandIcons[app.id]
   ? `<img class="platform-app-icon" src="${brandIcons[app.id]}" width="28" height="28" alt=""${lazy?' loading="lazy"':''}>`

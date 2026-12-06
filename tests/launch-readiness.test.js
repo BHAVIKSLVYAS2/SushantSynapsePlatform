@@ -19,13 +19,14 @@ test('Lyric Video allows local media on its page routes only',async()=>{
   }else assert.equal(csp,"default-src 'self'");
  }
 });
-test('legacy lyrics and team URLs redirect to their modes without opening an asset',async()=>{
+test('standalone app URLs and internal mode pages return 404',async()=>{
  const {default:worker}=await import('../infrastructure/cloudflare/fullstack-worker.mjs');
- const env={ASSETS:{fetch(){throw Error('Redirect should not consult assets');}}};
- for(const [legacy,entry] of [['/lyric-video/','/audio-to-video?ref=bookmark&mode=lyrics'],['/team-mixer/','/picksy?ref=bookmark&mode=teams']]){
-  const response=await worker.fetch(new Request('https://example.test'+legacy+'?ref=bookmark'),env);
-  assert.equal(response.status,308);
-  assert.equal(response.headers.get('location'),entry);
+ const env={ASSETS:{fetch(){return new Response(null,{status:404});}}};
+ for(const path of ['/lyric-video','/team-mixer','/batchfee-lite','/timetable-lite','/moment-studio/cards','/moment-studio/certificates','/_pages/tool-lyrics']){
+  for(const suffix of ['','/','?ref=bookmark']){
+   const response=await worker.fetch(new Request('https://example.test'+path+suffix),env);
+   assert.equal(response.status,404,path+suffix);
+  }
  }
 });
 test('Cloudflare canonical tool modes serve their own pages and keep the default pages',async()=>{
@@ -33,9 +34,14 @@ test('Cloudflare canonical tool modes serve their own pages and keep the default
  const env={ASSETS:{fetch(request){return new Response(new URL(request.url).pathname);}}};
  for(const [url,page] of [
   ['/audio-to-video','audio-to-video'],
-  ['/audio-to-video?mode=lyrics','lyric-video'],
+  ['/audio-to-video?mode=lyrics','tool-lyrics'],
   ['/picksy?mode=unknown','picksy'],
-  ['/picksy/?mode=teams','team-mixer'],
+  ['/picksy/?mode=teams','tool-teams'],
+  ['/academy','academy'],
+  ['/academy?mode=fees','tool-fees'],
+  ['/academy?mode=timetable','tool-timetable'],
+  ['/moment-studio','moment-studio'],
+  ['/moment-studio?mode=cards&occasion=condolence','tool-cards'],
  ]){
   const response=await worker.fetch(new Request('https://example.test'+url),env);
   assert.equal(response.status,200,url);

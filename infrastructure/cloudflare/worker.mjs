@@ -5,9 +5,10 @@ import toolModes from '../../packages/app-registry/tool-modes.cjs';
 import vedicPrivacy from '../../apps/rashifal-kundli/privacy.cjs';
 import pages from './pages.json' with {type: 'json'};
 import {publicSeoResponse} from '../../packages/app-registry/public-seo.mjs';
-const independent = new Set(['/qr-maker','/qr-maker/','/photo-resize','/photo-resize/','/bill-splitter','/bill-splitter/','/privacy', '/privacy/', '/terms', '/terms/', '/contact', '/contact/', '/legal', '/legal/', '/legal/third-party-notices', '/legal/third-party-notices/', '/showcase', '/showcase/', '/support', '/support/', '/ritual-assist', '/ritual-assist/', '/ritual-assist/guides', '/ritual-assist/guides/', '/ritual-assist/calendar', '/ritual-assist/calendar/', '/take-a-break', '/take-a-break/', '/moment-studio', '/moment-studio/', '/moment-studio/cards', '/moment-studio/cards/', '/moment-studio/certificates', '/moment-studio/certificates/', '/team-mixer', '/team-mixer/', '/picksy', '/picksy/', '/', '/timetable-lite', '/timetable-lite/']);
+const independent = new Set(['/qr-maker','/qr-maker/','/photo-resize','/photo-resize/','/bill-splitter','/bill-splitter/','/privacy', '/privacy/', '/terms', '/terms/', '/contact', '/contact/', '/legal', '/legal/', '/legal/third-party-notices', '/legal/third-party-notices/', '/showcase', '/showcase/', '/support', '/support/', '/ritual-assist', '/ritual-assist/', '/ritual-assist/guides', '/ritual-assist/guides/', '/ritual-assist/calendar', '/ritual-assist/calendar/', '/take-a-break', '/take-a-break/', '/moment-studio', '/moment-studio/', '/picksy', '/picksy/', '/']);
 independent.add('/tournament-lite');independent.add('/tournament-lite/');
 independent.add('/feedback');independent.add('/feedback/');
+independent.add('/academy');independent.add('/academy/');
 independent.add('/audio-to-video');independent.add('/audio-to-video/');
 const security = {
   'Strict-Transport-Security': 'max-age=3600',
@@ -48,7 +49,7 @@ export async function handle(request, env, originFetch = fetch, sourceOptions = 
   }
   const canonical = ['/advocate/', '/signin/'].includes(pathname) ? pathname.slice(0, -1) : pathname;
   const tool=toolModes.toolRoute(url);
-  if(tool?.redirect)return new Response(null,{status:308,headers:{...security,Location:tool.redirect}});
+  if(pathname.startsWith('/_pages/'))return new Response('Not found',{status:404,headers:security});
   let page = pages[tool?.page||canonical];
   if (!page) return new Response('Not found', {status: 404, headers: security});
   let offline = false;
@@ -66,7 +67,7 @@ export async function handle(request, env, originFetch = fetch, sourceOptions = 
   const response = await env.ASSETS.fetch(new Request(new URL(page, url)));
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(security)) headers.set(name, value);
-  if(studio.studioPath.test(canonical))headers.set('Content-Security-Policy',tool?.page==='/lyric-video'?lyricVideo.policy:studio.policy);
+  if(studio.studioPath.test(canonical))headers.set('Content-Security-Policy',tool?.mode==='lyrics'?lyricVideo.policy:studio.policy);
   if(vedicPrivacy.isVedic(canonical))for(const [key,value]of Object.entries(vedicPrivacy.headers))headers.set(key,value);
   if (offline) headers.set('Retry-After', '30');
   const pageResponse=new Response(request.method === 'HEAD' ? null : response.body, {status: offline ? 503 : response.status, headers});

@@ -47,7 +47,7 @@
     if (!document.body || document.body.hasAttribute('data-backend-unavailable') || document.querySelector('#backend-notice')) return;
     const banner = document.createElement('aside');
     banner.id = 'backend-notice'; banner.className = 'backend-notice'; banner.setAttribute('role', 'status');
-    banner.innerHTML = '<p><strong>The backend is currently unavailable.</strong> Chambers, DIGITAL SAMAJ, Tournament Lite and BatchFee Lite cannot load or save server data right now. Moment Studio, Timetable Lite, Daily Spark, Picksy, Team Mixer remain available with an internet connection. If a save was interrupted, check your records after reconnecting before trying it again.</p><nav aria-label="Connection options"><button type="button" data-check-connection>Check connection</button><a href="/moment-studio">Moment Studio</a><a href="/timetable-lite">Timetable Lite</a><a href="/take-a-break?game=24">Daily Spark</a><a href="/picksy">Picksy</a><a href="/team-mixer">Team Mixer</a><button type="button" data-dismiss-notice>Dismiss</button></nav>';
+    banner.innerHTML = '<p><strong>The backend is currently unavailable.</strong> Chambers and DIGITAL SAMAJ cannot load or save server data right now. Academy, Moment Studio, Take a Break, and Picksy remain available with an internet connection. If a save was interrupted, check your records after reconnecting before trying it again.</p><nav aria-label="Connection options"><button type="button" data-check-connection>Check connection</button><a href="/moment-studio">Moment Studio</a><a href="/academy">Academy</a><a href="/take-a-break?game=24">Daily Spark</a><a href="/picksy">Picksy</a><button type="button" data-dismiss-notice>Dismiss</button></nav>';
     banner.querySelector('[data-dismiss-notice]').onclick = () => banner.remove();
     banner.querySelector('[data-check-connection]').onclick = async event => {
       const button = event.currentTarget; button.disabled = true; button.textContent = 'Checking…';
@@ -66,7 +66,7 @@
     const supportHandlesOutages = /^\/support\/?$/.test(location.pathname) && ['/api/support','/api/platform/support','/api/auth/status'].includes(url.pathname);
     // Passive chrome is not evidence that the current public tool is offline.
     // Its counter has its own unavailable label; sign-in/private pages still warn.
-    const publicPage = /^\/(?:showcase|support|contact|privacy|terms|legal|qr-maker|photo-resize|bill-splitter|focus|timetable-lite|ritual-assist|moment-studio|take-a-break|picksy|team-mixer)(?:\/|$)/.test(location.pathname);
+    const publicPage = /^\/(?:showcase|support|contact|privacy|terms|legal|qr-maker|photo-resize|bill-splitter|focus|academy|ritual-assist|moment-studio|take-a-break|picksy|audio-to-video)(?:\/|$)/.test(location.pathname);
     const passiveChrome = url.pathname === '/api/platform/visitors' || (publicPage && url.pathname === '/api/auth/status');
     const backend = !passiveChrome && !supportHandlesOutages && url.origin === location.origin && (url.pathname.startsWith('/api/') || url.pathname === '/healthz');
     try { const response = await nativeFetch(input, options); if (backend && response.status >= 500) show(); return response; }

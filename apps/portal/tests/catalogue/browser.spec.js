@@ -1,6 +1,6 @@
 const {test,expect}=require('../../../../tests/browser-fixture.js');
 
-const publicCardCount=15;
+const publicCardCount=14;
 
 test('Ritvayam follows the supplied ivory navy gold reference and preserves live controls',async({page})=>{
  await page.setViewportSize({width:1024,height:1000});
@@ -96,7 +96,7 @@ test('Explore starts immediately with diagonal Featured ribbons and one search',
  await page.addInitScript(()=>localStorage.setItem('synapse-home-view','compact'));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:390,height:1050});await page.goto(base+'/');
  await expect(page.locator('#home-search-input')).toHaveCount(1);await expect(page.locator('.home-featured,.home-feature-grid,.home-carousel-dots,.home-carousel-arrows,#app-finder-trigger')).toHaveCount(0);
- expect(await page.locator('.public-app').evaluateAll(cards=>cards.slice(0,7).map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','rozhisab','kiraya-saathi','batchfee-lite']);await expect(page.locator('.home-feature-badge svg')).toHaveCount(5);await expect(page.locator('.home-feature-badge')).toHaveCount(5);expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','batchfee-lite']);
+ expect(await page.locator('.public-app').evaluateAll(cards=>cards.slice(0,7).map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','rozhisab','kiraya-saathi','academy']);await expect(page.locator('.home-feature-badge svg')).toHaveCount(5);await expect(page.locator('.home-feature-badge')).toHaveCount(5);expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','academy']);
  await expect(page.locator('.public-app[data-app-id=satire-arena]')).toHaveCount(0);
  await page.locator('#home-search-input').fill('QR');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(1);await page.locator('#home-search-input').press('Escape');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(publicCardCount);
  await page.locator('#home-search-input').fill('nonexistent-home-app');await expect(page.locator('.home-search-empty')).toBeVisible();await expect(page.locator('#home-tool-grid')).toBeHidden();await page.getByRole('button',{name:'Clear app search'}).click();
@@ -107,7 +107,15 @@ test('Explore starts immediately with diagonal Featured ribbons and one search',
   expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.every(card=>{const ribbon=card.querySelector('.home-feature-badge'),badge=ribbon.getBoundingClientRect(),title=card.querySelector('h2').getBoundingClientRect(),box=card.getBoundingClientRect();return getComputedStyle(ribbon).clipPath.startsWith('polygon(')&&badge.left-box.left<=2&&badge.top-box.top<=2&&badge.right<=box.right&&badge.bottom<=title.top;}))).toBe(true);
  }
  await page.setViewportSize({width:390,height:1050});await page.evaluate(()=>{window.SynapseTheme.write('light');scrollTo({top:0,behavior:'instant'});});await page.waitForTimeout(300);await page.screenshot({path:'.publish/explore-badges-local.png'});
- await page.locator('.public-app[data-app-id=batchfee-lite]').click();await expect(page).toHaveURL(base+'/batchfee-lite');
+ for(const query of ['BatchFee Lite','Timetable Lite']){
+  await page.locator('#home-search-input').fill(query);
+  await expect(page.locator('.public-app:not([hidden])')).toHaveAttribute('data-app-id','academy');
+ }
+ for(const path of ['/batchfee-lite','/timetable-lite']){
+  expect((await page.request.get(base+path,{maxRedirects:0})).status()).toBe(404);
+ }
+ await page.locator('.public-app[data-app-id=academy]').click();await expect(page).toHaveURL(base+'/academy');
+ await page.locator('.academy-modules a[href="/academy?mode=fees"]').click();await expect(page).toHaveURL(base+'/academy?mode=fees');
  await expect(page.getByRole('button',{name:'Set up my academy'})).toBeVisible();expect(errors).toEqual([]);
 });
 test('public tools open directly and private launch failures remain blocked',async({page})=>{
@@ -218,7 +226,8 @@ test('Audio Video Studio is one launcher with reversible mode navigation',async(
  await modes.getByRole('link',{name:'Cover & Visualizer'}).click();await expect(page).toHaveURL(base+'/audio-to-video');
  await page.goBack();await expect(page).toHaveURL(base+'/audio-to-video?mode=lyrics');
  await expect(page.locator('#lyrics')).toHaveValue('A saved lyric line');
- await page.goto(base+'/lyric-video');await expect(page).toHaveURL(base+'/audio-to-video?mode=lyrics');
+ expect((await page.request.get(base+'/lyric-video',{maxRedirects:0})).status()).toBe(404);
+ await page.goto(base+'/audio-to-video?mode=lyrics');
  await expect(page.locator('#lyrics')).toHaveValue('A saved lyric line');
  await page.setViewportSize({width:320,height:700});
  for(const theme of ['light','dark','deep']){
@@ -247,7 +256,8 @@ test('Picksy is one launcher for the wheel and balanced teams',async({page})=>{
  for(const team of await page.locator('#teams article').all())await expect(team.locator('li')).toHaveCount(2);
  await expect(page.locator('#exports')).toBeVisible();
  await page.screenshot({path:'.publish/picksy-teams-mode.png',animations:'disabled'});
- await page.goto(base+'/team-mixer/');await expect(page).toHaveURL(base+'/picksy?mode=teams');
+ expect((await page.request.get(base+'/team-mixer/',{maxRedirects:0})).status()).toBe(404);
+ await page.goto(base+'/picksy?mode=teams');
  await modes.getByRole('link',{name:'Pick a name'}).click();await expect(page).toHaveURL(base+'/picksy');
  await expect(page.locator('#spin')).toBeEnabled();
 });

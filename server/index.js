@@ -48,11 +48,8 @@ async function dispatch(req,res) {
     const studio=require('../apps/audio-to-video/policy.cjs');
     if(studio.studioPath.test(url.pathname))res.setHeader('Content-Security-Policy',studio.policy);
     const lyricVideo=require('../apps/lyric-video/policy.cjs');
-    if(tool?.redirect){
-      if(req.method!=='GET'&&req.method!=='HEAD')fail(405,'Method not allowed');
-      res.writeHead(308,{Location:tool.redirect});return res.end();
-    }
-    if(tool?.page==='/lyric-video')res.setHeader('Content-Security-Policy',lyricVideo.policy);
+    if(url.pathname.startsWith('/_pages/')){res.writeHead(404);return res.end('Not found');}
+    if(tool?.mode==='lyrics')res.setHeader('Content-Security-Policy',lyricVideo.policy);
     if(url.pathname==='/api/nishi/plan'){
       const {nishi}=await import('../apps/portal/backend/nishi.mjs');
       const origin=publicOrigin||`http://${req.headers.host}`;

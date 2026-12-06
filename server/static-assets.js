@@ -9,8 +9,7 @@ const staticAssets={
  '/audio-to-video/core-mt.js':'node_modules/@ffmpeg/core-mt/dist/umd/ffmpeg-core.js',
  '/audio-to-video/thread.js':'node_modules/@ffmpeg/core-mt/dist/umd/ffmpeg-core.worker.js',
  '/audio-to-video/engine-mt.bin':'node_modules/@ffmpeg/core-mt/dist/umd/ffmpeg-core.wasm',
- '/lyric-video':'apps/lyric-video/frontend/index.html',
- '/lyric-video/':'apps/lyric-video/frontend/index.html',
+ '/_pages/tool-lyrics':'apps/lyric-video/frontend/index.html',
  '/lyric-video/app.js':'apps/lyric-video/frontend/app.js',
  '/lyric-video/style.css':'apps/lyric-video/frontend/style.css',
  '/shared/care-engine.mjs':'packages/care/engine.mjs',
@@ -164,10 +163,7 @@ const staticAssets={
  '/ritual-assist/guide-icons.webp':'apps/ritual-assist/frontend/guide-icons.webp',
  '/moment-studio':'apps/moment-studio/frontend/certificates.html',
  '/moment-studio/':'apps/moment-studio/frontend/certificates.html',
- '/moment-studio/cards':'apps/moment-studio/frontend/index.html',
- '/moment-studio/cards/':'apps/moment-studio/frontend/index.html',
- '/moment-studio/certificates':'apps/moment-studio/frontend/certificates.html',
- '/moment-studio/certificates/':'apps/moment-studio/frontend/certificates.html',
+ '/_pages/tool-cards':'apps/moment-studio/frontend/index.html',
  '/moment-studio/card-app.js':'apps/moment-studio/frontend/card-app.js',
  '/moment-studio/card-renderer.mjs':'apps/moment-studio/frontend/card-renderer.mjs',
  '/moment-studio/branding.mjs':'apps/moment-studio/frontend/branding.mjs',
@@ -190,13 +186,14 @@ const staticAssets={
  '/digital-samaj/':'apps/digital-samaj/frontend/index.html',
  '/tournament-lite':'apps/tournament-lite/frontend/index.html',
  '/tournament-lite/':'apps/tournament-lite/frontend/index.html',
- '/batchfee-lite':'apps/batchfee-lite/frontend/index.html',
- '/batchfee-lite/':'apps/batchfee-lite/frontend/index.html',
+ '/_pages/tool-fees':'apps/batchfee-lite/frontend/index.html',
+ '/academy':'apps/academy/frontend/index.html',
+ '/academy/':'apps/academy/frontend/index.html',
+ '/academy/style.css':'apps/academy/frontend/style.css',
  '/':'apps/portal/frontend/index.html',
  '/signin':'apps/portal/frontend/index.html',
  '/advocate':'apps/advocate/frontend/index.html',
- '/timetable-lite':'apps/timetable-lite/frontend/index.html',
- '/timetable-lite/':'apps/timetable-lite/frontend/index.html',
+ '/_pages/tool-timetable':'apps/timetable-lite/frontend/index.html',
  '/shared/theme.js':'packages/ui/theme.js',
  '/take-a-break':'apps/take-a-break/frontend/index.html',
  '/take-a-break/':'apps/take-a-break/frontend/index.html',
@@ -244,6 +241,5 @@ staticAssets['/picksy/']='apps/decision-wheel/frontend/index.html';
 for(const file of ['app.js','engine.mjs','style.css'])staticAssets['/picksy/'+file]='apps/decision-wheel/frontend/'+file;
 
 
-staticAssets['/team-mixer']='apps/team-mixer/frontend/index.html';
-staticAssets['/team-mixer/']='apps/team-mixer/frontend/index.html';
+staticAssets['/_pages/tool-teams']='apps/team-mixer/frontend/index.html';
 for(const file of ['app.js','engine.mjs','export.mjs','style.css'])staticAssets['/team-mixer/'+file]='apps/team-mixer/frontend/'+file;

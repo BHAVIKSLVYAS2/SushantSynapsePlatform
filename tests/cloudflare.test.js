@@ -18,12 +18,12 @@ test('Moment Studio uses explicit certificate and card routes at the edge',async
   assert.equal(await (await handle(new Request(base+root),assets,down)).text(),exported.pages[root]);
   assert.equal(await (await handle(new Request(base+root+'?occasion=condolence&language=hi'),assets,down)).text(),exported.pages[root]);
  }
- const {staticAssets}=require('../server/static-assets');assert.equal(staticAssets['/moment-studio'],staticAssets['/moment-studio/certificates']);assert.equal(staticAssets['/celebration-studio'],undefined);
+ const {staticAssets}=require('../server/static-assets');assert.equal(staticAssets['/moment-studio/certificates'],undefined);assert.equal(staticAssets['/celebration-studio'],undefined);
 });
 test('AdSense Auto Ads is global on eligible anonymous public pages only',async()=>{
  const env={ASSETS:{fetch:async request=>new URL(request.url).pathname==='/ads.txt'?new Response('google.com, pub-1894051755496526, DIRECT, f08c47fec0942fa0',{headers:{'Content-Type':'text/plain'}}):new Response('<html><head><script src="/shared/theme.js"></script></head><body></body></html>',{headers:{'Content-Type':'text/html','Content-Length':'1',ETag:'old'}})}};
  let previous;
- const eligible=['/','/qr-maker','/photo-resize','/bill-splitter','/moment-studio/cards','/take-a-break','/picksy','/focus','/ritual-assist','/picksy?mode=teams','/timetable-lite','/privacy','/terms','/contact','/legal','/legal/third-party-notices','/showcase','/support'];
+ const eligible=['/','/qr-maker','/photo-resize','/bill-splitter','/moment-studio?mode=cards','/take-a-break','/picksy','/focus','/ritual-assist','/picksy?mode=teams','/academy?mode=timetable','/privacy','/terms','/contact','/legal','/legal/third-party-notices','/showcase','/support'];
  for(const route of eligible){
   const response=await handle(new Request(base+route),env,async request=>request.url.endsWith('/healthz')?new Response('ok'):new Response(null,{status:404})),html=await response.text(),policy=response.headers.get('Content-Security-Policy');
   const nonce=/script-src 'nonce-([^']+)'/.exec(policy)?.[1];assert.ok(nonce,route);assert.notEqual(nonce,previous,route);previous=nonce;
@@ -72,17 +72,17 @@ test('Cloudflare export contains only allowlisted frontend files and shared outa
 test('independent tools load without origin calls; unavailable app routes return uncached useful HTML', async () => {
   let calls = 0;
   const down = async () => { calls++; throw Error('Disconnected'); };
-  for (const route of ['/qr-maker','/qr-maker/','/photo-resize','/photo-resize/','/bill-splitter','/bill-splitter/','/privacy', '/privacy/', '/terms', '/terms/', '/contact', '/contact/', '/legal', '/legal/', '/legal/third-party-notices', '/legal/third-party-notices/', '/showcase', '/showcase/', '/support', '/support/', '/ritual-assist', '/ritual-assist/', '/ritual-assist/calendar', '/ritual-assist/calendar/', '/take-a-break', '/take-a-break/', '/moment-studio', '/moment-studio/', '/moment-studio/cards', '/moment-studio/certificates', '/moment-studio/certificates/', '/picksy?mode=teams', '/picksy/?mode=teams', '/picksy', '/picksy/', '/', '/timetable-lite','/tournament-lite','/tournament-lite/']) {
+  for (const route of ['/qr-maker','/qr-maker/','/photo-resize','/photo-resize/','/bill-splitter','/bill-splitter/','/privacy', '/privacy/', '/terms', '/terms/', '/contact', '/contact/', '/legal', '/legal/', '/legal/third-party-notices', '/legal/third-party-notices/', '/showcase', '/showcase/', '/support', '/support/', '/ritual-assist', '/ritual-assist/', '/ritual-assist/calendar', '/ritual-assist/calendar/', '/take-a-break', '/take-a-break/', '/moment-studio', '/moment-studio/', '/moment-studio?mode=cards', '/picksy?mode=teams', '/picksy/?mode=teams', '/picksy', '/picksy/', '/', '/academy?mode=timetable','/tournament-lite','/tournament-lite/','/academy','/academy?mode=fees']) {
     const response = await handle(new Request(base + route), assets, down);
     assert.equal(response.status, 200); assert.notEqual(await response.text(), '/_pages/unavailable.html');
   }
   assert.equal(calls, 0);
-  for (const route of ['/signin?next=advocate', '/advocate', '/advocate/', '/batchfee-lite']) {
+  for (const route of ['/signin?next=advocate', '/advocate', '/advocate/']) {
     const response = await handle(new Request(base + route), assets, down);
     assert.equal(response.status, 503); assert.equal(response.headers.get('Cache-Control'), 'no-store');
     assert.equal(await response.text(), '/_pages/unavailable.html');
   }
-  const head = await handle(new Request(base + '/timetable-lite', {method: 'HEAD'}), assets, down);
+  const head = await handle(new Request(base + '/academy?mode=timetable', {method: 'HEAD'}), assets, down);
   assert.equal(head.status, 200); assert.equal(await head.text(), '');
 });
 test('healthy origin enables app pages and API proxy preserves cookies, validation, bodies and status', async () => {

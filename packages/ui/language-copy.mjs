@@ -911,6 +911,9 @@ Download & sharing help|डाउनलोड और साझा करने �
 Usage responsibilities|उपयोग की ज़िम्मेदारियाँ|ઉપયોગની જવાબદારીઓ
 Institute name|संस्थान का नाम|સંસ્થાનું નામ
 Timetable stays in this browser|समय-सारणी इसी ब्राउज़र में रहती है|સમયપત્રક આ જ બ્રાઉઝરમાં રહે છે
+Batches, fees and receipts|बैच, फीस और रसीदें|બેચ, ફી અને રસીદો
+Plan a weekly timetable|साप्ताहिक समय-सारणी बनाएँ|સાપ્તાહિક સમયપત્રક બનાવો
+Each tool saves its own records in this browser.|हर टूल अपने रिकॉर्ड इसी ब्राउज़र में सहेजता है।|દરેક ટૂલ તેના રેકોર્ડ આ જ બ્રાઉઝરમાં સાચવે છે.
 Academic year|शैक्षणिक वर्ष|શૈક્ષણિક વર્ષ
 Working days|काम के दिन|કામના દિવસો
 Schedule|समय-सारणी|સમયપત્રક

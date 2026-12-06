@@ -55,7 +55,8 @@
   const key='synapse-home-layout-v1',grids=[...home.querySelectorAll('.public-apps,.workspace-grid')];
   const cards=()=>grids.flatMap(g=>[...g.children].filter(c=>c.matches('.catalogue-item')));
   const defaults=cards().map(c=>c.dataset.appId),known=new Set(defaults);
-  const clean=value=>Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string').map(catalogue.resolveAppId).filter(id=>known.has(id)))]:[];
+  const parentIds=new Map(catalogue.apps.filter(app=>app.catalogueParent).map(app=>[app.id,app.catalogueParent]));
+  const clean=value=>Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string').map(catalogue.resolveAppId).map(id=>parentIds.get(id)||id).filter(id=>known.has(id)))]:[];
   let state={order:[],pins:[]},editing=false,drag=null;
   try{const saved=JSON.parse(localStorage.getItem(key));state={order:clean(saved?.order),pins:clean(saved?.pins)};}catch{}
   const copy={en:['Edit layout','Done','Reset layout','Drag a handle or use the arrows. Pinned apps stay first. Saved on this device.','Pin','Unpin','Move earlier','Move later','Drag to move','Layout saved on this device.','Storage unavailable; layout lasts until this page closes.'],hi:['क्रम बदलें','हो गया','मूल क्रम','हैंडल खींचें या तीर दबाएँ। पिन किए ऐप पहले रहेंगे। क्रम इस डिवाइस पर सहेजा जाता है।','पिन करें','पिन हटाएँ','पहले करें','बाद में करें','खींचकर स्थान बदलें','क्रम इस डिवाइस पर सहेजा गया।','स्टोरेज उपलब्ध नहीं; यह क्रम पेज बंद होने तक रहेगा।'],gu:['ક્રમ બદલો','પૂર્ણ','મૂળ ક્રમ','હેન્ડલ ખેંચો અથવા તીર દબાવો. પિન કરેલી ઍપ પહેલાં રહેશે. ક્રમ આ ઉપકરણ પર સચવાય છે.','પિન કરો','પિન દૂર કરો','પહેલાં ખસેડો','પછી ખસેડો','ખેંચીને ખસેડો','ક્રમ આ ઉપકરણ પર સચવાયો.','સ્ટોરેજ ઉપલબ્ધ નથી; ક્રમ પેજ બંધ થાય ત્યાં સુધી રહેશે.']};

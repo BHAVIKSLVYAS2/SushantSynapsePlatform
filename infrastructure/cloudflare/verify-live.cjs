@@ -8,9 +8,9 @@ if (!['https://apps.sushantsynapse.com', 'https://sushant-synapse-frontend-previ
 const preview = base.includes('workers.dev');
 (async () => {
   const checks = [];
-  for (const route of ['/', '/moment-studio', '/timetable-lite', '/signin', '/advocate', '/tournament-lite', '/batchfee-lite', '/healthz', '/api/auth/status', '/api/state']) {
+  for (const route of ['/', '/moment-studio', '/academy?mode=timetable', '/signin', '/advocate', '/tournament-lite', '/academy?mode=fees', '/healthz', '/api/auth/status', '/api/state']) {
     const response = await fetch(base + route, {signal: AbortSignal.timeout(25000)});
-    const expected = preview && !['/', '/moment-studio', '/timetable-lite'].includes(route) ? 503 : route === '/api/state' ? 401 : 200;
+    const expected = preview && !['/', '/moment-studio', '/academy?mode=timetable'].includes(route) ? 503 : route === '/api/state' ? 401 : 200;
     assert.equal(response.status, expected, route);
     if (!route.startsWith('/api/') && route !== '/healthz') assert.equal(response.headers.get('x-synapse-frontend'), 'cloudflare', route);
     checks.push({route, status: response.status});
@@ -31,7 +31,7 @@ const preview = base.includes('workers.dev');
     if (preview) await page.locator('#backend-notice').waitFor();
     await page.goto(base + '/moment-studio'); await page.locator('canvas').first().waitFor();
     assert.equal(await page.locator('#backend-notice').count(), 0);
-    await page.goto(base + '/timetable-lite');
+    await page.goto(base + '/academy?mode=timetable');
     assert.equal(await page.locator('#backend-notice').count(), 0);
     await page.goto(base + '/signin?next=advocate');
     if (preview) await page.getByRole('heading', {name: 'This app is temporarily unavailable.'}).waitFor();

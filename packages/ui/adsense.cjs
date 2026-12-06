@@ -1,9 +1,9 @@
 const publisher='ca-pub-1894051755496526';
 const publicPages=new Set([
  '/', '/qr-maker', '/photo-resize', '/bill-splitter', '/moment-studio',
- '/moment-studio/cards', '/moment-studio/certificates', '/take-a-break',
+ '/take-a-break',
  '/picksy', '/focus', '/ritual-assist',
- '/ritual-assist/calendar', '/team-mixer', '/timetable-lite',
+ '/ritual-assist/calendar', '/academy',
  '/privacy', '/terms',
  '/contact', '/legal', '/legal/third-party-notices', '/showcase', '/support',
 ]);

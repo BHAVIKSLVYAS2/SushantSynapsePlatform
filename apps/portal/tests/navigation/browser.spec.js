@@ -64,7 +64,7 @@ test('workspace screens survive traversal and sign-in returns to a validated dee
  await page.goForward();await expect(page.locator('#modal')).toBeVisible();await page.reload();await expect(page.locator('#modal')).toBeVisible();await expect(page).toHaveURL(detailUrl);
  await page.locator('#modal [data-action="close"]').click();await expect(page.locator('#modal')).not.toBeVisible();
  await page.evaluate(async()=>{const state=await BatchFeeStorage.read();await BatchFeeStorage.command({revision:state.revision,type:'profile',input:{name:'Navigation Academy',owner:'Test',mobile:'9876543210',dueDay:5,sessionMonth:4},requestId:'navigation-profile'});});
- await page.goto(base+'/batchfee-lite');await page.locator('nav [data-id="Students"]').click();await page.locator('nav [data-id="Batches"]').click();
+ await page.goto(base+'/academy?mode=fees');await page.locator('nav [data-id="Students"]').click();await page.locator('nav [data-id="Batches"]').click();
  await page.goBack();await expect(page.locator('nav [data-id="Students"]')).toHaveAttribute('aria-current','page');await page.goForward();await page.reload();await expect(page.locator('nav [data-id="Batches"]')).toHaveAttribute('aria-current','page');
  expect((await page.request.post(base+'/api/tournament-lite',{data:{name:'Navigation Cup',sport:'Chess',mode:'Singles',format:'Knockout'}})).ok()).toBe(true);
  await page.goto(base+'/tournament-lite');await page.getByRole('button',{name:'Open tournament →'}).click();await page.getByRole('button',{name:'Rules',exact:true}).click();
@@ -129,7 +129,7 @@ test('Ritual learning loads on demand, offers sourced bilingual prayers, and sup
 
 test('public apps fit narrow screens and themes, including the shared keyboard-height dialog',async({page})=>{
  test.setTimeout(180000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
- for(const route of ['/','/ritual-assist','/ritual-assist/calendar','/moment-studio/cards','/moment-studio/certificates','/rashifal-kundli','/rashifal-kundli/matching','/rashifal-kundli/rashifal','/take-a-break','/team-mixer','/picksy','/timetable-lite','/feedback']){
+ for(const route of ['/','/ritual-assist','/ritual-assist/calendar','/moment-studio?mode=cards','/moment-studio','/rashifal-kundli','/rashifal-kundli/matching','/rashifal-kundli/rashifal','/take-a-break','/picksy?mode=teams','/picksy','/academy?mode=timetable','/feedback']){
   await page.goto(base+route);await expect(page.locator('.platform-shell')).toBeVisible();
   for(const width of [320,360,375,390,412,430,768,1440])for(const theme of ['light','dark']){
    await page.setViewportSize({width,height:740});await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);

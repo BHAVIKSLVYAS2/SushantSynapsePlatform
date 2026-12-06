@@ -11,13 +11,12 @@
  'qr-maker':['Make QR codes','QR कोड बनाएँ','QR કોડ બનાવો'],
  'photo-resize':['Resize your photos','फ़ोटो का आकार बदलें','ફોટોનું કદ બદલો'],
  'bill-splitter':['Split shared expenses','साझा खर्च बाँटें','સહિયારો ખર્ચ વહેંચો'],
- 'timetable-lite':['Plan a timetable','समय-सारणी बनाएँ','સમયપત્રક બનાવો'],
+ academy:['Class fees and timetables','कक्षाओं की फीस और समय-सारणी','વર્ગોની ફી અને સમયપત્રક'],
  'focus':['Tasks and focus timer','काम और फोकस टाइमर','કામ અને ફોકસ ટાઇમર'],
  'rozhisab':['Household expense tracker','घर के खर्च का हिसाब','ઘરના ખર્ચનો હિસાબ'],
  'digital-samaj':['Community workspace','समुदाय का कार्यक्षेत्र','સમુદાયનું કાર્યસ્થળ'],
  'advocate':['Chamber workspace','चैंबर का कार्यक्षेत्र','ચેમ્બરનું કાર્યસ્થળ'],
  'tournament-lite':['Manage tournaments','टूर्नामेंट प्रबंधन','ટુર્નામેન્ટ સંચાલન'],
- 'batchfee-lite':['Manage class fees','कक्षाओं की फीस','વર્ગોની ફી'],
  'pandit-booking':['Ceremony bookings','पूजा की बुकिंग','પૂજાનું બુકિંગ']};
  function language(){return {en:0,hi:1,gu:2}[window.SynapseLanguage?.get()||document.documentElement.lang]||0;}
  function paint(){
