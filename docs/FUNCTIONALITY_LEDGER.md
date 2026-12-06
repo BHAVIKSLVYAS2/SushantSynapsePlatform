@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Support custom contribution production release (2026-12-06 IST). Commit `d8ad6e24` deployed as Worker `c1f0bac4-d631-443c-a469-3e9496b23356` with `--keep-vars`. Live mobile Chrome verified the Buy us a chai heading, disabled custom field with payments unavailable, and a test ₹75.50 amount updating the UPI link and QR with simulated active settings. Production health returned 200. No payment or settings writes occurred.
+
 Support custom contribution (2026-12-06 IST, local). The Buy us a chai card includes an Other amount field beside the existing options. With UPI active, a positive amount with up to two decimal places updates the payment link and QR. When payments are unavailable the amount controls show as disabled, and hosted checkout continues to set its own amount. Three Chrome tests and two API tests passed, including a custom ₹75.50 amount, rejection of zero, and the mobile layouts. Production deployment is pending.
 
 Support mobile redesign production release (2026-12-06 IST). Commit `b23891d8` deployed as Worker `412bbc00-0627-4368-88d5-9ee4ca263c3f` with `--keep-vars`. Six local Chrome tests passed. Live mobile Chrome verified the Gen Z layout and all four amount previews with simulated unavailable payments, plus the QR and selected amount with simulated active UPI. The YouTube and WhatsApp actions remained available. Production health returned 200. No payment or settings writes occurred.
