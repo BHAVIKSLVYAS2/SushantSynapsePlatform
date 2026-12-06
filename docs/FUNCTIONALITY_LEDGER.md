@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Support page action cleanup production release (2026-12-06 IST). Commit `b256e3eb` deployed as Worker `8d9cc706-2e5f-4b7a-b3c6-0150678d88ac` with `--keep-vars`. Live mobile Chrome verified the single SS Rhythm Lab action, WhatsApp form and removal of the duplicate hero shortcuts. Simulated UPI configurations verified hidden amounts when unavailable and a working QR and selected amount when active. Production health returned 200. The check blocked API writes.
+
 Support page action cleanup (2026-12-06 IST, local). Removed repeated contribution and SS Rhythm Lab shortcuts from the hero and the extra Contact button from the channel card. The page retains a single channel action and the WhatsApp support form. Amount choices appear only with active UPI payments. Two API tests and six Chrome tests passed, including owner settings, QR and checkout, mobile layouts, WhatsApp drafts and the no-JavaScript fallback. Production deployment is pending.
 
 JapSeva autoplay counter and Mantra Library production release (2026-12-06 IST). Commit `78bbb438` deployed as Worker `ab1167e4-bb32-4d3c-93fa-cc4798b79e93` with `--keep-vars`. Live mobile Chrome verified `/mantra-library`, the Gayatri deep link, and the counter advancing from 1 / 2 to 2 / 2 above the Jaap dial with audio settings closed. The manual Jaap count stayed at zero. Production health returned 200. The test used disposable browser-local data with API writes blocked.
