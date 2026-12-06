@@ -18,7 +18,7 @@ globalThis.TournamentLocal=(()=>{
  function save(path,body){
   const state=read();checkBaseline();
   let event;if(!path){event={id:crypto.randomUUID(),revision:1,data:TournamentEngine.create(body)};state.events.push(event);}
-  else{event=state.events.find(e=>'/'+e.id===path);if(!event)throw Error('Tournament not found. Refresh and try again.');if(body.revision!==event.revision)throw Error('Tournament changed. Refresh before saving again.');if(body.type==='publish')throw Error('Live sharing is unavailable in this browser-only version.');event.data=TournamentEngine.apply(structuredClone(event.data),body.type,body.input||{});event.revision++;}
+  else{event=state.events.find(e=>'/'+e.id===path);if(!event)throw Error('Tournament not found. Refresh and try again.');if(body.revision!==event.revision)throw Error('Tournament changed. Refresh before saving again.');event.data=TournamentEngine.apply(structuredClone(event.data),body.type,body.input||{});event.revision++;}
   write(state);return output(event);
  }
  function createFromSetup(details,participants){

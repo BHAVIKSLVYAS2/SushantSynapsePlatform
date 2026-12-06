@@ -442,7 +442,7 @@ Read the ledger first when resuming. A feature is only marked verified when the 
 
 ## External scope
 
-Live eCourts synchronization, automated email/SMS/WhatsApp delivery, always-on backend hosting, managed encrypted off-device backups, client portals, e-signatures and payment gateways are not connected. The frontend is hosted on Cloudflare; database-backed apps still use the Windows tunnel backend. No automatic limitation-date or GST computation is performed. The web manifest provides app metadata; no service worker caches confidential records and no offline-editing capability is claimed.
+Live eCourts synchronization, automated email/SMS/WhatsApp delivery, managed encrypted off-device backups and e-signatures are not connected. Production uses Cloudflare Workers and D1 for the managed workspaces, including the minimal read-only Chambers client portal. Local Node mode uses SQLite by default. No automatic limitation-date or GST computation is performed. The web manifest provides app metadata; no service worker caches confidential records and no offline-editing capability is claimed.
 
 Research references used for the original workflow design:
 
@@ -477,21 +477,13 @@ Lossless PNG offers 7016 × 4961 pixels (600 DPI) or 3508 × 2480 (300 DPI), wit
 
 Make 24 at /take-a-break?game=24 is a free daily make-24 puzzle: a deterministic IST challenge, practice puzzles, undo, hints, solution reveal and spoiler-free sharing. Shared date links reopen the same puzzle. Progress is transient tab memory; there are no accounts, stored scores or leaderboard. It makes no API requests and is configured for the existing Cloudflare frontend while the laptop is off; the frontend release is live at https://apps.sushantsynapse.com/take-a-break?game=24. See apps/daily-spark/README.md.
 
-## Decision Wheel
+## Picksy
 
-/picksy is a free, public animated picker for lunch, tasks or names. Enter 2-30 unique options, spin, remove winners for picks without repeats and explicitly share a result. Equal-choice sampling, reduced motion and up to 20 tab-only recent picks are included. No account, API or saved lists; refresh clears your choices/history. Live at https://apps.sushantsynapse.com/decision-wheel through Cloudflare; the wheel works independently of the laptop backend. See apps/decision-wheel/README.md.
+Use `/picksy` to pick from 2–30 unique options. Use `/picksy?mode=teams` to split 2–100 people into 2–20 random teams with sizes differing by at most one. Choices and results stay in the current tab. See the [picker](apps/decision-wheel/README.md) and [team mixer](apps/team-mixer/README.md) guides.
 
 ## Cards in Moment Studio
 
 `/moment-studio/cards` creates greetings, invitations and celebration cards; `?occasion=condolence` or `?occasion=remembrance` opens the memorial section. The same warm workspace presents occasion/language, relevant details, an editable message, optional photo, preview and download. Phones start with the form; optional design, colour and square/vertical size settings stay out of the ordinary creation path. Invitations expose event details; remembrance gatherings are optional. Manually edited wording survives language/occasion/design changes; explicitly replacing a message asks first. PNG/share/copy remain local, branded and validated. No external AI, account, saved card history, upload or delivery is introduced. The retired `/celebration-studio` URL is unavailable. See [Moment Studio](apps/moment-studio/README.md).
-
-## Team Mixer
-
-/team-mixer randomly assigns 2-100 names to 2-20 teams with sizes differing by at most one person. Animated reveal, reduced motion, PNG team-card downloads and explicit list/card sharing are included. It balances headcounts rather than skill. Names/results stay in the current tab; refresh clears custom changes. No login, API or saved teams. Cloudflare laptop-independent serving is configured; see apps/team-mixer/README.md and the functionality ledger for release status.
-
-Team Mixer is live at https://apps.sushantsynapse.com/team-mixer (2026-10-09); production and local verification are recorded in the functionality ledger.
-
-
 
 ## Ritual Assist
 
@@ -502,9 +494,5 @@ The linked `/ritual-assist/calendar` adds a Hindu Panchang remembrance planner: 
 The Vrats & dates view can also make a bilingual, Panchang-inspired PNG card of selected confirmed upcoming dates, ready to download or share from a device.
 
 `/ritual-assist` is a free public Hindu preparation page with 12 English/Hindi guides for Shubh ceremonies and Ashubh mourning/remembrance. Browse suggested steps, puja materials and family-custom notes; tick arranged items, download/copy a checklist, share a guide link or Print / Save PDF. Checks remain in the tab and clear on refresh. Scoped source links and questions for a priest/elder help families confirm their own practice. No muhurat calculation, funeral deadline, booking, payment or saved personal data. See [Ritual Assist](apps/ritual-assist/README.md).
-
-## Moment Studio
-
-Moment Studio combines certificates, personal awards, greetings, invitations, condolences and remembrance cards in one details/preview workspace. It includes four distinct certificate compositions and simple English/Hindi card starters, with local photo support and official Sushant Synapse branding on exports. Existing saved organisation branding is preserved. The current URLs are `/moment-studio` and `/moment-studio/cards`; legacy page URLs are retired. AI services, paid watermark removal and payment providers are not connected. Current implementation and production status are recorded separately in the [functionality ledger](docs/FUNCTIONALITY_LEDGER.md).
 
 Shared footer language: `packages/ui/language.js` remembers English/Hindi in device-local `synapse-language` storage. It translates shared navigation and public homepage copy and synchronizes existing Ritual Assist/DIGITAL SAMAJ selectors. Other app bodies and user-entered artwork/records retain their existing languages; the Hindi footer states this limitation. No external translation service or business persistence is involved.

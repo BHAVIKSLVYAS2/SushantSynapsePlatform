@@ -36,6 +36,25 @@ test('retired financial records survive a full SQLite recovery export without ac
   assert.ok(restored.prepare("SELECT name FROM sqlite_master WHERE name='fund_lens_transactions_user_date'").get());
  }finally{restored?.close();store?.sql.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
+test('legacy BatchFee and Tournament data survive a full SQLite recovery export',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'retired-browser-apps-'));
+ const store=new Store(dir),restored=new DatabaseSync(':memory:');
+ t.after(()=>{restored.close();store.sql.close();fs.rmSync(dir,{recursive:true,force:true});});
+ assert.doesNotMatch(store.exportSql(),/CREATE TABLE[^;]*(?:batchfee_|tournament_lite_)/);
+ for(const file of ['batchfee-lite/database/001-initial.sql','batchfee-lite/database/002-staff.sql','tournament-lite/database/001-initial.sql']){
+  store.sql.exec(fs.readFileSync(path.join(__dirname,'../apps',file),'utf8'));
+ }
+ store.sql.prepare('INSERT INTO users VALUES(?,?,?,?,?,1)').run('owner','Owner','owner@example.test','Owner','hash');
+ store.sql.prepare('INSERT INTO batchfee_staff VALUES(?,?)').run('owner','Manager');
+ store.sql.prepare('INSERT INTO batchfee_workspace VALUES(?,?,?)').run(1,3,'{"name":"Retained academy"}');
+ store.sql.prepare('INSERT INTO batchfee_events(at,actor,action,data) VALUES(?,?,?,?)').run('2026-01-01','owner','profile','{}');
+ store.sql.prepare('INSERT INTO tournament_lite_events VALUES(?,?,?,?,?)').run('cup','owner',2,'legacy-token','{"name":"Retained cup"}');
+ restored.exec(store.exportSql());
+ for(const table of ['batchfee_workspace','batchfee_events','batchfee_staff','tournament_lite_events']){
+  assert.deepEqual(restored.prepare('SELECT * FROM '+table).all(),store.sql.prepare('SELECT * FROM '+table).all());
+ }
+ assert.deepEqual(restored.prepare('PRAGMA foreign_key_check').all(),[]);
+});
 test('fresh workspaces do not create retired app tables or publish retired assets',()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'retired-fresh-'));let store;
  try{store=new Store(dir);assert.equal(store.sql.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'fund_lens_%' OR name LIKE 'news_%'").get().n,0);assert.doesNotMatch(store.exportSql(),/CREATE TABLE[^;]*(?:fund_lens_|news_)/);}

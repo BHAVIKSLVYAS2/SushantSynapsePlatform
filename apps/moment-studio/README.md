@@ -16,7 +16,7 @@ Certificates have four authored A4 landscape designs: Laurel, Nocturne, Summit a
 
 All artwork includes the official same-origin Sushant Synapse logo/name through `branding.mjs`. Exports and certificate printing require the brand logo to load. No external AI service, paid tier, checkout, watermark-removal endpoint, external delivery or verification provider is connected. Card and personal certificate content stays in tab memory and clears on refresh. Explicitly saved organisation branding and the shared theme preference remain browser-local.
 
-The retired `/certificates`, `/celebration-studio` and old asset URLs return 404. Current source lives entirely in `apps/moment-studio/frontend`; the old app workspaces retain compatibility tests and historical documentation. No new API, schema, upload or business persistence is introduced. Implementation, test evidence and production release status are recorded separately in `docs/FUNCTIONALITY_LEDGER.md`.
+The retired `/certificates`, `/celebration-studio` and old asset URLs return 404. The implementation lives in `apps/moment-studio/frontend`. Route coverage is in `tests/moment-studio.test.js` and release evidence is in `docs/FUNCTIONALITY_LEDGER.md`.
 
 Launch refinement (8 November 2026): classic, dark ceremonial and modern certificate
 layouts have clearer two-level headings, fewer repeated seals, a narrower modern

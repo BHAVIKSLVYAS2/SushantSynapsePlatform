@@ -12,7 +12,7 @@ All old server API routes return 410 and old viewer links no longer load events.
 Unified login/data saving will be designed separately across the apps.
 
 See [free-mode architecture and retirement](../../docs/TOURNAMENT_FREE_MODE.md).
-Old backend adapters/schema remain unmounted for recovery compatibility.
+Legacy SQL schemas remain available for recovery of older server records.
 
 Run `node apps/tournament-lite/build.cjs` to refresh the browser rules bundle.
 Run `node --test tests/tournament.test.js tests/tournament-free.test.js` and

@@ -161,7 +161,7 @@ var TournamentEngine = (() => {
         check(!start || !end || end >= start, "End date must follow start");
         const logo = b.logo || "";
         check(typeof logo === "string" && logo.length < 35e4 && (!logo || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(logo)), "Use a small PNG, JPEG or WebP logo");
-        return { name, sport: b.sport, format: b.format, mode: b.mode, venue: text(b.venue || ""), start, end, organizer: text(b.organizer || ""), contact: text(b.contact || "", 80), logo, rules: rules(b.sport, b.rules), expected: integer(b.expected || 8, 2, 64), qualifiers: integer(b.qualifiers || 2, 2, 16), groupCount: integer(b.groupCount || 2, 2, 8), participants: [], matches: [], published: false };
+        return { name, sport: b.sport, format: b.format, mode: b.mode, venue: text(b.venue || ""), start, end, organizer: text(b.organizer || ""), contact: text(b.contact || "", 80), logo, rules: rules(b.sport, b.rules), expected: integer(b.expected || 8, 2, 64), qualifiers: integer(b.qualifiers || 2, 2, 16), groupCount: integer(b.groupCount || 2, 2, 8), participants: [], matches: [] };
       }
       function shuffle(a) {
         for (let i = a.length - 1; i > 0; i--) {
@@ -354,9 +354,6 @@ var TournamentEngine = (() => {
         } else if (type === "details") {
           const details = create({ ...t, ...Object.fromEntries(["name", "venue", "start", "end", "organizer", "contact"].map((key) => [key, b[key]])) });
           for (const key of ["name", "venue", "start", "end", "organizer", "contact"]) t[key] = details[key];
-        } else if (type === "publish") {
-          check(typeof b.published === "boolean", "Invalid publication state");
-          t.published = b.published;
         } else throw Error("Unknown command");
         return t;
       }
@@ -369,76 +366,7 @@ var TournamentEngine = (() => {
         v.status = complete ? "Completed" : t.matches.some((x) => x.result && !x.result.bye || x.status === "live") ? "Active" : "Upcoming";
         return v;
       }
-      function restoreEvent(event) {
-        const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-        const valid = (condition) => check(condition, "Invalid tournament backup.");
-        valid(idPattern.test(event?.id) && Number.isSafeInteger(event.revision) && event.revision > 0);
-        const data = event.data, t = create(data);
-        valid(Array.isArray(data.participants) && data.participants.length <= 64 && Array.isArray(data.matches) && data.matches.length <= 2048);
-        apply(t, "participants", data);
-        const players = /* @__PURE__ */ new Set();
-        for (const [index, player] of t.participants.entries()) {
-          player.id = data.participants[index].id;
-          valid(idPattern.test(player.id) && !players.has(player.id));
-          players.add(player.id);
-        }
-        if (data.groups !== void 0) {
-          valid(t.format === "Group Stage + Knockout" && data.groups && typeof data.groups === "object" && !Array.isArray(data.groups));
-          const groups = Object.entries(data.groups), assigned = /* @__PURE__ */ new Set();
-          valid(groups.length === t.groupCount);
-          t.groups = {};
-          for (const [group, members] of groups) {
-            valid(/^[A-H]$/.test(group) && Array.isArray(members) && members.length >= 2 && members.length <= 64);
-            for (const id of members) {
-              valid(players.has(id) && !assigned.has(id));
-              assigned.add(id);
-            }
-            t.groups[group] = members;
-          }
-          valid(assigned.size === players.size);
-        }
-        if (data.qualified !== void 0) {
-          valid(t.format.includes("+") && Array.isArray(data.qualified) && data.qualified.length === t.qualifiers && new Set(data.qualified).size === t.qualifiers && data.qualified.every((id) => players.has(id)));
-          t.qualified = data.qualified;
-        }
-        const fixtures = /* @__PURE__ */ new Map();
-        for (const entry of data.matches) {
-          const { id, stage, round, a, b, group, sources, status, when, location, duration } = entry;
-          valid(idPattern.test(id) && !fixtures.has(id) && ["league", "knockout"].includes(stage) && Number.isInteger(round) && round >= 1 && round <= 64);
-          valid((a === null || players.has(a)) && (b === null || players.has(b)) && (!a || a !== b));
-          if (stage === "league") {
-            valid(t.format !== "Knockout" && a && b && sources === null && (t.groups ? t.groups[group]?.includes(a) && t.groups[group].includes(b) : group === ""));
-          } else {
-            valid(group === "" && t.format !== "League / Round Robin");
-            if (sources === null) valid(round === 1 && (a || b));
-            else {
-              valid(Array.isArray(sources) && sources.length === 2 && sources[0] !== sources[1]);
-              for (const [index, side] of [a, b].entries()) {
-                const source = fixtures.get(sources[index]);
-                valid(source?.stage === "knockout" && source.round === round - 1 && (source.result?.winner || null) === side);
-              }
-            }
-          }
-          valid(["upcoming", "live", "completed"].includes(status) && typeof when === "string");
-          if (when) valid(/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(when) && date(when.slice(0, 10)));
-          const match = { id, stage, round, a, b, group, sources, status, when, location: text(location), result: null };
-          if (duration !== void 0) match.duration = integer(duration, 5, 480);
-          if (entry.result?.bye === true) {
-            valid(stage === "knockout" && sources === null && (!a || !b));
-            match.result = { winner: a || b, bye: true };
-          } else if (entry.result) match.result = score(t, match, entry.result);
-          if (entry.score) {
-            valid(!match.result && status === "live");
-            match.score = score(t, match, entry.score, true);
-            valid(!match.score.winner);
-          }
-          valid(status === "completed" === !!match.result);
-          fixtures.set(id, match);
-          t.matches.push(match);
-        }
-        return { id: event.id, revision: event.revision, data: t };
-      }
-      module.exports = { create, apply, view, standings, formats, restoreEvent };
+      module.exports = { create, apply, view };
     }
   });
   return require_tournament_engine();

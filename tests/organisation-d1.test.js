@@ -155,7 +155,7 @@ test('production D1 organisations enforce provisioning, atomic capacity, tenant 
    await page.getByRole('button',{name:'+ Create Tournament',exact:true}).click();
    await page.getByLabel('Tournament name',{exact:true}).fill('Browser organisation Cup');await page.getByLabel('Sport',{exact:true}).selectOption('Chess');await page.getByRole('button',{name:'Save',exact:true}).click();
    await expect(page.getByRole('heading',{name:'Browser organisation Cup',exact:true})).toBeVisible();
-   await page.getByRole('button',{name:'Add / edit participants',exact:true}).click();await page.getByLabel('Participant entries').fill('First player\nSecond player');await page.getByRole('button',{name:'Save',exact:true}).click();
+   await page.getByRole('button',{name:'Add / edit participants',exact:true}).click();await page.getByText('Paste multiple entries',{exact:true}).click();await page.getByLabel('Participant entries').fill('First player\nSecond player');await page.getByRole('button',{name:'Save',exact:true}).click();
    await page.getByRole('button',{name:'Fixtures',exact:true}).click();await page.getByRole('button',{name:'Generate Fixtures',exact:true}).click();
    await expect(page.getByRole('button',{name:'Enter result',exact:true})).toBeVisible();
    await expect(page.getByRole('button',{name:'Share tournament',exact:true})).toHaveCount(0);await page.reload();await expect(page.getByRole('heading',{name:'Browser organisation Cup',exact:true})).toBeVisible();

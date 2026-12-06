@@ -13,7 +13,6 @@ export function mountRatnaReader(host,language='en'){
  function save(){return writePreference('ratna-v1',{gem:gem?.id||null,position,counts});}
  function changed(){section.dispatchEvent(new CustomEvent('japseva-chapter-change',{bubbles:true}));}
  function button(text,action){const b=el('button',text);b.type='button';b.onclick=action;return b;}
- function block(title,value,parent=content){parent.append(el('h4',title),el('p',value));}
  function mantra(parent){
   const m=grahaMantra(gem);
   if(learning){

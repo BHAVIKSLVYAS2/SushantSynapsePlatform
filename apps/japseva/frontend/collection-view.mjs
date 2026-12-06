@@ -9,7 +9,6 @@ import {mountChapterReader} from './chapter-reader.mjs';
 import {mountRatnaReader} from './ratna-reader.mjs';
 import {mountBookReader} from './book-reader-shell.mjs';
 import {pujaSources} from './puja-text.mjs';
-import {romanize,gujaratiScript} from './script-aids.mjs';
 import {renderStudyPassage} from './study-passage.mjs';
 import {mountConnectedReader} from './connected-reader.mjs';
 const sameText=(a,b)=>String(a||'').normalize('NFC').replace(/[\s|\u00b7\u0964\u0965.,]+/gu,'')===String(b||'').normalize('NFC').replace(/[\s|\u00b7\u0964\u0965.,]+/gu,'');
@@ -31,7 +30,6 @@ const audioControls={en:'Audio controls',hi:'ऑडियो नियंत्�
 const excerptControls={en:'Excerpt audio controls',hi:'अंश के ऑडियो नियंत्रण',gu:'અંશના ઑડિયો નિયંત્રણો'};
 const excerptPlayback={en:['Play excerpt','Pause excerpt'],hi:['अंश चलाएँ','अंश रोकें'],gu:['અંશ વગાડો','અંશ થોભાવો']};
 const playbackCopy={en:['Play audio','Pause audio','Audio could not play.'],hi:['ऑडियो चलाएँ','ऑडियो रोकें','ऑडियो नहीं चल सका।'],gu:['ઑડિયો વગાડો','ઑડિયો થોભાવો','ઑડિયો વગાડી શકાયો નથી.']};
-const rudramTitle={en:'Shri Rudram',hi:'श्री रुद्रम्',gu:'શ્રી રુદ્રમ્'};
 const indexCopy={en:{title:'मन्त्र ग्रन्थ',search:'Search mantras',sections:'sections',anuvakas:'anuvakas'},hi:{title:'मन्त्र ग्रन्थ',search:'मंत्र खोजें',sections:'खंड',anuvakas:'अनुवाक'},gu:{title:'मन्त्र ग्रन्थ',search:'મંત્ર શોધો',sections:'ખંડ',anuvakas:'અનુવાક'}};
 const modeCopy={en:{recite:'Recite',learn:'Learn',label:'Show meaning and reading help'},hi:{recite:'पाठ',learn:'अर्थ सहित',label:'अर्थ और पठन सहायता दिखाएँ'},gu:{recite:'પાઠ',learn:'અર્થ સાથે',label:'અર્થ અને વાંચન સહાય બતાવો'}};
 const libraryCopy={

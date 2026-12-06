@@ -4,7 +4,6 @@ const sports=['Cricket','Badminton','Table Tennis','Pickleball','Chess','Carrom'
 let tournaments=[],current=null,tab='Fixtures',filter='all',busy=false;const readonly=false;
 function theme(explicit=false){const v=$('#theme').value;SynapseTheme.write(v,explicit);document.documentElement.dataset.theme=v==='deep'?'dark':v;}
 $('#theme').value=SynapseTheme.preference();$('#theme').onchange=()=>theme(true);theme();
-const workspaceReadOnly=false;
 async function api(path='',body){return body?TournamentLocal.save(path,body):TournamentLocal.load();}
 let noticeTimer;
 function notice(message){clearTimeout(noticeTimer);$('#notice').textContent=message;noticeTimer=setTimeout(()=>$('#notice').textContent='',6000);}
@@ -12,7 +11,7 @@ let workspaceLoaded=false,initialTournamentRoute=true;
 function restoreInitialRoute(){workspaceLoaded=true;if(initialTournamentRoute){tournamentRoute();initialTournamentRoute=false;}}
 async function load(){try{const data=await api();tournaments=data.tournaments;if(current)current=tournaments.find(t=>t.id===current.id)||null;restoreInitialRoute();render();}catch(e){$('#app').innerHTML='<section class="card"><h1>Tournaments could not be loaded</h1><p>'+esc(e.message)+'</p>'+button('Try again','refresh')+'</section>';}}
 function name(id){return current.participants.find(p=>p.id===id)?.name||'To be decided';}
-function button(label,action,id='',primary=false){const write=['create','details','publish','participants','generate','qualification','result','schedule'].includes(action);return `<button type="button" ${primary?'class="primary"':''} ${write&&workspaceReadOnly?'disabled title="Read-only licence"':''} data-action="${action}" data-id="${esc(id)}">${label}</button>`;}
+function button(label,action,id='',primary=false){return `<button type="button" ${primary?'class="primary"':''} data-action="${action}" data-id="${esc(id)}">${label}</button>`;}
 function tournamentRoute(update=false){const route=new URLSearchParams(location.hash.slice(1));if(update){const next=new URLSearchParams();if(current&&!readonly){next.set('tournament',current.id);next.set('tab',tab);}else if(readonly)next.set('tab',tab);const hash=next.size?'#'+next:'';if(hash!==location.hash)history.pushState(history.state,'',location.pathname+location.search+hash);}else{if(!readonly)current=tournaments.find(t=>t.id===route.get('tournament'))||null;const next=route.get('tab');tab=['Fixtures','Participants','Standings','Bracket','Rules'].includes(next)?next:'Fixtures';}}
 addEventListener('hashchange',()=>{if(!workspaceLoaded||location.hash==='#main')return;tournamentRoute();$('#dialog').close();render();});
 function render(){const app=$('#app');if(!current){

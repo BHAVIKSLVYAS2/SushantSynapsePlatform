@@ -11,9 +11,8 @@ an older organisation backup into an empty workspace, validates every event,
 and prevents conflicting history from replacing newer records. Browser records
 have no cloud sync or account dependency.
 
-Node and Workers retire all old BatchFee server routes with HTTP 410. The SQL
-cleanup file is an explicitly authorised, one-time production data-retirement
-tool and is never run automatically.
+Node and Workers return HTTP 410 for the retired BatchFee APIs. The one-time
+production data retirement is recorded in the functionality ledger history.
 
 Entities: academy, batches, students, enrolments, immutable fee obligations, payments, allocation entries, reversals, expenses, editable reminder templates. Family membership is explicit, never inferred from names.
 

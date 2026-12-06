@@ -1,5 +1,4 @@
 import {kundliInterfaceCopy} from './kundli-interface-copy.mjs';
-import {resultSections} from './kundli-journey-copy.mjs';
 import {chartViewModel,northCells,southCells} from './chart-model.mjs';
 import {locale,signName,bodyName} from './locale.mjs';
 import {nakshatraName} from './display-text.mjs';

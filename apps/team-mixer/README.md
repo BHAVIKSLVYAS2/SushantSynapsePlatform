@@ -1,6 +1,6 @@
 ﻿# Team Mixer
 
-A free public tool at `/team-mixer`: enter 2–100 unique names (up to 60 Unicode characters each), choose 2–20 teams, optionally name the activity, and mix. At least one person per team is required. Fictional sample names are shown initially and can be restored explicitly.
+Open Picksy's Make teams mode at `/picksy?mode=teams`. Enter 2–100 unique names (up to 60 Unicode characters each), choose 2–20 teams, optionally name the activity, and mix. At least one person per team is required. Fictional sample names are shown initially and can be restored explicitly.
 
 Rejection-sampled browser cryptographic randomness drives Fisher–Yates shuffles of participant names and team allocation order. Each participant appears exactly once; team sizes differ by at most one. Shuffling allocation order randomizes which team labels get an extra member. The app balances headcounts, not skill, experience, gender or other attributes. No remote randomness service or API is used.
 

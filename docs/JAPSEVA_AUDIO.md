@@ -37,7 +37,10 @@ PCM frame in order. Sanskrit pronunciation has not been independently reviewed.
 | Chatushloki Gita | `reading-gita-four` | 77.6471–122.9042 |
 | Chatushloki Bhagavata | `reading-bhagavata-four` | 122.9042–168.9600 |
 
-## Additional recordings verified 14 November 2026
+## Historical Wikimedia recordings verified 14 November 2026
+
+The provenance below documents the earlier Wikimedia audio. Current playback
+uses the batch recordings listed above and in the library's recording registry.
 
 Wikimedia Commons imageinfo/extmetadata was checked directly. Original file size,
 SHA-1, creator, description and explicit licence were verified before adding local

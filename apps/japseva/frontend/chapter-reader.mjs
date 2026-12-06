@@ -13,7 +13,6 @@ const copy={
  gu:{chapter:'અનુવાક',previous:'પાછલો',next:'આગલો',script:'વાંચનની લિપિ',hi:'સંસ્કૃત',en:'રોમન',gu:'ગુજરાતી',meaning:'અર્થ · સારાંશ',namakam:'નમકમ્',chamakam:'ચમકમ્',source:'અનુવાકનો સ્રોત',note:'સ્વરચિહ્નો વગરની વાંચન સહાય. વૈદિક સ્વર પ્રશિક્ષિત શિક્ષક પાસેથી શીખો. અનુવાક વાંચવાથી જપ ગણતરી વધતી નથી.'}
 };
 const summaryCopy={en:'Chapter summary · full translation pending',hi:'खंड का सारांश · पूरा अनुवाद अभी उपलब्ध नहीं',gu:'ખંડનો સારાંશ · સંપૂર્ણ અનુવાદ હજી ઉપલબ્ધ નથી'};
-const aidCopy={en:'Approximate Roman reading aid',hi:'अनुमानित रोमन पठन सहायता',gu:'અંદાજિત રોમન વાંચન સહાય'};
 const el=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
 export function mountChapterReader(host,mantra,language='en',{compact=false}={}){
  const restored=saved(mantra.id);let lang=copy[language]?language:'en',position=positions.get(mantra.id)??restored.position??0;

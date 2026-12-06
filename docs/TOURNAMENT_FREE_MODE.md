@@ -22,17 +22,15 @@ Node and Workers return 410 for every `/api/tournament-lite` route. Workers do s
 before opening D1. Node no longer mounts/initialises the Tournament database
 adapter. Organisation account/admin assignment lists omit Tournament; public
 catalogue and platform-launch preferences continue using the common registry.
-Historical adapters and SQL schema remain for old recovery compatibility, but are
-not mounted. Do not reuse them to reopen old unauthenticated APIs.
+Legacy SQL schemas remain available for recovery of older server records.
+The retired server handlers have been removed.
 
-`apps/tournament-lite/database/retire-live-data.sql` is a one-time production
-cleanup, not a startup migration. It deletes events, ownership and only
-Tournament-specific assignments/licences/legacy app-access rows. Shared tables,
-accounts, memberships, other apps, audit history and older backups are preserved.
-Empty historical tables remain to avoid breaking schema/recovery compatibility.
-Do not repeat the old organisation cutover or this cleanup during deployment.
+The one-time production cleanup removed Tournament events, ownership,
+assignments, licences and legacy access rows. Shared records and recovery
+backups were preserved. The functionality ledger history records the verified
+execution. Historical schema remains available for recovery.
 
-Verification: 10 existing sport/engine/legacy-adapter unit checks, four new free
+Original free-mode verification: 10 sport/engine/legacy-adapter unit checks, four free
 mode checks (all six sports/four formats, no-D1 retired APIs, no workspace roles,
 scoped one-time SQL deletion),
 and five real Chrome workflows pass. Chrome covers no-login home entry, scoring,
