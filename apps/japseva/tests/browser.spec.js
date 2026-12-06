@@ -269,7 +269,7 @@ test('shared themes match Hisabio and all practice/learning layouts fit the plat
 });
 test.beforeAll(async()=>{if(base)return;dir=fs.mkdtempSync(path.join(os.tmpdir(),'japseva-browser-'));child=spawn(process.execPath,['server/index.js'],{env:{...process.env,DATABASE_PROVIDER:'sqlite',NODE_ENV:'test',PORT:'0',DATA_DIR:dir,SETUP_TOKEN:''},stdio:['ignore','pipe','pipe'],windowsHide:true});await new Promise((resolve,reject)=>{let out='';const timer=setTimeout(()=>reject(Error('Startup timeout')),20000);child.stdout.on('data',data=>{out+=data;const m=out.match(/localhost:(\d+)/);if(m){base='http://127.0.0.1:'+m[1];clearTimeout(timer);resolve();}});child.once('error',reject);});});
 test.afterAll(async()=>{if(child?.exitCode===null)await new Promise(r=>{child.once('exit',r);child.kill();});if(dir){const resolved=fs.realpathSync(dir);if(!resolved.startsWith(fs.realpathSync(os.tmpdir())+path.sep))throw Error('Unsafe fixture cleanup');fs.rmSync(resolved,{recursive:true,force:true});}});
-async function create(page,target=108){await page.goto(base+'/japseva');await expect(page.locator('#workspace')).toBeVisible();await page.locator('[data-tab=new]').click();if(await page.locator('#client-create').getAttribute('open')===null)await page.locator('#client-create summary').click();await page.locator('#client-form [name=name]').fill('Meera Shah');await page.locator('#client-form button').click();await expect(page.locator('#sankalp-form [name=clientId]')).toContainText('Meera Shah');await page.locator('[name=practitioner]').fill('Test Practitioner');await page.locator('[name=target]').fill(String(target));await page.locator('#sankalp-form button').click();await expect(page.locator('.practice-card')).toHaveCount(1);}
+async function create(page,target=108){await page.goto(base+'/japseva');await expect(page.locator('#workspace')).toBeVisible();await page.locator('[data-tab=new]').click();if(await page.locator('#client-create').getAttribute('open')===null)await page.locator('#client-create summary').click();await page.locator('#client-form [name=name]').fill('Meera Shah');await page.locator('#client-form button').click();await expect(page.locator('#sankalp-recipient')).toContainText('Meera Shah');await page.locator('[name=practitioner]').fill('Test Practitioner');await page.locator('[name=target]').fill(String(target));await page.locator('#sankalp-form button').click();await expect(page.locator('.practice-card')).toHaveCount(1);}
 test('practice repeat audio survives counting and language changes without altering japa eligibility',async({page})=>{
  await page.setViewportSize({width:390,height:844});await create(page,1080);
  const panel=page.locator('#practice-audio'),audio=panel.locator('audio');await expect(audio).toHaveCount(1);await expect(page.locator('audio')).toHaveCount(1);
@@ -284,6 +284,32 @@ test('practice repeat audio survives counting and language changes without alter
  await expect(panel.locator('output')).toHaveText('2 / 2 audio plays',{timeout:30000});expect(await audio.evaluate(a=>a.paused)).toBe(true);await expect(page.locator('.practice-dial .count')).toHaveText('1 / 1,080');await expect(page.locator('#certificate')).toBeHidden();
  await panel.locator('.practice-audio-settings>summary').click();await panel.getByLabel('Audio repeat target').fill('3');await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect.poll(()=>audio.evaluate(a=>!a.paused)).toBe(true);
  await page.locator('[data-tab=history]').click();expect(await page.evaluate(()=>window.practicePlayer.paused)).toBe(true);await expect(page.locator('#library audio')).toHaveCount(0);await expect(panel).toBeHidden();
+});
+test('adding a client keeps the recipient in place and selects the saved client',async({page})=>{
+ await page.setViewportSize({width:320,height:844});
+ await page.goto(base+'/japseva');
+ await page.locator('[data-tab=new]').click();
+ const recipient=page.locator('#sankalp-recipient'),toggle=page.locator('#client-create summary'),client=page.locator('#client-form');
+ await expect(recipient.locator('option:checked')).toHaveText('For myself');
+ const position=()=>recipient.evaluate(element=>({top:element.getBoundingClientRect().top+scrollY,width:element.getBoundingClientRect().width}));
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  const closed=await position();
+  await toggle.click();
+  await expect(client).toBeVisible();
+  expect(await position()).toEqual(closed);
+  expect(await client.evaluate(form=>form.getBoundingClientRect().top>document.querySelector('#sankalp-recipient').getBoundingClientRect().bottom)).toBe(true);
+  await toggle.click();
+ }
+ await page.locator('[name=practitioner]').fill('Test Practitioner');
+ await toggle.click();
+ await client.locator('[name=name]').fill('Sample Client');
+ await client.getByRole('button',{name:'Save client'}).click();
+ await expect(client).toBeHidden();
+ await expect(recipient).toBeFocused();
+ await expect(recipient.locator('option:checked')).toHaveText('Sample Client');
+ await expect(page.locator('[name=practitioner]')).toHaveValue('Test Practitioner');
+ expect(await page.locator('#sankalp-form').evaluate(form=>new FormData(form).get('clientId'))).toBe(await recipient.inputValue());
 });
 test('separate request, ongoing and history views remain usable on phones with reduced motion',async({page})=>{
  await page.setViewportSize({width:320,height:740});await page.emulateMedia({reducedMotion:'reduce'});await create(page,1);

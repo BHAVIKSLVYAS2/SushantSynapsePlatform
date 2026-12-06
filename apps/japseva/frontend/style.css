@@ -295,14 +295,20 @@ body.has-platform-shell[data-ui-app=japseva] #practice-back,body.has-platform-sh
 #main .ratna-counter output{font-size:1.5em;min-width:3ch}
 #main .ratna-fields{display:grid;gap:12px}
 #main .ratna-fields input{max-width:100%;min-width:0}
-#main #setup .setup-grid{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:14px 10px}
-#main #sankalp-form{display:contents}
-#main #sankalp-form>*{grid-column:1/-1}
-#main #sankalp-form>label:first-of-type{grid-column:1;grid-row:1}
-#main #client-create{grid-column:2;grid-row:1;align-self:end;margin:0;padding:0;border:0}
-#main #client-create>summary{min-height:44px;align-content:center}
-#main #client-create[open]{grid-column:1/-1;grid-row:auto;order:-1}
-#main .setup-grid:has(#client-create[open]) #sankalp-form>label:first-of-type{grid-column:1/-1;grid-row:auto}
+#main #setup .setup-grid{gap:8px}
+#main #setup .sankalp-recipient{min-width:0;margin:0}
+#main #sankalp-recipient{min-width:0}
+#main #client-create{margin:0;padding:0;border:1px solid transparent}
+#main #client-create[open]{border-color:var(--ui-edge);background:var(--ui-soft)}
+#main #client-create>summary{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;border:0;color:var(--ui-accent)}
+#main #client-create>summary::after{display:none}
+#main #client-create>summary::-webkit-details-marker{display:none}
+#main #client-create[open]>summary span{transform:rotate(45deg)}
+#main #client-form{display:grid;gap:10px;padding:0 12px 12px}
+#main #client-form label{margin:0}
+#main #client-form input{font-size:16px}
+#main #client-form button{justify-self:start}
+#main #sankalp-form>label:first-of-type{margin-top:6px}
 
 #main .practice-entry-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #main :is(#resume-practice,.tabs button.start-sankalp){background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on-accent)}
