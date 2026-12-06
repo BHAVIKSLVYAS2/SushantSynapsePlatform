@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/shared/platform-header.css">
   <link rel="stylesheet" href="/support.css">
   <script src="/shared/theme.js?v=20261106-three-theme" defer></script>
-  <script src="/support.js?v=20261206-support-contact-copy" type="module"></script>
+  <script src="/support.js?v=20261206-support-preview" type="module"></script>
   <link rel="stylesheet" href="/shared/legal-footer.css?v=20261010-language">
   <link rel="stylesheet" href="/shared/whatsapp.css?v=20261010-contact-direct">
   <script type="module" src="/shared/whatsapp.js?v=20261010-contact-direct"></script>
@@ -30,21 +30,23 @@
       <div class="support-hero-copy">
         <h1>Help us keep good tools free<span aria-hidden="true">.</span></h1>
       </div>
-      <svg class="support-cup" viewBox="0 0 160 140" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="support-cup" viewBox="0 0 160 140" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M44 57h65v33a32 32 0 0 1-65 0V57Z"></path><path d="M109 64h10a16 16 0 0 1 0 32h-11M31 119h91"></path><path d="M60 39c-12-12 12-15 0-27M80 39c-12-12 12-15 0-27M100 39c-12-12 12-15 0-27"></path>
       </svg>
     </section>
     <div class="support-layout">
       <section id="contribute" class="support-card" aria-labelledby="contribute-title">
         <h2 id="contribute-title">One-time contribution</h2>
-        <div id="treats" class="treat-grid" aria-label="Contribution amount" hidden></div>
+        <div id="treats" class="treat-grid" aria-label="Contribution amount"></div>
         <p id="availability" role="status">Enable JavaScript to check support availability.</p>
         <noscript><p>Enable JavaScript to check verified payment details and choose a contribution.</p></noscript>
         <section id="payment" class="payment" aria-label="Payment details" hidden>
-          <div class="qr-frame"><img id="qr" alt="" width="240" height="240" hidden><p id="qr-status" role="status"></p></div>
           <div class="payment-copy">
-            <span class="eyebrow">YOUR CHOSEN CONTRIBUTION</span><h3 id="amount"></h3>
+            <h3 id="amount"></h3>
             <p id="recipient"></p><p id="details"></p>
+          </div>
+          <div class="qr-frame"><img id="qr" alt="" width="240" height="240" hidden><p id="qr-status" role="status"></p></div>
+          <div class="payment-actions">
             <a id="pay" class="primary">Open payment app ↗</a>
             <button id="copy" class="secondary" type="button">Copy payment details</button>
             <label id="manual-copy" hidden>Copy these details<input id="copy-value" readonly></label>

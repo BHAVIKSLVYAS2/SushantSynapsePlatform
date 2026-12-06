@@ -1,85 +1,209 @@
-/* Support page: a small thank-you, with payment details only when configured. */
-body[data-ui-app=portal] .support-page{max-width:1040px;margin:0 auto;padding:0 24px;color:var(--ui-text)}
-.support-page .support-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:52px 0 32px;animation:none}
-.support-page .support-hero .eyebrow{color:var(--ui-accent);letter-spacing:.14em;font-size:10px}
-.support-page .support-hero h1{font:600 clamp(34px,5.5vw,58px)/1.1 Georgia,serif;letter-spacing:-1.8px;margin:14px 0 16px}
-.support-page .support-hero h1 span{color:var(--ui-accent)}
-.support-page .support-hero p{max-width:48ch;margin:0;color:var(--ui-muted);font-size:15px}
-.support-cup{width:132px;height:120px;flex-shrink:0;color:var(--ui-accent);transform:rotate(-8deg)}
-.support-page .support-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
-.support-page :is(#contribute,#share){scroll-margin-top:90px}
-body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){padding:28px;border:1px solid var(--ui-edge);border-radius:24px;background:var(--ui-solid);box-shadow:none;animation:none}
-.support-page :is(.support-card,.support-partner)>.eyebrow{font-size:10px;letter-spacing:.13em;color:var(--ui-accent)}
-.support-page :is(.support-card,.support-partner) h2{font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.8px;margin:0 0 12px}
-.support-page .intro{font-size:13px;color:var(--ui-muted);margin:0 0 22px}
-.support-page .treat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.support-page .treat{display:grid;grid-template-columns:38px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 9px;text-align:left;align-items:center;min-width:0;min-height:88px;padding:14px 12px;border:1px solid var(--ui-edge);border-radius:16px;background:var(--ui-bg);color:var(--ui-text);cursor:pointer}
-.support-page .treat[aria-pressed=true]{border-color:var(--ui-accent);background:var(--ui-soft);box-shadow:inset 0 0 0 1px var(--ui-accent)}
-.support-page .treat:hover{border-color:var(--ui-accent)}
-.support-page .treat:focus-visible{outline:3px solid var(--ui-accent);outline-offset:3px}
-.support-page .treat-icon{grid-column:1;grid-row:1/3;display:grid;place-items:center;font-size:24px;width:38px;height:42px;background:var(--ui-solid);border-radius:12px}
-.support-page .treat b{grid-column:2;grid-row:1;font-size:13px}
-.support-page .treat strong{grid-column:3;grid-row:1;font-size:13px;color:var(--ui-accent)}
-.support-page .treat small{grid-column:2/4;grid-row:2;color:var(--ui-muted);font-size:10px;line-height:1.5}
-.support-page #availability{padding:12px 14px;margin:14px 0 0;border:1px dashed var(--ui-edge);border-radius:12px;font-size:13px;color:var(--ui-muted);line-height:1.6}
-.support-page .support-partner>p{font-size:14px;color:var(--ui-muted);margin:18px 0}
-.support-page .secondary{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
-.support-page .support-promise{font-size:12px;color:var(--ui-muted);text-align:center;margin:24px 0 32px}
-.support-page .support-contact{margin-top:16px;border-top:1px solid var(--ui-edge);border-bottom:1px solid var(--ui-edge);padding:4px 0}
-.support-page summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-size:13px;color:var(--ui-muted)}
-.support-page .support-contact .whatsapp-panel{margin:16px 0;border:0;background:var(--ui-solid)}
-.support-page .payment{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;border-top:1px solid var(--ui-edge);padding-top:24px;margin-top:24px}
-.support-page .qr-frame{background:var(--qr-paper,#fff);color:var(--qr-ink,#000);padding:10px;border-radius:14px;align-self:start}
-.support-page .qr-frame img{display:block;width:100%;height:auto}
-.support-page .payment-copy h3{font-size:28px;margin:10px 0}
-.support-page .payment-copy p{font-size:12px;margin-bottom:12px;overflow-wrap:anywhere}
-.support-page .payment-copy :is(.primary,.secondary){display:inline-flex;align-items:center;margin:6px 0;padding:12px;max-width:100%;min-height:44px;font-size:12px}
-.support-page .payment .fine{grid-column:1/-1;margin:0}
-.support-page .fine{font-size:12px;color:var(--ui-muted);line-height:1.65}
-.support-page #owner-panel{margin-top:20px;border:1px solid var(--ui-edge);padding:16px 20px;border-radius:16px}
-.support-page #support-settings{max-width:600px;margin-top:20px}
-.support-page .enabled{display:flex;gap:10px;align-items:center}
-.support-page .enabled input{width:auto}
-.support-page :is(#status,#owner-status){font-size:13px;margin-top:14px}
-.support-page #status:empty{margin:0}
-.support-page>footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--ui-muted);padding:28px 0}
-.support-page [hidden]{display:none!important}
-@media(max-width:760px){.support-page .support-layout{grid-template-columns:1fr}.support-cup{width:90px;height:90px}.support-page .support-hero{padding-top:32px}.support-page .support-partner h2 br{display:none}}
-@media(max-width:480px){body[data-ui-app=portal] .support-page{padding:0 16px}.support-cup{display:none}.support-page .support-hero h1{font-size:38px}body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){padding:20px}.support-page .treat{grid-template-columns:30px minmax(0,1fr);padding:12px 10px;gap:5px 7px}.support-page .treat-icon{width:30px;font-size:21px;grid-row:1/3}.support-page .treat b{grid-column:2;font-size:12px}.support-page .treat strong{grid-column:2;grid-row:2;font-size:12px}.support-page .treat small{grid-column:1/-1;grid-row:3}.support-page .payment{grid-template-columns:1fr}.support-page .qr-frame{max-width:240px;margin:auto}.support-page .support-promise{line-height:1.8}}
-@media print{.support-page .support-contact,.support-page #owner-panel{display:none}}
+/* Support keeps its accents local so the platform header and footer follow the shared theme. */
+body[data-ui-app=portal] .support-page {
+  --support-hero: #233ba9;
+  --support-hero-ink: #fff;
+  --support-sticker: #ffd88a;
+  --support-sticker-ink: #231f48;
+  --support-channel: color-mix(in srgb, #a995ff 14%, var(--ui-solid));
+  box-sizing: border-box;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding: 0 16px 24px;
+  color: var(--ui-text);
+}
+:is([data-theme=dark], [data-theme=deep]) body[data-ui-app=portal] .support-page {
+  --support-hero: #263b9d;
+  --support-channel: color-mix(in srgb, #a995ff 16%, var(--ui-solid));
+}
 
-.support-page .support-hero{position:relative;overflow:hidden;margin:20px 0 16px;padding:28px 32px;border:1px solid var(--ui-edge);border-radius:24px;background:var(--ui-soft)}
-.support-page .support-hero-copy{position:relative;z-index:1;max-width:690px}
-.support-page .support-hero .eyebrow{margin-bottom:15px}
-.support-page .support-hero h1{max-width:20ch;margin:0;font-size:clamp(32px,4.8vw,54px);line-height:1.08;letter-spacing:-1.5px}
-.support-page .support-hero>div>p{max-width:55ch;font-size:16px;line-height:1.75}
-.support-page .support-promises{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:22px 0 0;list-style:none}
-.support-page .support-promises li{color:var(--ui-muted);font-size:11px}
-.support-page .support-promises li::before{content:"✓";margin-right:7px;color:var(--ui-accent);font-weight:700}
-.support-page .support-cup{width:142px;height:142px;padding:20px;border:1px solid var(--ui-edge);border-radius:42%;background:var(--ui-solid);transform:rotate(7deg)}
-.support-page .support-card{border-color:var(--ui-accent)}
-.support-page .support-card .intro{max-width:42ch;line-height:1.7}
-.support-page .treat-grid{gap:12px}
-.support-page .treat{min-height:98px;transition:border-color .16s ease,transform .16s ease}
-.support-page .treat:hover{transform:translateY(-2px)}
-.support-page .treat small{grid-column:2/4;grid-row:2;display:block;color:var(--ui-muted);font-size:11px;line-height:1.45}
-.support-page .support-purpose{margin:16px 0 24px;line-height:1.8}
-.support-page .support-channel-icon{display:grid;place-items:center;width:52px;height:36px;margin-bottom:14px;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft);color:var(--ui-accent)}
-.support-page .support-channel-icon::before{content:"";border-block:7px solid transparent;border-inline-start:11px solid currentColor}
-.support-page .support-channel p{margin:0;color:var(--ui-muted);font-size:14px;line-height:1.5}
-.support-page .support-channel .primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:14px;padding:10px 14px}
-.support-page .support-promise{padding:15px;border:1px solid var(--ui-edge);border-radius:14px;background:var(--ui-soft);font-size:12px}
-@media(max-width:760px){
-  .support-page .support-hero{padding:24px}
-  .support-page .support-cup{width:104px;height:104px;padding:14px}
+body[data-ui-app=portal] .support-page .support-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  margin: 16px 0 12px;
+  padding: 22px 16px;
+  border: 1px solid var(--support-hero);
+  border-radius: 20px;
+  background: var(--support-hero);
+  color: var(--support-hero-ink);
+  animation: none;
 }
-@media(max-width:480px){
-  .support-page .support-hero{margin:12px 0;padding:18px;border-radius:20px}
-  .support-page .support-hero h1{font-size:clamp(29px,8.5vw,36px);letter-spacing:-1px}
-  .support-page .support-hero>div>p{font-size:14px}
-  .support-page .support-promises{gap:7px 14px}
-  .support-page .support-promises li{font-size:10px}
-  .support-page .treat{min-height:80px}
-  .support-page .treat small{grid-column:1/-1;grid-row:3;font-size:11px}
+.support-page .support-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -50% -8% -50% 38%;
+  background: repeating-radial-gradient(circle at 85% 53%, transparent 0 20px, color-mix(in srgb, var(--support-hero-ink) 23%, transparent) 21px 22px, transparent 23px 37px);
+  mask-image: linear-gradient(90deg, transparent, black);
+  pointer-events: none;
 }
-@media(prefers-reduced-motion:reduce){.support-page .treat{transition:none}.support-page .treat:hover{transform:none}}
+.support-page .support-hero h1 {
+  max-width: 14ch;
+  margin: 0;
+  color: inherit;
+  font: 850 clamp(1.85rem, 6vw, 3.9rem)/1.06 system-ui, sans-serif;
+  letter-spacing: -.052em;
+  text-wrap: balance;
+}
+.support-page .support-hero h1 span { color: var(--support-sticker); }
+.support-page .support-cup {
+  display: block;
+  box-sizing: border-box;
+  width: clamp(58px, 18vw, 130px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: clamp(7px, 1.5vw, 18px);
+  border: 2px solid var(--support-sticker-ink);
+  border-radius: 24%;
+  background: var(--support-sticker);
+  color: var(--support-sticker-ink);
+  box-shadow: 4px 5px 0 var(--support-sticker-ink);
+  transform: rotate(9deg);
+}
+
+.support-page .support-layout { display: grid; gap: 12px; align-items: start; }
+.support-page :is(#contribute, #share) { scroll-margin-top: 90px; }
+body[data-ui-app=portal] .support-page :is(.support-card, .support-partner) {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--ui-edge);
+  border-radius: 18px;
+  background: var(--ui-solid);
+  box-shadow: none;
+  animation: none;
+}
+body[data-ui-app=portal] .support-page .support-partner { background: var(--support-channel); }
+.support-page :is(.support-card, .support-partner) h2 {
+  margin: 0 0 10px;
+  font: 800 clamp(1.2rem, 4vw, 1.75rem)/1.15 system-ui, sans-serif;
+  letter-spacing: -.038em;
+}
+.support-page #availability {
+  margin: 12px 0 0;
+  color: var(--ui-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.support-page .treat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.support-page .treat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon name" "icon amount" "note note";
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 9px;
+  border: 1px solid var(--ui-edge);
+  border-radius: 12px;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  text-align: start;
+  cursor: pointer;
+}
+.support-page .treat[aria-pressed=true] {
+  border-color: var(--ui-accent);
+  background: var(--ui-soft);
+  box-shadow: inset 0 0 0 1px var(--ui-accent);
+}
+.support-page .treat:disabled { cursor: default; opacity: 1; }
+.support-page .treat-icon { grid-area: icon; font-size: 1.2rem; }
+.support-page .treat b { grid-area: name; font-size: .8125rem; overflow-wrap: anywhere; }
+.support-page .treat strong { grid-area: amount; color: var(--ui-accent); font-size: .875rem; }
+.support-page .treat small { grid-area: note; margin-top: 3px; color: var(--ui-muted); font-size: .75rem; line-height: 1.35; }
+
+.support-page .payment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(108px, 30%);
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ui-edge);
+}
+.support-page .qr-frame {
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--qr-paper, #fff);
+  color: var(--qr-ink, #000);
+}
+.support-page .qr-frame img { display: block; width: 100%; height: auto; }
+.support-page #qr-status { margin: 0; padding: 4px; font-size: .75rem; overflow-wrap: anywhere; }
+.support-page #qr-status:empty { display: none; }
+.support-page .payment:has(#qr[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.support-page .qr-frame:has(#qr[hidden]) { padding: 0; background: transparent; color: var(--ui-muted); }
+.support-page .payment-copy h3 { margin: 0 0 6px; font-size: clamp(1.25rem, 4.5vw, 2rem); line-height: 1.15; }
+.support-page .payment-copy p { margin: 0 0 4px; font-size: .8125rem; overflow-wrap: anywhere; }
+.support-page .payment-actions, .support-page .payment .fine { grid-column: 1 / -1; }
+.support-page .payment-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.support-page :is(.payment-actions, .support-channel) :is(.primary, .secondary) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 12px;
+  font-size: .875rem;
+  text-align: center;
+  white-space: normal;
+}
+.support-page .payment-actions :is(.primary, .secondary) { flex: 1 1 132px; }
+.support-page .payment-actions #pay { flex-grow: 2.5; }
+.support-page #manual-copy { flex: 1 0 100%; min-width: 0; }
+.support-page #copy-value { box-sizing: border-box; width: 100%; font-size: 1rem; }
+.support-page .fine { margin: 0; color: var(--ui-muted); font-size: .75rem; line-height: 1.5; }
+
+.support-page .support-channel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; }
+.support-page .support-channel-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--ui-soft);
+  color: var(--ui-accent);
+}
+.support-page .support-channel-icon::before {
+  content: "";
+  border-block: 6px solid transparent;
+  border-inline-start: 9px solid currentColor;
+}
+.support-page .support-channel h2 { margin: 0; }
+.support-page .support-channel :is(p, .primary) { grid-column: 1 / -1; }
+.support-page .support-channel p { margin: 2px 0 4px; color: var(--ui-muted); font-size: .875rem; line-height: 1.5; }
+.support-page .support-channel .primary { margin-top: 2px; }
+
+.support-page :is(.support-contact, #owner-panel) {
+  min-width: 0;
+  margin-top: 12px;
+  padding-inline: 16px;
+  border: 1px solid var(--ui-edge);
+  border-radius: 14px;
+  background: var(--ui-solid);
+}
+.support-page summary { min-height: 48px; align-content: center; cursor: pointer; font-size: .875rem; font-weight: 650; }
+.support-page .support-contact > .whatsapp-panel { padding: 0; margin: 0 0 16px; border: 0; background: transparent; }
+.support-page #support-settings { max-width: 600px; padding-bottom: 16px; }
+.support-page #support-settings :is(input:not([type=checkbox]), button) { box-sizing: border-box; min-height: 44px; max-width: 100%; }
+.support-page .enabled { display: flex; gap: 10px; align-items: center; }
+.support-page .enabled input { width: auto; }
+.support-page :is(#status, #owner-status) { font-size: .875rem; margin: 10px 0 0; }
+.support-page :is(#status, #owner-status):empty { margin: 0; }
+.support-page :is(a, button, summary):focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+.support-page [hidden] { display: none !important; }
+
+@media (min-width: 720px) {
+  body[data-ui-app=portal] .support-page { padding-inline: 24px; }
+  body[data-ui-app=portal] .support-page .support-hero { margin-top: 24px; padding: 30px 40px; }
+  .support-page .support-layout { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; }
+  body[data-ui-app=portal] .support-page :is(.support-card, .support-partner) { padding: 24px; }
+  .support-page .treat { padding: 12px; min-height: 82px; }
+  .support-page .support-channel .primary { justify-self: start; }
+}
+@media print { .support-page :is(.support-contact, #owner-panel) { display: none; } }

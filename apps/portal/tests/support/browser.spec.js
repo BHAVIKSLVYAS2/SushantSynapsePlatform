@@ -48,7 +48,9 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await expect(page.locator('#availability')).toContainText('currently unavailable');
   await expect(page.locator('#availability')).not.toContainText('share a tool');
   await expect(page.locator('#payment')).toBeHidden();
-  await expect(page.locator('#treats')).toBeHidden();
+  await expect(page.locator('#treats')).toBeVisible();
+  await expect(page.locator('#treats button:disabled')).toHaveCount(4);
+  await expect(page.locator('#treats button[aria-pressed="true"]')).toHaveCount(0);
   await expect(page.locator('.treat')).toHaveCount(4);
   await expect(page.locator('.treat small').first()).toContainText('A small sip of encouragement');
   await expect(page.locator('.support-contact')).not.toHaveAttribute('open', '');
@@ -100,7 +102,8 @@ test('support choices, owner settings, payment links and disabling', async ({pag
   await page.locator('[name=isActive]').uncheck();
   await page.getByRole('button', {name: 'Save support settings'}).click();
   await expect(page.locator('#payment')).toBeHidden();
-  await expect(page.locator('#treats')).toBeHidden();
+  await expect(page.locator('#treats')).toBeVisible();
+  await expect(page.locator('#treats button:disabled')).toHaveCount(4);
   await expect(page.locator('#availability')).toContainText('currently unavailable');
   expect(errors).toEqual([]);
 });
@@ -137,12 +140,25 @@ test('mobile themes, outage honesty and homepage discovery', async ({page, brows
   await expect(page.locator('#main')).toBeFocused();
   for (const theme of ['light', 'dark', 'deep']) {
     await require('../../../../tests/browser-theme.js').setTheme(page, theme);
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('link', {name: 'Visit the YouTube channel'})).toBeVisible();
     await page.screenshot({path: 'test-results/support-mobile-' + theme + '.png', fullPage: true});
   }
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({width, height: 900});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const selector of ['#pay', '#copy', '#share a', '.support-contact summary']) {
+      expect((await page.locator(selector).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    if (width <= 390) {
+      const qr = await page.locator('#qr').boundingBox();
+      const amount = await page.locator('#amount').boundingBox();
+      expect(qr.x).toBeGreaterThan(amount.x);
+      expect(qr.width).toBeLessThanOrEqual(115);
+      await page.locator('.support-contact summary').click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.locator('.support-contact summary').click();
+    }
   }
   await page.screenshot({path: 'test-results/support-desktop-light.png', fullPage: true});
   await page.unroute('**/api/support');
@@ -152,6 +168,8 @@ test('mobile themes, outage honesty and homepage discovery', async ({page, brows
   await expect(page.locator('#availability')).toContainText('or contact us');
   await expect(page.locator('#availability')).not.toContainText('share a tool');
   await expect(page.locator('#payment')).toBeHidden();
+  await expect(page.locator('#treats')).toBeVisible();
+  await expect(page.locator('#treats button:disabled')).toHaveCount(4);
   await page.goto(base + '/');
   await page.getByRole('link', {name: 'Support us', exact: true}).first().click();
   await expect(page).toHaveURL(/\/support/);
