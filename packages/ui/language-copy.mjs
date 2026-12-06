@@ -910,6 +910,7 @@ Share card|कार्ड साझा करें|કાર્ડ શેર �
 Download & sharing help|डाउनलोड और साझा करने की मदद|ડાઉનલોડ અને શેર કરવાની મદદ
 Usage responsibilities|उपयोग की ज़िम्मेदारियाँ|ઉપયોગની જવાબદારીઓ
 Institute name|संस्थान का नाम|સંસ્થાનું નામ
+Timetable stays in this browser|समय-सारणी इसी ब्राउज़र में रहती है|સમયપત્રક આ જ બ્રાઉઝરમાં રહે છે
 Academic year|शैक्षणिक वर्ष|શૈક્ષણિક વર્ષ
 Working days|काम के दिन|કામના દિવસો
 Schedule|समय-सारणी|સમયપત્રક

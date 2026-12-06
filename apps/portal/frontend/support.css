@@ -6,10 +6,11 @@ body[data-ui-app=portal] .support-page{max-width:1040px;margin:0 auto;padding:0 
 .support-page .support-hero h1 span{color:var(--ui-accent)}
 .support-page .support-hero p{max-width:48ch;margin:0;color:var(--ui-muted);font-size:15px}
 .support-cup{width:132px;height:120px;flex-shrink:0;color:var(--ui-accent);transform:rotate(-8deg)}
-.support-page .support-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.support-page .support-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.support-page :is(#contribute,#share){scroll-margin-top:90px}
 body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){padding:28px;border:1px solid var(--ui-edge);border-radius:24px;background:var(--ui-solid);box-shadow:none;animation:none}
 .support-page :is(.support-card,.support-partner)>.eyebrow{font-size:10px;letter-spacing:.13em;color:var(--ui-accent)}
-.support-page :is(.support-card,.support-partner) h2{font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.8px;margin:12px 0}
+.support-page :is(.support-card,.support-partner) h2{font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.8px;margin:0 0 12px}
 .support-page .intro{font-size:13px;color:var(--ui-muted);margin:0 0 22px}
 .support-page .treat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .support-page .treat{display:grid;grid-template-columns:38px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 9px;text-align:left;align-items:center;min-width:0;min-height:88px;padding:14px 12px;border:1px solid var(--ui-edge);border-radius:16px;background:var(--ui-bg);color:var(--ui-text);cursor:pointer}
@@ -20,12 +21,12 @@ body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){paddi
 .support-page .treat b{grid-column:2;grid-row:1;font-size:13px}
 .support-page .treat strong{grid-column:3;grid-row:1;font-size:13px;color:var(--ui-accent)}
 .support-page .treat small{grid-column:2/4;grid-row:2;color:var(--ui-muted);font-size:10px;line-height:1.5}
-.support-page #availability{padding:18px;margin:20px 0 0;border:1px dashed var(--ui-edge);border-radius:16px;font-size:13px;color:var(--ui-muted);line-height:1.7}
+.support-page #availability{padding:12px 14px;margin:14px 0 0;border:1px dashed var(--ui-edge);border-radius:12px;font-size:13px;color:var(--ui-muted);line-height:1.6}
 .support-page .support-partner>p{font-size:14px;color:var(--ui-muted);margin:18px 0}
 .support-page .support-text-link{display:inline-flex;align-items:center;gap:16px;min-height:44px;font-size:14px;color:var(--ui-accent)}
 .support-page .secondary{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
 .support-page .support-promise{font-size:12px;color:var(--ui-muted);text-align:center;margin:24px 0 32px}
-.support-page .support-contact{border-top:1px solid var(--ui-edge);border-bottom:1px solid var(--ui-edge);padding:16px 0}
+.support-page .support-contact{margin-top:16px;border-top:1px solid var(--ui-edge);border-bottom:1px solid var(--ui-edge);padding:4px 0}
 .support-page summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-size:13px;color:var(--ui-muted)}
 .support-page .support-contact .whatsapp-panel{margin:16px 0;border:0;background:var(--ui-solid)}
 .support-page .payment{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;border-top:1px solid var(--ui-edge);padding-top:24px;margin-top:24px}
@@ -48,14 +49,13 @@ body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){paddi
 @media(max-width:480px){body[data-ui-app=portal] .support-page{padding:0 16px}.support-cup{display:none}.support-page .support-hero h1{font-size:38px}body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){padding:20px}.support-page .treat{grid-template-columns:30px minmax(0,1fr);padding:12px 10px;gap:5px 7px}.support-page .treat-icon{width:30px;font-size:21px;grid-row:1/3}.support-page .treat b{grid-column:2;font-size:12px}.support-page .treat strong{grid-column:2;grid-row:2;font-size:12px}.support-page .treat small{grid-column:1/-1;grid-row:3}.support-page .payment{grid-template-columns:1fr}.support-page .qr-frame{max-width:240px;margin:auto}.support-page .support-promise{line-height:1.8}}
 @media print{.support-page .support-contact,.support-page #owner-panel{display:none}}
 
-.support-page .support-hero{position:relative;overflow:hidden;min-height:310px;margin:26px 0 22px;padding:40px 44px;border:1px solid var(--ui-edge);border-radius:28px;background:var(--ui-soft)}
+.support-page .support-hero{position:relative;overflow:hidden;margin:20px 0 16px;padding:28px 32px;border:1px solid var(--ui-edge);border-radius:24px;background:var(--ui-soft)}
 .support-page .support-hero-copy{position:relative;z-index:1;max-width:690px}
 .support-page .support-hero .eyebrow{margin-bottom:15px}
-.support-page .support-hero h1{max-width:14ch;margin:0 0 15px;font-size:clamp(38px,6vw,66px);line-height:1.04;letter-spacing:-2.4px}
+.support-page .support-hero h1{max-width:20ch;margin:0;font-size:clamp(32px,4.8vw,54px);line-height:1.08;letter-spacing:-1.5px}
 .support-page .support-hero>div>p{max-width:55ch;font-size:16px;line-height:1.75}
-.support-page .support-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:24px}
-.support-page .support-hero-actions .primary{min-height:48px;padding:12px 18px}
-.support-page .support-hero-actions .support-text-link{min-height:48px}
+.support-page .support-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:16px}
+.support-page .support-hero-actions .primary{min-height:44px;padding:10px 14px}
 .support-page .support-promises{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:22px 0 0;list-style:none}
 .support-page .support-promises li{color:var(--ui-muted);font-size:11px}
 .support-page .support-promises li::before{content:"✓";margin-right:7px;color:var(--ui-accent);font-weight:700}
@@ -67,26 +67,25 @@ body[data-ui-app=portal] .support-page :is(.support-card,.support-partner){paddi
 .support-page .treat:hover{transform:translateY(-2px)}
 .support-page .treat small{grid-column:2/4;grid-row:2;display:block;color:var(--ui-muted);font-size:11px;line-height:1.45}
 .support-page .support-purpose{margin:16px 0 24px;line-height:1.8}
-.support-page .support-way{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:18px 0;border-top:1px solid var(--ui-edge)}
-.support-page .support-way-number{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ui-soft);color:var(--ui-accent);font-size:10px;font-weight:700}
-.support-page .support-way strong{font-size:14px}
-.support-page .support-way p{margin:5px 0 10px;font-size:12px;line-height:1.65}
-.support-page .support-way .support-text-link{min-height:40px;font-size:12px}
-.support-page .support-way .secondary{min-height:40px;padding:8px 12px;font-size:12px}
+.support-page .support-channel-icon{display:grid;place-items:center;width:52px;height:36px;margin-bottom:14px;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft);color:var(--ui-accent)}
+.support-page .support-channel-icon::before{content:"";border-block:7px solid transparent;border-inline-start:11px solid currentColor}
+.support-page .support-channel p,.support-page .support-way p{margin:0;color:var(--ui-muted);font-size:14px;line-height:1.5}
+.support-page .support-channel .primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:14px;padding:10px 14px}
+.support-page .support-way{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--ui-edge)}
+.support-page .support-way .secondary{padding:8px 12px}
 .support-page .support-promise{padding:15px;border:1px solid var(--ui-edge);border-radius:14px;background:var(--ui-soft);font-size:12px}
 @media(max-width:760px){
-  .support-page .support-hero{min-height:0;padding:32px 28px}
+  .support-page .support-hero{padding:24px}
   .support-page .support-cup{width:104px;height:104px;padding:14px}
 }
 @media(max-width:480px){
-  .support-page .support-hero{margin:18px 0;padding:26px 20px;border-radius:20px}
-  .support-page .support-hero h1{max-width:12ch;font-size:clamp(36px,10vw,44px);letter-spacing:-1.5px}
+  .support-page .support-hero{margin:12px 0;padding:18px;border-radius:20px}
+  .support-page .support-hero h1{font-size:clamp(29px,8.5vw,36px);letter-spacing:-1px}
   .support-page .support-hero>div>p{font-size:14px}
-  .support-page .support-hero-actions{align-items:flex-start;flex-direction:column;gap:5px}
+  .support-page .support-hero-actions{margin-top:12px}
   .support-page .support-promises{gap:7px 14px}
   .support-page .support-promises li{font-size:10px}
-  .support-page .treat small{grid-column:1/-1;grid-row:3;font-size:10px}
-  .support-page .support-way{grid-template-columns:28px minmax(0,1fr);gap:9px}
-  .support-page .support-way-number{width:26px;height:26px}
+  .support-page .treat{min-height:80px}
+  .support-page .treat small{grid-column:1/-1;grid-row:3;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.support-page .treat{transition:none}.support-page .treat:hover{transform:none}}

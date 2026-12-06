@@ -1,6 +1,7 @@
 import {edgeApi} from '../../server/edge-index.mjs';
 import {publicSeoResponse} from '../../packages/app-registry/public-seo.mjs';
 import adsense from '../../packages/ui/adsense.cjs';
+import toolModes from '../../packages/app-registry/tool-modes.cjs';
 import vedicPrivacy from '../../apps/rashifal-kundli/privacy.cjs';
 import {accountIntentPath} from '../../packages/ui/task-intent.mjs';
 import {secureResponse} from './response-security.mjs';
@@ -40,10 +41,16 @@ async function handleRequest(request,env){
   // Page readiness now comes from D1, including on the separate staging hostname.
   const {default:pages}=await import('./pages.json',{with:{type:'json'}});
   const canonical=['/advocate/','/signin/'].includes(url.pathname)?url.pathname.slice(0,-1):url.pathname;
-  if(pages[canonical]){
+  const tool=toolModes.toolRoute(url);
+  if(tool?.redirect){
+   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
+   return new Response(null,{status:308,headers:{Location:tool.redirect}});
+  }
+  const page=pages[tool?.page||canonical];
+  if(page){
    if(env.FREE_MODE==='true'&&env.FULL_APPS!=='true'&&/^\/digital-samaj(\/|$)/.test(canonical))return new Response('This workspace is unavailable in the free cloud version. Existing records are preserved in the local workspace.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
    if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
-   const response=await env.ASSETS.fetch(new Request(new URL(pages[canonical],url)));
+   const response=await env.ASSETS.fetch(new Request(new URL(page,url)));
    const headers=new Headers(response.headers);headers.set('Cache-Control','no-store');headers.set('X-Synapse-Frontend','cloudflare');
    headers.set('X-Content-Type-Options','nosniff');headers.set('X-Frame-Options','DENY');headers.set('Referrer-Policy','same-origin');
    headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");

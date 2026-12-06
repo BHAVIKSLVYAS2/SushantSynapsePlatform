@@ -12,6 +12,7 @@ const {createRitualCalendar}=require('../apps/ritual-assist/backend/routes');
 const {createAdvocate}=require('../apps/advocate/backend/routes');
 const {createDigitalSamaj}=require('../apps/digital-samaj/backend/routes');
 const {staticAssets}=require('./static-assets');
+const {toolRoute}=require('../packages/app-registry/tool-modes.cjs');
 const adsense=require('../packages/ui/adsense.cjs');
 const {randomUUID}=require('node:crypto');
 const {fail}=require('./http');
@@ -43,11 +44,15 @@ async function dispatch(req,res) {
   const json = (code,data) => { res.writeHead(code, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(data)); };
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
-    const url = new URL(req.url,'http://localhost');
+    const url = new URL(req.url,'http://localhost'),tool=toolRoute(url);
     const studio=require('../apps/audio-to-video/policy.cjs');
     if(studio.studioPath.test(url.pathname))res.setHeader('Content-Security-Policy',studio.policy);
     const lyricVideo=require('../apps/lyric-video/policy.cjs');
-    if(lyricVideo.pagePath.test(url.pathname))res.setHeader('Content-Security-Policy',lyricVideo.policy);
+    if(tool?.redirect){
+      if(req.method!=='GET'&&req.method!=='HEAD')fail(405,'Method not allowed');
+      res.writeHead(308,{Location:tool.redirect});return res.end();
+    }
+    if(tool?.page==='/lyric-video')res.setHeader('Content-Security-Policy',lyricVideo.policy);
     if(url.pathname==='/api/nishi/plan'){
       const {nishi}=await import('../apps/portal/backend/nishi.mjs');
       const origin=publicOrigin||`http://${req.headers.host}`;
@@ -68,7 +73,7 @@ async function dispatch(req,res) {
     if (!url.pathname.startsWith('/api/')) {
       if(['/admin','/super-admin'].includes(url.pathname)&&!adminPreview){res.writeHead(404);return res.end('Not found');}
       const assets=adminPreview?{...staticAssets,...require('../apps/admin/backend/preview-assets.cjs')}:staticAssets;
-      const name=assets[url.pathname];if(!name){res.writeHead(404);return res.end('Not found');}
+      const name=assets[tool?.page||url.pathname];if(!name){res.writeHead(404);return res.end('Not found');}
       if(url.pathname.startsWith('/rashifal-kundli')&&!fs.existsSync(path.join(ROOT,name))){res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return res.end('The Vedic verification preview build is unavailable.');}
       if(req.method!=='GET'&&req.method!=='HEAD')fail(405,'Method not allowed');
       res.setHeader('Content-Type',(name.endsWith('.js')||name.endsWith('.mjs'))?'text/javascript; charset=utf-8':name.endsWith('.css')?'text/css; charset=utf-8':name.endsWith('.png')?'image/png':name.endsWith('.webp')?'image/webp':name.endsWith('.svg')?'image/svg+xml':name.endsWith('.webmanifest')?'application/manifest+json':'text/html; charset=utf-8');

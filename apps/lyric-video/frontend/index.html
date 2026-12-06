@@ -3,17 +3,23 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <title>Lyric Video &middot; WAV to MP4</title>
+ <title>Lyric Video &middot; Audio Video Studio</title>
+ <link rel="canonical" href="https://apps.sushantsynapse.com/audio-to-video">
  <link rel="stylesheet" href="/shared/premium.css">
  <link rel="stylesheet" href="/shared/platform-shell.css">
  <link rel="stylesheet" href="/lyric-video/style.css">
+ <link rel="stylesheet" href="/shared/tool-modes.css">
  <script src="/shared/theme.js"></script>
  <script defer src="/shared/platform-shell.js"></script>
  <script type="module" src="/lyric-video/app.js"></script>
 </head>
 <body data-ui-app="lyric-video" class="platform-shell-pending">
  <main class="lyric-studio" id="main">
-  <h1>Lyric Video</h1>
+  <h1>Audio Video Studio</h1>
+  <nav class="tool-modes" aria-label="Studio modes">
+   <a href="/audio-to-video">Cover &amp; Visualizer</a>
+   <a href="/audio-to-video?mode=lyrics" aria-current="page">Lyric Video</a>
+  </nav>
   <p class="lyric-intro">Add lyrics to a WAV recording and export a 720p MP4 on this device.</p>
   <div class="lyric-workspace">
    <section class="lyric-panel" aria-labelledby="editor-title">
