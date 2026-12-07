@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Ask Nishi production release (2026-12-07 IST). Guide source `2999e24f` first shipped as Worker `8e27f94b-ebe3-49d5-a174-07eeb5a467d2`. Headset and compact-panel commit `f2e92d94` superseded it as Worker `62659848-9c24-4a45-a265-4a5f8758cfde`. Live Chrome verified the headset, shortcuts, responsive panel at 320/390/1440 px, keyboard focus restoration and the included JapSeva Add client fix. The live Ask Nishi script matched the built asset. Health and the visitor counter passed. AI remained disabled, API writes were blocked in the browser, and no migrations ran. Hisabio and Kiraya Saathi were reviewed separately with disposable browser data and produced concept images only.
+
 Ask Nishi headset and compact welcome (2026-12-07 IST). Added a shared robot headset SVG to the home launcher and panel, sized the welcome sheet to its content, and kept the scrollable conversation and accessible composer. Three focused Chrome workflows passed, including Ask Nishi shortcuts, handoffs, responsive layouts and JapSeva Add client.
 
 Ask Nishi home guide refresh (2026-12-07 IST). Added localized direct shortcuts for Mantra Library, Academy and Tournament Lite, updated storage guidance, and separated tool launch from draft preparation in a compact mobile sheet and desktop panel. Six Nishi API checks and three focused Chrome workflows passed, including reviewed handoffs, seven responsive widths, the language/theme matrix and JapSeva Add client. The release includes the previously shipped JapSeva recipient fix.
