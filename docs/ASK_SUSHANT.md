@@ -1,5 +1,11 @@
 # Ask Nishi
 
+The refreshed home guide groups direct shortcuts to Mantra Library, Academy and
+Tournament Lite separately from reviewed drafts. The shortcuts open the tools
+directly. The three draft handoffs and sign-in boundaries remain available, and
+the storage answer explains which records stay in the browser. The panel adapts
+to phone and desktop widths and supports English, Hindi and Gujarati.
+
 Button release verified (16 November 2026 IST): source 03c40bb, Worker
 d5be7bad-b67b-4996-9866-c09a5d4b0154. The new home trigger is live. All 27
 language/theme/viewport layouts, reduced-motion behavior and the existing Nishi

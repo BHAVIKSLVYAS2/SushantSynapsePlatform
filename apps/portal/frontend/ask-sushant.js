@@ -2,12 +2,18 @@
 (()=>{'use strict';
  let mountedEvents;
  const copy={
- en:['Ask Nishi','App guide','Find an app or prepare a draft.','Close Ask Nishi','What would you like to do?','For example: track rent or practise a mantra','Find apps','Where is my data saved?','Questions stay on this page and are cleared when you close it.','Matching apps','No matching app found. Try an app name or a short task such as rent, photo or mantra.','Some apps save records in this browser profile. Hisabio, Kiraya Saathi and JapSeva currently use browser storage: export backups before clearing it. Chambers saves records in your signed-in workspace. Pinned apps and their order stay on this device.','Sign-in workspace','Open app','Type an app name or task to find a tool.'],
- hi:['निशि से पूछें','ऐप मार्गदर्शक','ऐप खोजें या ड्राफ़्ट तैयार करें।','निशि से पूछें बंद करें','आप क्या करना चाहते हैं?','जैसे: किराया हिसाब या मंत्र अभ्यास','ऐप खोजें','मेरा डेटा कहाँ सहेजा जाता है?','प्रश्न इसी पेज पर रहते हैं और बंद करने पर हट जाते हैं।','मिलते-जुलते ऐप','कोई ऐप नहीं मिला। ऐप का नाम या किराया, फ़ोटो, मंत्र जैसे छोटे शब्द खोजें।','कुछ ऐप इस ब्राउज़र प्रोफ़ाइल में रिकॉर्ड रखते हैं। हिसाबियो, किराया साथी और जपसेवा अभी ब्राउज़र स्टोरेज इस्तेमाल करते हैं: इसे साफ करने से पहले बैकअप लें। Chambers आपके साइन-इन कार्यक्षेत्र में रिकॉर्ड सहेजता है। पिन किए ऐप और उनका क्रम इसी डिवाइस पर रहते हैं।','साइन-इन कार्यक्षेत्र','ऐप खोलें','ऐप खोजने के लिए उसका नाम या काम लिखें।'],
- gu:['નિશિને પૂછો','ઍપ માર્ગદર્શક','ઍપ શોધો અથવા ડ્રાફ્ટ તૈયાર કરો.','નિશિને પૂછો બંધ કરો','તમે શું કરવા માંગો છો?','જેમ કે: ભાડાનો હિસાબ કે મંત્ર અભ્યાસ','ઍપ શોધો','મારો ડેટા ક્યાં સચવાય છે?','પ્રશ્નો આ પેજ પર રહે છે અને બંધ કરતાં દૂર થાય છે.','મેળ ખાતી ઍપ','કોઈ ઍપ મળી નથી. ઍપનું નામ અથવા ભાડું, ફોટો, મંત્ર જેવા ટૂંકા શબ્દો શોધો.','કેટલીક ઍપ આ બ્રાઉઝર પ્રોફાઇલમાં રેકોર્ડ રાખે છે. હિસાબિયો, કિરાયા સાથી અને જપસેવા હાલમાં બ્રાઉઝર સ્ટોરેજ વાપરે છે: તેને સાફ કરતાં પહેલાં બૅકઅપ લો. Chambers તમારા સાઇન-ઇન કાર્યક્ષેત્રમાં રેકોર્ડ સાચવે છે. પિન કરેલી ઍપ અને તેમનો ક્રમ આ ઉપકરણ પર રહે છે.','સાઇન-ઇન કાર્યક્ષેત્ર','ઍપ ખોલો','ઍપ શોધવા તેનું નામ કે કામ લખો.']};
+ en:['Ask Nishi','App guide','Find an app or prepare a draft.','Close Ask Nishi','What would you like to do?','For example: track rent or practise a mantra','Find apps','Where is my data saved?','Questions stay on this page and are cleared when you close it.','Matching apps','No matching app found. Try an app name or a short task such as rent, photo or mantra.','Hisabio, Kiraya Saathi and JapSeva keep records in this browser profile. Chambers saves records in your signed-in workspace. Pinned apps and their order stay on this device.','Sign-in workspace','Open app','Type an app name or task to find a tool.'],
+ hi:['निशि से पूछें','ऐप मार्गदर्शक','ऐप खोजें या ड्राफ़्ट तैयार करें।','निशि से पूछें बंद करें','आप क्या करना चाहते हैं?','जैसे: किराया हिसाब या मंत्र अभ्यास','ऐप खोजें','मेरा डेटा कहाँ सहेजा जाता है?','प्रश्न इसी पेज पर रहते हैं और बंद करने पर हट जाते हैं।','मिलते-जुलते ऐप','कोई ऐप नहीं मिला। ऐप का नाम या किराया, फ़ोटो, मंत्र जैसे छोटे शब्द खोजें।','हिसाबियो, किराया साथी और जपसेवा के रिकॉर्ड इसी ब्राउज़र प्रोफ़ाइल में रहते हैं। Chambers आपके साइन-इन कार्यक्षेत्र में रिकॉर्ड सहेजता है। पिन किए ऐप और उनका क्रम इसी डिवाइस पर रहते हैं।','साइन-इन कार्यक्षेत्र','ऐप खोलें','ऐप खोजने के लिए उसका नाम या काम लिखें।'],
+ gu:['નિશિને પૂછો','ઍપ માર્ગદર્શક','ઍપ શોધો અથવા ડ્રાફ્ટ તૈયાર કરો.','નિશિને પૂછો બંધ કરો','તમે શું કરવા માંગો છો?','જેમ કે: ભાડાનો હિસાબ કે મંત્ર અભ્યાસ','ઍપ શોધો','મારો ડેટા ક્યાં સચવાય છે?','પ્રશ્નો આ પેજ પર રહે છે અને બંધ કરતાં દૂર થાય છે.','મેળ ખાતી ઍપ','કોઈ ઍપ મળી નથી. ઍપનું નામ અથવા ભાડું, ફોટો, મંત્ર જેવા ટૂંકા શબ્દો શોધો.','હિસાબિયો, કિરાયા સાથી અને જપસેવાના રેકૉર્ડ આ બ્રાઉઝર પ્રોફાઇલમાં રહે છે. Chambers તમારા સાઇન-ઇન કાર્યક્ષેત્રમાં રેકૉર્ડ સાચવે છે. પિન કરેલી એપ અને તેમનો ક્રમ આ ઉપકરણ પર રહે છે.','સાઇન-ઇન કાર્યક્ષેત્ર','ઍપ ખોલો','ઍપ શોધવા તેનું નામ કે કામ લખો.']};
  const words=()=>copy[(document.documentElement.lang||'en').split('-')[0]]||copy.en;
  const composer={en:['Ask Nishi…', 'Send message'],hi:['निशि से पूछें…', 'संदेश भेजें'],gu:['નિશિને પૂછો…', 'સંદેશ મોકલો']};
  const composerWords=()=>composer[(document.documentElement.lang||'en').split('-')[0]]||composer.en;
+ const shortcutsCopy={
+  en:['Open a tool','Mantra Library','Browse readings and recordings','Academy','Track fees or build a timetable','Tournament Lite','Set up fixtures and record scores','Prepare a draft','BatchFee Lite, Timetable Lite and Tournament Lite also keep records in this browser. Use the available backup or export options before clearing site data.'],
+  hi:['टूल खोलें','मंत्र लाइब्रेरी','पाठ और रिकॉर्डिंग देखें','अकादमी','फ़ीस का हिसाब या समय-सारणी बनाएँ','टूर्नामेंट लाइट','मैच तय करें और स्कोर लिखें','ड्राफ़्ट तैयार करें','BatchFee Lite, Timetable Lite और Tournament Lite का डेटा भी इसी ब्राउज़र में रहता है। साइट डेटा मिटाने से पहले उपलब्ध बैकअप या एक्सपोर्ट विकल्प इस्तेमाल करें।'],
+  gu:['ટૂલ ખોલો','મંત્ર લાઇબ્રેરી','પાઠ અને રેકોર્ડિંગ જુઓ','અકાદમી','ફીનો હિસાબ રાખો અથવા સમયપત્રક બનાવો','ટુર્નામેન્ટ લાઇટ','મેચ ગોઠવો અને સ્કોર નોંધો','ડ્રાફ્ટ તૈયાર કરો','BatchFee Lite, Timetable Lite અને Tournament Liteનો ડેટા પણ આ બ્રાઉઝરમાં રહે છે. સાઇટ ડેટા કાઢતાં પહેલાં ઉપલબ્ધ બૅકઅપ કે એક્સપોર્ટ વિકલ્પ વાપરો.']
+ };
+ const shortcutWords=()=>shortcutsCopy[document.documentElement.lang.split('-')[0]]||shortcutsCopy.en;
  const draftCopy={en:['Use Cloudflare AI for this submitted text (optional)','Submitted text is processed by our service; Cloudflare AI receives it only when you enable AI. Saved records are never read automatically.','Prepare mantra practice','Prepare birth chart','Preparing a draft…','Local draft · review before continuing','AI-assisted draft · review before continuing','Review in ','Nothing has been saved or calculated. Verify the details in the app.'],hi:['इस भेजे गए पाठ के लिए Cloudflare AI इस्तेमाल करें (वैकल्पिक)','भेजा गया पाठ हमारी सेवा पर संसाधित होता है। AI चालू करने पर ही यह Cloudflare AI को जाता है। सहेजे गए रिकॉर्ड अपने आप नहीं पढ़े जाते।','मंत्र अभ्यास तैयार करें','जन्म कुंडली तैयार करें','ड्राफ्ट तैयार हो रहा है…','स्थानीय ड्राफ्ट · आगे बढ़ने से पहले जाँचें','AI-सहायता ड्राफ्ट · आगे बढ़ने से पहले जाँचें','इसमें समीक्षा करें: ','कुछ सहेजा या गणना नहीं की गई है। ऐप में विवरण जाँचें।'],gu:['આ મોકલેલા લખાણ માટે Cloudflare AI વાપરો (વૈકલ્પિક)','મોકલેલું લખાણ અમારી સેવા પર પ્રક્રિયા પામે છે. AI ચાલુ કરો ત્યારે જ તે Cloudflare AI ને મોકલાય છે. સચવાયેલા રેકોર્ડ આપમેળે વાંચાતા નથી.','મંત્ર અભ્યાસ તૈયાર કરો','જન્મ કુંડળી તૈયાર કરો','ડ્રાફ્ટ તૈયાર થઈ રહ્યો છે…','સ્થાનિક ડ્રાફ્ટ · આગળ વધતાં પહેલાં તપાસો','AI સહાયિત ડ્રાફ્ટ · આગળ વધતાં પહેલાં તપાસો','આમાં તપાસો: ','કંઈ સચવાયું કે ગણતરી થઈ નથી. ઍપમાં વિગતો તપાસો.']};
  const draftWords=()=>draftCopy[(document.documentElement.lang||'en').split('-')[0]]||draftCopy.en;
  function mount(home){
@@ -41,7 +47,14 @@
    else{aiChoice.checked=false;processing.remove();aiLabel.remove();}
   }
   dialog.querySelector('form').before(options);
-  welcome.append(prompts);const shortcuts=document.createElement('details'),shortcutTitle=document.createElement('summary');
+  const quickTitle=document.createElement('h4'),quickLinks=document.createElement('div'),draftTitle=document.createElement('h4');
+  quickLinks.className='nishi-quick-links';
+  const quickRows=['/mantra-library','/academy','/tournament-lite'].map(path=>{
+   const link=document.createElement('a'),name=document.createElement('strong'),description=document.createElement('span');
+   link.href=path;link.append(name,description);quickLinks.append(link);return {name,description};
+  });
+  welcome.append(quickTitle,quickLinks,draftTitle,prompts);
+  const shortcuts=document.createElement('details'),shortcutTitle=document.createElement('summary');
   shortcuts.className='nishi-shortcuts';shortcuts.append(shortcutTitle);shortcuts.hidden=true;options.before(shortcuts);
   const history=document.createElement('div');history.className='nishi-history';conversation.insertBefore(history,userMessage);
   function beginTurn(){
@@ -70,7 +83,7 @@
   const normalise=value=>value.normalize('NFKC').toLocaleLowerCase();
   function respond(){
    const w=words();results.replaceChildren();answer.hidden=false;userMessage.hidden=false;userMessage.textContent=mode==='data'?w[7]:question;
-   if(mode==='data'){status.textContent=w[7];const p=document.createElement('p');p.textContent=w[11];results.append(p);return;}
+   if(mode==='data'){status.textContent=w[7];const p=document.createElement('p'),extra=document.createElement('p');p.textContent=w[11];extra.textContent=shortcutWords()[8];results.append(p,extra);return;}
    const ignored=new Set(['i','a','an','the','to','for','with','my','me','want','need','app','apps','please','can','you','help','how','do','which','find','is','what']);
    const terms=normalise(question).split(/[^\p{L}\p{N}]+/u).filter(t=>t&&!ignored.has(t));
    if(!terms.length){status.textContent=w[14];return;}
@@ -87,6 +100,9 @@
   const dataPrompt=dialog.querySelector('.ask-sushant-data'),showData=dataPrompt.onclick;
   dataPrompt.onclick=()=>{beginTurn();showData();};
   function localisePanel(){
+   const labels=shortcutWords();
+   quickTitle.textContent=labels[0];draftTitle.textContent=labels[7];
+   quickRows.forEach(({name,description},index)=>{name.textContent=labels[index*2+1];description.textContent=labels[index*2+2];});
    optionsTitle.textContent=({hi:'संदेश हमारी सेवा पर जाते हैं · विकल्प',gu:'સંદેશ અમારી સેવા પર જાય છે · વિકલ્પો'})[document.documentElement.lang]||'Messages go to our service · Options';
    shortcutTitle.textContent=({hi:'सुझाव',gu:'સૂચનો'})[document.documentElement.lang]||'Suggestions';
   }

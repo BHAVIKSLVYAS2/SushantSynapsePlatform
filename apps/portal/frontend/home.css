@@ -686,23 +686,31 @@ body[data-ui-app=portal] .public-home .home-filter-menu>summary:focus-visible{ou
 #ask-sushant-dialog .ask-sushant-heading h2{font-size:18px;font-weight:650;line-height:1.25;margin:0}
 #ask-sushant-dialog .ask-sushant-close{margin-inline-start:auto;border:0;background:transparent;border-radius:50%}
 #ask-sushant-dialog .nishi-conversation{display:flex;flex:1 1 0;min-height:0;flex-direction:column;gap:14px;overflow:auto;padding:22px;overscroll-behavior:contain}
-#ask-sushant-dialog .nishi-welcome{margin:auto 0}
-#ask-sushant-dialog .nishi-welcome h3{font-family:Georgia,serif;font-size:clamp(28px,4vw,36px);font-weight:500;line-height:1.13;letter-spacing:-.03em;max-width:16ch}
-#ask-sushant-dialog .nishi-prompts{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
-#ask-sushant-dialog .nishi-prompts button{flex:none;width:auto;background:transparent;border-radius:999px;font-size:12px;min-height:36px;margin:0;padding:6px 11px}
+#ask-sushant-dialog .nishi-welcome h3{font-size:clamp(23px,4vw,30px);font-weight:650;line-height:1.2;letter-spacing:-.025em;max-width:23ch}
+.nishi-welcome h4{margin:20px 0 6px;font-size:13px;line-height:1.4;font-weight:650;color:var(--ss-text-secondary)}
+.nishi-quick-links{border-block:1px solid var(--ss-border)}
+.nishi-quick-links a{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:8px 4px;min-height:52px;color:var(--ss-text);text-decoration:none;overflow-wrap:anywhere}
+.nishi-quick-links a+a{border-top:1px solid var(--ss-border)}
+.nishi-quick-links a::after{content:"";grid-column:2;grid-row:1/span 2;width:7px;height:7px;border-block-start:2px solid var(--ss-primary);border-inline-end:2px solid var(--ss-primary);transform:rotate(45deg);margin-inline-end:6px}
+.nishi-quick-links a:hover{background:var(--ss-bg-secondary)}
+.nishi-quick-links strong{font-size:14px;line-height:1.4}
+.nishi-quick-links span{font-size:12px;line-height:1.4;color:var(--ss-text-secondary)}
+#ask-sushant-dialog .nishi-prompts{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+#ask-sushant-dialog .nishi-prompts button{flex:none;width:auto;max-width:100%;background:var(--ss-bg-secondary);border-radius:8px;font-size:12px;min-height:44px;margin:0;padding:6px 10px;text-align:start}
 #ask-sushant-dialog .nishi-history{display:contents}
 #ask-sushant-dialog :is(.nishi-user-message,.nishi-past-user){align-self:flex-end;max-width:84%;margin:0;padding:9px 14px;border:0;border-radius:17px 17px 4px 17px;background:var(--ss-primary);color:var(--ss-on-primary);overflow-wrap:anywhere}
 #ask-sushant-dialog :is(.ask-sushant-answer,.nishi-past-reply){padding:4px 0 10px;background:transparent;overflow-wrap:anywhere}
 #ask-sushant-dialog .nishi-past-reply a{display:grid;margin:7px 0;color:var(--ss-text)}
 #ask-sushant-dialog :is(.nishi-options,.nishi-shortcuts){flex:none;margin:0;padding:0 20px;font-size:12px;color:var(--ss-text-secondary)}
-#ask-sushant-dialog summary{cursor:pointer;padding:5px 0}
+#ask-sushant-dialog summary{cursor:pointer;padding:8px 0;min-height:36px}
+#ask-sushant-dialog summary:focus-visible{outline:2px solid var(--ss-primary);outline-offset:2px}
 #ask-sushant-dialog .ask-sushant-form{flex:none;padding:6px 14px max(14px,env(safe-area-inset-bottom));margin:0}
 #ask-sushant-dialog .ask-sushant-composer{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;border:1px solid var(--ss-border);border-radius:22px;padding:4px;background:var(--ss-bg-secondary)}
 #ask-sushant-dialog .ask-sushant-composer input{flex:1 1 0;border:0;background:transparent;width:0;min-height:44px;box-shadow:none}
-#ask-sushant-dialog .ask-sushant-composer button{flex:0 0 42px;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;display:grid;place-items:center}
+#ask-sushant-dialog .ask-sushant-composer button{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
 #ask-sushant-dialog .ask-sushant-composer button svg{width:21px;height:21px}
 #ask-sushant-dialog [hidden]{display:none!important}
-@media(max-width:600px){#ask-sushant-dialog[open]{inset:auto 0 0;width:100%;max-width:100%;height:min(720px,94dvh);border-radius:22px 22px 0 0}#ask-sushant-dialog .nishi-conversation{padding:16px}}
+@media(max-width:600px){#ask-sushant-dialog[open]{inset:auto 0 0;width:100%;max-width:100%;height:min(720px,94dvh);border-radius:22px 22px 0 0}#ask-sushant-dialog .ask-sushant-heading{padding:10px 16px}#ask-sushant-dialog .nishi-conversation{padding:14px 16px}#ask-sushant-dialog :is(.nishi-options,.nishi-shortcuts){padding-inline:16px}}
 
 .platform-settings-panel .home-view-switch{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--shell-line);border-radius:10px;background:var(--shell-bg);color:var(--shell-ink);font:inherit;text-align:start;cursor:pointer}
 .platform-settings-panel .home-view-switch:focus-visible{outline:2px solid var(--shell-accent);outline-offset:2px}
