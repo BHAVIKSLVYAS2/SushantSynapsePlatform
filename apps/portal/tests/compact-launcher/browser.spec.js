@@ -15,6 +15,8 @@ test('Ask Nishi is opt-in, local, keyboard accessible and leaves the catalogue u
  const trigger=page.locator('.ask-sushant-trigger'),dialog=page.locator('#ask-sushant-dialog');await expect(trigger).toHaveText('Ask Nishi');await expect(dialog).not.toBeVisible();const ids=()=>page.locator('.public-apps>.catalogue-item').evaluateAll(rows=>rows.map(r=>r.dataset.appId)),before=await ids();
  await trigger.click();await expect(dialog).toBeVisible();await expect(page.locator('#ask-sushant-question')).toBeFocused();await expect(dialog).toContainText('App guide');await expect(dialog).toContainText('Find an app or prepare a draft.');await expect(dialog.getByText('Messages go to our service', {exact:false})).toBeVisible();await expect(dialog.locator('.nishi-ai-choice')).toHaveCount(0);await expect(dialog.locator('.nishi-avatar svg')).toHaveCount(1);
  for(const [name,path] of [['Mantra Library','/mantra-library'],['Academy','/academy'],['Tournament Lite','/tournament-lite']])await expect(dialog.getByRole('link',{name:new RegExp('^'+name)})).toHaveAttribute('href',path);
+ await expect(dialog.locator('.nishi-avatar .nishi-headset')).toHaveCount(1);
+ await expect(trigger.locator('.nishi-headset')).toHaveCount(1);
  for(const width of [320,360,390,412,768,1024,1440]){
   await page.setViewportSize({width,height:740});
   expect(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth&&e.querySelector('.nishi-conversation').scrollWidth<=e.querySelector('.nishi-conversation').clientWidth)).toBe(true);

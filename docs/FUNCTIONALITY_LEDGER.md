@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Ask Nishi headset and compact welcome (2026-12-07 IST). Added a shared robot headset SVG to the home launcher and panel, sized the welcome sheet to its content, and kept the scrollable conversation and accessible composer. Three focused Chrome workflows passed, including Ask Nishi shortcuts, handoffs, responsive layouts and JapSeva Add client.
+
 Ask Nishi home guide refresh (2026-12-07 IST). Added localized direct shortcuts for Mantra Library, Academy and Tournament Lite, updated storage guidance, and separated tool launch from draft preparation in a compact mobile sheet and desktop panel. Six Nishi API checks and three focused Chrome workflows passed, including reviewed handoffs, seven responsive widths, the language/theme matrix and JapSeva Add client. The release includes the previously shipped JapSeva recipient fix.
 
 JapSeva Sankalp recipient production release (2026-12-06 IST). GitHub main commit `74fbef21` deployed from a clean worktree as Worker `57ef8e95-cdf8-480a-bdfc-c97d95bd66de` with `--keep-vars`. Four local Chrome checks passed. Live Chrome at 320 and 390 px verified stable recipient placement and browser-local client creation, selection, focus restoration and draft preservation. Live JapSeva JavaScript matched the release output byte-for-byte. D1 health, Mantra Library and visitor count returned 200, and both retired app APIs returned 410. Production API writes were blocked in the browser check. No migrations ran.

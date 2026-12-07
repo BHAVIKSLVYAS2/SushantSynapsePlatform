@@ -684,6 +684,8 @@ body[data-ui-app=portal] .public-home .home-filter-menu>summary:focus-visible{ou
 #ask-sushant-dialog::backdrop{background:color-mix(in srgb,var(--ss-text) 18%,transparent)}
 #ask-sushant-dialog .ask-sushant-heading{flex:none;align-items:center;justify-content:flex-start;padding:15px 20px;border-bottom:1px solid var(--ss-border);gap:12px}
 #ask-sushant-dialog .ask-sushant-heading h2{font-size:18px;font-weight:650;line-height:1.25;margin:0}
+#ask-sushant-dialog .nishi-avatar{width:44px;height:44px;border-radius:13px;border:1px solid var(--ss-border)}
+#ask-sushant-dialog .nishi-avatar svg{width:34px;height:34px}
 #ask-sushant-dialog .ask-sushant-close{margin-inline-start:auto;border:0;background:transparent;border-radius:50%}
 #ask-sushant-dialog .nishi-conversation{display:flex;flex:1 1 0;min-height:0;flex-direction:column;gap:14px;overflow:auto;padding:22px;overscroll-behavior:contain}
 #ask-sushant-dialog .nishi-welcome h3{font-size:clamp(23px,4vw,30px);font-weight:650;line-height:1.2;letter-spacing:-.025em;max-width:23ch}
@@ -711,6 +713,8 @@ body[data-ui-app=portal] .public-home .home-filter-menu>summary:focus-visible{ou
 #ask-sushant-dialog .ask-sushant-composer button svg{width:21px;height:21px}
 #ask-sushant-dialog [hidden]{display:none!important}
 @media(max-width:600px){#ask-sushant-dialog[open]{inset:auto 0 0;width:100%;max-width:100%;height:min(720px,94dvh);border-radius:22px 22px 0 0}#ask-sushant-dialog .ask-sushant-heading{padding:10px 16px}#ask-sushant-dialog .nishi-conversation{padding:14px 16px}#ask-sushant-dialog :is(.nishi-options,.nishi-shortcuts){padding-inline:16px}}
+#ask-sushant-dialog[open]:has(.nishi-welcome:not([hidden])){height:auto;max-height:min(690px,calc(100dvh - 32px))}
+#ask-sushant-dialog:has(.nishi-welcome:not([hidden])) .nishi-conversation{flex-basis:auto}
 
 .platform-settings-panel .home-view-switch{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--shell-line);border-radius:10px;background:var(--shell-bg);color:var(--shell-ink);font:inherit;text-align:start;cursor:pointer}
 .platform-settings-panel .home-view-switch:focus-visible{outline:2px solid var(--shell-accent);outline-offset:2px}
