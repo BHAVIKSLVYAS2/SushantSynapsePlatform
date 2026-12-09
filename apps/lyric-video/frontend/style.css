@@ -23,3 +23,16 @@
 .lyric-panel #status{margin:.6rem 0 0;overflow-wrap:anywhere}
 .lyric-panel :is(#status,#timing-line):empty{margin:0}
 @media(min-width:48rem){.lyric-workspace{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1.25rem}}
+
+#lyric-preview{scroll-margin-block-start:88px}
+.lyric-preview-link{display:none}
+#cue-review{border-top:1px solid var(--ui-edge);margin-block-start:12px}
+#cue-review summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650}
+#cue-list{display:grid;gap:6px;max-height:16rem;overflow:auto;padding:4px;margin:0;list-style:none}
+#cue-list button{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:8px;width:100%;justify-items:start;text-align:left;font-weight:500}
+#cue-list button span{overflow-wrap:anywhere}
+#cue-list .cue-timestamp{font-variant-numeric:tabular-nums;color:var(--ui-muted)}
+#cue-list button[aria-current=true]{background:var(--ui-soft);border-color:var(--ui-accent);font-weight:700}
+@media(max-width:47.99rem){
+ .lyric-preview-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ui-ink);text-decoration:underline;text-underline-offset:3px}
+}

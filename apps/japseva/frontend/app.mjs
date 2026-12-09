@@ -113,14 +113,33 @@ function openPractice(id){
 }
 function render(){
  const resume=$('#resume-practice');
+ const welcome=$('#practice-welcome'),start=$('#start-practice'),welcomeProgress=$('#welcome-progress');
  const activity=s=>Math.max(Date.parse(s.createdAt),Date.parse(s.history.at(-1)?.at||s.createdAt),Date.parse(s.corrections.at(-1)?.at||s.createdAt));
  const latest=state.sankalps.reduce((best,s)=>!s.completedAt&&(!best||activity(s)>=activity(best))?s:best,null);
- resume.hidden=view!=='practice'||!!selectedId||!latest;
- $('[data-tab=new]').classList.toggle('start-sankalp',view==='practice'&&!latest);
+ welcome.hidden=view!=='practice'||!!selectedId;
+ const firstPractice=!welcome.hidden&&!latest&&!query;
+ $('#workspace').classList.toggle('first-practice',firstPractice);
+ $('#sankalps').hidden=view==='new'||firstPractice;
+ resume.hidden=!latest;
+ welcomeProgress.hidden=!latest;
+ start.onclick=()=>{showView('new');$('#workspace h2').focus();};
  resume.onclick=latest?()=>openPractice(latest.id):null;
+ const language=window.SynapseLanguage?.get()||'en';
+ const copy={
+  en:{begin:'Begin a sankalp',description:'Choose a mantra, dedicate your practice, and set a repetition target.',start:'Start a sankalp',another:'New sankalp',resume:'Resume practice',private:'Your practice is saved in this browser.'},
+  hi:{begin:'संकल्प शुरू करें',description:'मंत्र चुनें, अपना जप समर्पित करें और लक्ष्य तय करें।',start:'संकल्प शुरू करें',another:'नया संकल्प',resume:'जप जारी रखें',private:'आपका जप इस ब्राउज़र में सहेजा जाता है।'},
+  gu:{begin:'સંકલ્પ શરૂ કરો',description:'મંત્ર પસંદ કરો, જપ અર્પણ કરો અને લક્ષ્ય નક્કી કરો.',start:'સંકલ્પ શરૂ કરો',another:'નવો સંકલ્પ',resume:'જપ ચાલુ રાખો',private:'તમારો જપ આ બ્રાઉઝરમાં સચવાય છે.'}
+ }[language]||{};
+ $('#practice-welcome-title').textContent=copy.begin;
+ $('#practice-welcome-description').textContent=copy.description;
+ start.textContent=latest?copy.another:copy.start;
+ start.classList.toggle('start-sankalp',!latest);
+ resume.textContent=copy.resume;
  if(latest){
-  const name=mantras.find(m=>m.id===latest.mantraId)?.names.hi||'Custom mantra';
-  resume.replaceChildren(document.createTextNode('Resume practice'),el('small',name+' / '+latest.count.toLocaleString('en-IN')+' of '+latest.target.toLocaleString('en-IN')));
+  $('#practice-welcome-title').textContent=mantras.find(m=>m.id===latest.mantraId)?.names.hi||latest.mantra;
+  $('#practice-welcome-description').textContent=state.clients.find(c=>c.id===latest.clientId)?.name||copy.private;
+  welcomeProgress.querySelector('strong').textContent=latest.count.toLocaleString('en-IN')+' / '+latest.target.toLocaleString('en-IN');
+  const progress=welcomeProgress.querySelector('progress');progress.max=latest.target;progress.value=latest.count;
  }
  const active=selectedId?state.sankalps.find(s=>s.id===selectedId):null;practiceHeader.hidden=!active;setPractice(active&&!active.completedAt?active:null);
  const select=$('#sankalp-recipient'),value=select.value,clients=state.clients.filter(c=>!c.personal);
@@ -158,7 +177,13 @@ function render(){
   if(meaningPanel)a.append(meaningPanel);
   if(s.count){const correction=el('details'),form=el('form'),amountLabel=el('label',completeReading?'Complete recitations to remove':'Repetitions to remove'),amount=el('input'),reasonLabel=el('label','Reason for correction'),reason=el('input'),save=el('button','Confirm correction');amount.type='number';amount.min=1;amount.max=s.count;amount.required=true;reason.required=true;reason.maxLength=240;amountLabel.append(amount);reasonLabel.append(reason);form.append(amountLabel,reasonLabel,el('p','The original entries remain in the audit trail. A completed request will reopen; previously downloaded certificates cannot be recalled.','muted'),save);form.onsubmit=async e=>{e.preventDefault();if(confirm(`Remove ${amount.value} ${completeReading?'complete recitations':'repetitions'} from this request?`))await mutate('/'+s.id+'/correct',{amount:Number(amount.value),reason:reason.value});};correction.append(el('summary','Correct an accidental count'),form);a.append(correction);}
   if(s.corrections.length){const audit=el('details'),list=el('ol',undefined,'history');audit.append(el('summary','Count corrections'));for(const c of [...s.corrections].reverse())list.append(el('li',`${new Date(c.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST: -${c.amount}: ${c.reason}`));audit.append(list);a.append(audit);}
-  if(s.history.length){const history=el('details'),list=el('ol',undefined,'history');history.append(el('summary',`Practice history · ${s.history.length} entries`));for(const h of [...s.history].reverse()){list.append(el('li',`${new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(h.at))} IST · +${h.amount}`));}history.append(list);a.append(history);}root.append(a);for(const detail of a.querySelectorAll('details'))if(openDetails.has(detail.dataset.panel||detail.firstElementChild.textContent))detail.open=true;
+  if(s.history.length){const history=el('details'),list=el('ol',undefined,'history');history.append(el('summary',`Practice history · ${s.history.length} entries`));for(const h of [...s.history].reverse()){list.append(el('li',`${new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(h.at))} IST · +${h.amount}`));}history.append(list);a.append(history);}const counter=el('div',undefined,'practice-counter'),support=el('div',undefined,'practice-support');
+  const remaining=progress.nextElementSibling;
+  for(const item of [...a.children]){
+   const isCounter=item===dial||item===progress||item===remaining||item.matches('.today-progress,.counter-actions');
+   (isCounter?counter:support).append(item);
+  }
+  a.append(counter,support);root.append(a);for(const detail of a.querySelectorAll('details'))if(openDetails.has(detail.dataset.panel||detail.firstElementChild.textContent))detail.open=true;
  }
 }
 async function openCertificate(id){const revision=epoch;try{const data=await api('/'+id+'/certificate');if(revision!==epoch||document.hidden||view!=='history'||selectedId!==id)return;selectedCertificate=data;await document.fonts.ready;if(revision!==epoch||view!=='history'||selectedId!==id)return;renderCertificate($('#certificate-canvas'),data);$('#certificate').hidden=false;$('#certificate').scrollIntoView({block:'start'});$('#certificate h2').focus({preventScroll:true});}catch(e){notice(e.message,true);}}

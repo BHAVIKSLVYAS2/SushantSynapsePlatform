@@ -142,7 +142,7 @@ export function mountExport(container,report,{name='',language='en',getChartStat
  const heading=document.createElement('h2');heading.textContent=x.controls;
  const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.id='export-identity';label.append(check,document.createTextNode(x.include));
  const notice=document.createElement('p');notice.textContent=x.notice;const help=document.createElement('p');help.textContent=x.help;
- const preview=document.createElement('details'),summary=document.createElement('summary');summary.textContent=x.preview;const content=document.createElement('div');content.className='vedic-export-preview';preview.append(summary,content);
+ const preview=document.createElement('details'),summary=document.createElement('summary');summary.textContent=x.preview;const content=document.createElement('div');content.className='vedic-export-preview';preview.append(summary,content);preview.open=!container.hidden;
  const download=document.createElement('button');download.type='button';download.id='export-download';download.textContent=x.download;
  const print=document.createElement('button');print.type='button';print.id='export-print';print.textContent=x.print;
  const layoutLabel=document.createElement('label'),layout=document.createElement('select');layout.id='export-chart-style';layoutLabel.append(document.createTextNode(reportOptions[language].style),layout);layout.append(new Option(locale(language).north,'north'),new Option(locale(language).south,'south'));layout.value=getChartState().style;
@@ -154,18 +154,42 @@ export function mountExport(container,report,{name='',language='en',getChartStat
  const render=()=>{if(!layoutOverride)layout.value=getChartState().style;content.innerHTML=reportMarkup(model());};
  const audience=mountReadingAudience({language,onChange:()=>{content.replaceChildren();if(preview.open)render();}});
  layout.addEventListener('change',()=>{layoutOverride=true;render();});for(const input of [advancedCheck,previewCheck])input.addEventListener('change',()=>{content.replaceChildren();if(preview.open)render();});check.addEventListener('change',()=>{content.replaceChildren();if(preview.open)render();});preview.addEventListener('toggle',()=>{if(preview.open&&!content.childElementCount)render();});
- let urls=new Set(),timers=new Set();
- download.addEventListener('click',async()=>{download.disabled=true;download.setAttribute('aria-busy','true');try{const snapshot=model();const url=URL.createObjectURL(await reportPdf(reportMarkup(snapshot)));urls.add(url);
+ const urls=new Set(),timers=new Set();
+ let disposed=false,opened=preview.open;
+ download.addEventListener('click',async()=>{download.disabled=true;download.setAttribute('aria-busy','true');try{
+  const pdf=await reportPdf(reportMarkup(model()));
+  if(disposed)return;
+  const url=URL.createObjectURL(pdf);urls.add(url);
   const link=document.createElement('a');link.href=url;link.download='kundli-report.pdf';link.click();
   const timer=setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);timers.delete(timer);},1000);timers.add(timer);
  }catch(error){help.textContent=error.message;}finally{download.disabled=false;download.removeAttribute('aria-busy');}
  });
- let wasOpen=false,printing=false;
- const beforePrint=()=>{if(printing)return;printing=true;wasOpen=preview.open;render();preview.open=true;};
- const afterPrint=()=>{if(!printing)return;preview.open=wasOpen;printing=false;};
+ let wasOpen=false,wasHidden=false,printing=false;
+ const beforePrint=()=>{if(printing)return;render();printing=true;wasOpen=preview.open;wasHidden=container.hidden;container.hidden=false;preview.open=true;};
+ const afterPrint=()=>{if(!printing)return;container.hidden=wasHidden;preview.open=wasOpen;printing=false;};
  window.addEventListener('beforeprint',beforePrint);window.addEventListener('afterprint',afterPrint);
  print.addEventListener('click',()=>{render();window.print();});
- root.append(heading,layoutLabel,label,advancedLabel,previewLabel,notice,scope,help,download,print,preview);container.replaceChildren(root);
- heading.after(audience.element);
- return {refresh(){if(preview.open)render();else content.replaceChildren();if(!layoutOverride)layout.value=getChartState().style;},destroy(){audience.destroy();window.removeEventListener('beforeprint',beforePrint);window.removeEventListener('afterprint',afterPrint);for(const timer of timers)clearTimeout(timer);for(const url of urls)URL.revokeObjectURL(url);timers.clear();urls.clear();content.replaceChildren();root.remove();}};
+ const toolbar=document.createElement('header');toolbar.className='report-toolbar';
+ const title=document.createElement('div');title.className='report-title';
+ const actions=document.createElement('div');actions.className='report-actions';actions.append(download,print);
+ toolbar.append(title,actions);
+ const options=document.createElement('aside');options.className='report-options';options.id='report-options';options.setAttribute('aria-label',x.controls);
+ const settings=document.createElement('button');settings.type='button';settings.className='report-settings-toggle';
+ settings.textContent={en:'Report settings',hi:'रिपोर्ट की सेटिंग',gu:'અહેવાલની સેટિંગ્સ'}[language];
+ settings.setAttribute('aria-controls',options.id);settings.setAttribute('aria-expanded','false');
+ settings.onclick=()=>settings.setAttribute('aria-expanded',String(settings.getAttribute('aria-expanded')!=='true'));
+ const privacy=document.createElement('div');privacy.className='report-privacy';
+ const privacyStatus=document.createElement('p');privacyStatus.className='report-privacy-status';privacyStatus.setAttribute('role','status');
+ function updatePrivacy(){privacyStatus.textContent=check.checked?x.identified:x.redacted;}
+ check.addEventListener('change',updatePrivacy);updatePrivacy();
+ title.append(heading,privacyStatus);
+ privacy.append(label,notice);
+ const workspace=document.createElement('div');workspace.className='report-workspace';
+ options.append(privacy,audience.element,layoutLabel,advancedLabel,previewLabel,scope,help);
+ workspace.append(settings,options,preview);root.append(toolbar,workspace);container.replaceChildren(root);
+ return {refresh(){
+  if(!container.hidden&&!opened){opened=true;preview.open=true;}
+  if(preview.open&&!container.hidden)render();else content.replaceChildren();
+  if(!layoutOverride)layout.value=getChartState().style;
+ },destroy(){disposed=true;audience.destroy();window.removeEventListener('beforeprint',beforePrint);window.removeEventListener('afterprint',afterPrint);for(const timer of timers)clearTimeout(timer);for(const url of urls)URL.revokeObjectURL(url);timers.clear();urls.clear();content.replaceChildren();root.remove();}};
 }

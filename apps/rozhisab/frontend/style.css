@@ -51,3 +51,9 @@ body[data-ui-app=rozhisab] main{max-width:960px;padding:24px 18px 110px;margin:a
 #main :is(.service-list,.monthly-bill-list){display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--rh-surface);border-block:1px solid var(--rh-line)}
 #main :is(.service-list>.service-row,.monthly-bill-list>.bill-card){margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding-inline:10px}
 #main :is(.service-row+.service-row,.bill-card+.bill-card){border-block-start:1px solid var(--rh-line)}
+
+body[data-ui-app=rozhisab] .payment-context{
+ display:grid;gap:3px;margin:0;padding:10px 12px;border:1px solid var(--ui-edge);border-radius:10px;
+ background:var(--ui-soft);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere;
+}
+body[data-ui-app=rozhisab] #payment-history{scroll-margin-block:88px}

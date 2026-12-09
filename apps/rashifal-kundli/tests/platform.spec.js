@@ -83,7 +83,7 @@ test.describe('P14 interval sensitivity',()=>{
  });
  test('unknown-day changes, responsive Worker cancellation and birth clear remove private analysis',async({page})=>{
   await page.goto(server.origin);await fill(page);await editBirth(page,'#birth-accuracy');await page.locator('#birth-accuracy').selectOption('unknown');await calculate(page);await analyze(page);
-  await expect(page.locator('[data-component=lagnaRashi]')).toHaveAttribute('data-status','changes-within-interval');await expect(page.locator('#sensitivity-results')).toContainText('No single birth epoch');await expect(page.locator('svg')).toHaveCount(0);await expect(page.locator('.vedic-dasha')).toHaveCount(0);
+  await expect(page.locator('[data-component=lagnaRashi]')).toHaveAttribute('data-status','changes-within-interval');await expect(page.locator('#sensitivity-results')).toContainText('No single birth epoch');await expect(page.locator('.vedic-chart-figure')).toHaveCount(0);await expect(page.locator('.vedic-dasha')).toHaveCount(0);
   await page.locator('#sensitivity-analyze').click();await page.locator('#sensitivity-clear').click();await expect(page.locator('#sensitivity-results')).toBeEmpty();await expect(page.locator('#sensitivity-analyze')).toBeEnabled();
   await page.locator('#sensitivity-analyze').click();await editBirth(page);await page.locator('#birth-clear').click();await expect(page.locator('.vedic-sensitivity')).toHaveCount(0);await expect(page.locator('#birth-date')).toHaveValue('');
   expect(await page.evaluate(()=>Object.keys(localStorage).every(k=>['synapse-theme','chambers-theme'].includes(k)))).toBe(true);expect(await page.evaluate(()=>sessionStorage.length)).toBe(0);
@@ -152,40 +152,40 @@ test('P11 unknown time withholds exact Panchang/calendar while allowing curated-
  await expect(page.locator('#birth-results')).toBeEmpty();
 });
 
-test('P10 download is redacted, standalone, offline and printable; identity is explicit',async({page,context})=>{
+test('P10 report preview redacts identity by default and downloads a tagged PDF',async({page})=>{
  await page.goto(server.origin);await fill(page);await editBirth(page,'#birth-name');await page.locator('#birth-name').fill('Private Export Person');await calculate(page);
+ await openReport(page);
  const exportRoot=page.locator('.vedic-export');await expect(page.locator('#export-identity')).not.toBeChecked();
- await exportRoot.locator('summary').click();await expect(exportRoot.locator('article')).not.toContainText('Private Export Person');
- let event=page.waitForEvent('download');await page.locator('#export-download').click();let download=await event;
- expect(download.suggestedFilename()).toBe('kundli-report.html');const html=await fs.readFile(await download.path(),'utf8');
- for(const value of ['Private Export Person','2000-01-01','12:15','geonames:1261481','New Delhi'])expect(html).not.toContain(value);
- expect(html).not.toContain('<script');expect(html).toContain('engineSha256');expect(html).toContain('365.25');
- const offline=await context.newPage();const requests=[];offline.on('request',r=>requests.push(r.url()));await offline.setContent(html);
- await expect(offline.locator('.vedic-report-chart')).toHaveCount(2);expect(await offline.locator('table tbody tr').count()).toBeGreaterThan(100);
- await offline.setViewportSize({width:390,height:900});expect(await offline.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await offline.screenshot({path:'.publish/vedic-p10-report-390.png',fullPage:true});
- await offline.locator('.vedic-report-chart').first().screenshot({path:'.publish/vedic-p10-chart-390.png'});
- const pdf=await offline.pdf({path:'.publish/vedic-p10-redacted.pdf',format:'A4',printBackground:true});expect(pdf.subarray(0,5).toString()).toBe('%PDF-');expect(pdf.length).toBeGreaterThan(10000);expect(requests).toEqual([]);await offline.close();
- await page.locator('#export-identity').check();await expect(exportRoot.locator('article')).toContainText('Private Export Person');
- event=page.waitForEvent('download');await page.locator('#export-download').click();download=await event;
- const identified=await fs.readFile(await download.path(),'utf8');expect(identified).toContain('Private Export Person');expect(identified).toContain('2000-01-01');
- await editBirth(page,'#birth-time');await fillTime(page,'#birth-time','12:00');await calculate(page);await expect(page.locator('#export-identity')).not.toBeChecked();
- await page.locator('.vedic-export summary').click();await expect(page.locator('.vedic-export article')).toContainText('UNSTABLE_BIRTH_TIME');
+ const report=exportRoot.locator('article');
+ await exportRoot.locator('summary').click();
+ for(const value of ['Private Export Person','2000-01-01','12:15','geonames:1261481','New Delhi'])await expect(report).not.toContainText(value);
+ await expect(report.locator('.report-chart-figure[data-chart=d1]')).toBeVisible();
+ await page.setViewportSize({width:390,height:900});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await exportRoot.locator('.vedic-export-preview').screenshot({path:test.info().outputPath('report-preview.png')});
+ const event=page.waitForEvent('download');await page.locator('#export-download').click();const download=await event;
+ expect(download.suggestedFilename()).toBe('kundli-report.pdf');
+ const pdf=await fs.readFile(await download.path(),'latin1');
+ expect(pdf.startsWith('%PDF-')).toBe(true);expect(pdf).toContain('/StructTreeRoot');
+ await page.locator('#export-identity').check();await expect(report).toContainText('Private Export Person');await expect(report).toContainText('2000-01-01');
+ await editBirth(page,'#birth-time');await fillTime(page,'#birth-time','12:00');await calculate(page);await openReport(page);await expect(page.locator('#export-identity')).not.toBeChecked();
  await editBirth(page);await page.getByRole('button',{name:'Clear form',exact:true}).click();await expect(page.locator('.vedic-export')).toHaveCount(0);
 });
 
 test('P10 native print isolates redacted report and restores preview; locales preserve export',async({page})=>{
  await page.goto(server.origin);await fill(page);await editBirth(page,'#birth-name');await page.locator('#birth-name').fill('Print Secret');await calculate(page);
+ await expect(page.locator('#kundli-export')).toBeHidden();
  await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));await page.emulateMedia({media:'print'});
  await expect(page.locator('form')).toBeHidden();await expect(page.locator('#birth-review')).toBeHidden();
  await expect(page.locator('#birth-results>h2').first()).toBeHidden();await expect(page.locator('.vedic-export article')).toBeVisible();
  await expect(page.locator('.vedic-export article')).not.toContainText('Print Secret');
  await page.pdf({path:'.publish/vedic-p10-app-print.pdf',format:'A4',printBackground:true});
  await page.emulateMedia({media:'screen'});await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+ await expect(page.locator('#kundli-export')).toBeHidden();
  await expect(page.locator('.vedic-export details')).not.toHaveAttribute('open','');
- for(const language of ['hi','gu']){await page.locator('#birth-language').selectOption(language);await openKundliCalculations(page);await expect(page.locator('#export-identity')).not.toBeChecked();
+ for(const language of ['hi','gu']){await page.locator('#birth-language').selectOption(language);await openReport(page);await expect(page.locator('#export-identity')).not.toBeChecked();
   await page.locator('.vedic-export summary').click();await expect(page.locator('.vedic-export article')).toHaveAttribute('lang',language);
-  expect(await page.locator('.vedic-export article table').count()).toBeGreaterThan(10);
+  await expect(page.locator('.vedic-export article .report-chart-figure[data-chart=d1]')).toBeVisible();
   await page.setViewportSize({width:320,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  await page.locator('.vedic-export-preview').screenshot({path:'.publish/vedic-p10-gujarati-320.png'});
@@ -197,6 +197,7 @@ async function fill(page,time='12:15'){
  await editBirth(page,'#birth-query');await page.locator('#birth-query').fill('New Delhi');await page.locator('[data-place-id="geonames:1261481"]').click();
 }
 async function calculate(page){await page.locator('form button[type=submit]').click();await openKundliCalculations(page);await expect(page.locator('#birth-results h2').first()).toBeVisible();}
+async function openReport(page){await page.locator('.kundli-more-nav > summary').click();await page.locator('[data-kundli-section=report]').click();}
 test('single generation, complete charts/Dasha, keyboard controls and privacy across mobile themes',async({page})=>{
  const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push({url:r.url(),method:r.method()}));
  await page.goto(server.origin);await editBirth(page,'#birth-name');await page.locator('#birth-name').fill('<img src=x onerror=alert(1)>');await fill(page);
@@ -206,9 +207,13 @@ test('single generation, complete charts/Dasha, keyboard controls and privacy ac
  await expect(page.locator('.vedic-dasha')).toContainText('Balance at birth');await expect(page.locator('.vedic-dasha')).toContainText('Antardashas do not restart at birth');
  await expect(page.locator('#birth-results h2').first()).toContainText('<img src=x onerror=alert(1)>');await expect(page.locator('#birth-results img')).toHaveCount(0);
  await page.locator('.kundli-result-actions button').first().click();await page.locator('.kundli-result-actions button').first().click();await editBirth(page,'#birth-name');await page.locator('#birth-name').fill('Sample');await calculate(page);
- await page.getByRole('button',{name:'D9 · Navamsa',exact:true}).click();await page.getByRole('button',{name:'South Indian',exact:true}).click();
- await page.locator('svg [data-house="3"]').focus();await page.keyboard.press('Enter');await expect(page.locator('.vedic-house-details')).toContainText('House 3');
+ await page.locator('[data-kundli-section=calculations]').click();
+ await page.locator('.vedic-chart-division-select').selectOption('D9');
+ await page.locator('.vedic-chart-style-buttons [data-value=south]').click();
+ await page.locator('figure[data-chart=D9] [data-house="3"] [role=button]').press('Enter');await expect(page.locator('.vedic-house-details')).toContainText('House 3');
+ await page.locator('[data-kundli-section=timing]').click();
  const initial=await page.locator('.vedic-dasha select').inputValue();await page.locator('.vedic-dasha select').selectOption(initial==='0'?'1':'0');await expect(page.locator('.vedic-dasha tbody tr')).toHaveCount(9);
+ await page.locator('[data-kundli-section=calculations]').click();
  for(const width of [320,390,1440])for(const theme of ['light','dark','deep']){
   await page.setViewportSize({width,height:1000});await page.emulateMedia({colorScheme:'dark'});await page.locator('#theme').selectOption(theme);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -220,10 +225,16 @@ test('single generation, complete charts/Dasha, keyboard controls and privacy ac
  expect(requests.every(r=>r.url.startsWith(server.origin)&&r.method==='GET')).toBe(true);expect(requests.some(r=>/2000|private|geonames|img/.test(r.url))).toBe(false);expect(errors).toEqual([]);
  await page.reload();await expect(page.locator('#birth-date')).toHaveValue('');await expect(page.locator('#birth-name')).toHaveValue('');await expect(page.locator('#birth-results')).toBeEmpty();
 });
-test('D1 remains usable when D9 is withheld; input edits remove stale results and place choice',async({page})=>{
+test('time-sensitive D9 is labelled and input edits clear stale results and place choice',async({page})=>{
  await page.goto(server.origin);await fill(page,'12:00');await calculate(page);
- await expect(page.locator('[data-feature=d9][data-status=unavailable]')).toContainText('Withheld');
- await expect(page.getByRole('button',{name:'D9 · Navamsa',exact:true})).toBeDisabled();await expect(page.locator('svg')).toBeVisible();
+ await page.locator('[data-kundli-section=calculations]').click();
+ await expect(page.locator('figure[data-chart=D1] svg')).toBeVisible();
+ await page.locator('.vedic-chart-division-select').selectOption('D9');
+ await expect(page.getByText(/D9 preview at the recorded time/)).toBeVisible();
+ await openReport(page);
+ await expect(page.locator('#export-sensitive')).not.toBeChecked();
+ await page.locator('.vedic-export summary').click();
+ await expect(page.locator('.report-chart-figure[data-chart=d9]')).toHaveCount(0);
  await page.locator('.kundli-result-actions button').first().click();await page.locator('.kundli-result-actions button').first().click();await editBirth(page,'#birth-time');await fillTime(page,'#birth-time','12:15');await expect(page.locator('#birth-results')).toBeEmpty();await expect(page.locator('#birth-review')).toBeEmpty();
  await editBirth(page,'#birth-query');await page.locator('#birth-query').fill('Rampur');await expect(page.locator('#birth-place')).toHaveValue('');
  expect(await page.locator('#birth-place option').count()).toBeGreaterThan(2);
@@ -231,7 +242,7 @@ test('D1 remains usable when D9 is withheld; input edits remove stale results an
 test('unknown and approximate times disclose intervals and withhold precise features; future dates fail',async({page})=>{
  await page.goto(server.origin);await fill(page);
  await editBirth(page,'#birth-accuracy');await page.locator('#birth-accuracy').selectOption('unknown');await expect(page.locator('#birth-time')).toBeHidden();await calculate(page);
- await expect(page.locator('#birth-review')).toContainText('Possible UTC interval');await expect(page.locator('svg')).toHaveCount(0);
+ await expect(page.locator('#birth-review')).toContainText('Possible UTC interval');await expect(page.locator('.vedic-chart-figure')).toHaveCount(0);
  await expect(page.locator('#birth-results .vedic-feature-state[data-status=unavailable]')).toHaveCount(4);await expect(page.locator('.vedic-dasha')).toHaveCount(0);
  await page.locator('.kundli-result-actions button').first().click();await editBirth(page,'#birth-accuracy');await page.locator('#birth-accuracy').selectOption('approximate');await editBirth(page,'#birth-time');await fillTime(page,'#birth-time','12:00');await editBirth(page,'#birth-precision');await page.locator('#birth-precision').fill('15');await calculate(page);
  await expect(page.locator('#birth-results .vedic-feature-state[data-status=unavailable]')).toHaveCount(4);
@@ -239,10 +250,13 @@ test('unknown and approximate times disclose intervals and withhold precise feat
 });
 test('Hindi/Gujarati rerender without changing numbers, then clear removes all birth details',async({page})=>{
  await page.goto(server.origin);await fill(page);await calculate(page);
- const values=()=>page.locator('[data-feature=positions] tbody tr').evaluateAll(rows=>rows.map(r=>[r.dataset.body,r.dataset.rashi,r.dataset.nakshatra]));
- const expected=await values();
- for(const [language,title]of [['hi','जन्म विवरण और कुंडली'],['gu','જન્મ વિગતો અને કુંડળી']]){
-  await page.locator('#birth-language').selectOption(language);await openKundliCalculations(page);await expect(page.getByRole('heading',{level:1})).toHaveText(title);expect(await values()).toEqual(expected);
+ const values=()=>page.locator('.vedic-chart-table tbody tr[data-body]').evaluateAll(rows=>rows.map(r=>[r.dataset.body,r.dataset.rashi,r.dataset.house]));
+ await page.locator('[data-kundli-section=planets]').click();
+ const expected=await values();expect(expected.length).toBeGreaterThan(0);
+ for(const [language,script]of [['hi',/\p{Script=Devanagari}/u],['gu',/\p{Script=Gujarati}/u]]){
+  await page.locator('#birth-language').selectOption(language);
+  const planets=page.locator('[data-kundli-section=planets]');
+  await expect(planets).toHaveAccessibleName(script);await planets.click();expect(await values()).toEqual(expected);
   await expect(page.locator('#birth-time')).toHaveValue('12:15');await expect(page.locator('.vedic-dasha tbody tr')).toHaveCount(9);
  }
  await page.setViewportSize({width:320,height:1000});await page.locator('#theme').selectOption('dark');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

@@ -89,9 +89,13 @@ test('tasks, notes and expenses complete CRUD with archive and restore',async()=
  r=await patch('notes',note,{archived:true});assert.equal(r.data.archived,true);r=await patch('notes',r.data,{archived:false});assert.equal(r.data.archived,false);
  const expense=await create('expenses',{description:'Court fee',caseId:caseRecord.id,amount:125.50,date:today,billable:true});assert.equal(expense.amount,125.50);
  assert.equal((await request('expenses','POST',{description:'Invalid',amount:12.345,date:today})).status,400);
+ assert.equal((await request('expenses','POST',{description:'Sub-paisa',amount:1e-8,date:today})).status,400);
+ assert.equal((await create('expenses',{description:'One paisa',amount:'0.01',date:today})).amount,0.01);
 });
 test('partial payments, no overpayment, void/reinstate, invoice integrity',async()=>{
  const invoice=await create('invoices',{clientId:client.id,caseId:caseRecord.id,description:'Professional fees',amount:1000,date:'2026-01-01',due:today});
+ assert.equal((await patch('invoices',invoice,{amount:'0.00000001'})).status,400);
+ assert.equal((await request('payments','POST',{invoiceId:invoice.id,amount:1e-8,date:today})).status,400);
  assert.equal((await request('payments','POST',{invoiceId:invoice.id,amount:1,date:'2099-01-01'})).status,400);
  const payment=await create('payments',{invoiceId:invoice.id,amount:400,date:today,method:'UPI'});
  let i=(await state()).invoices.find(x=>x.id===invoice.id);assert.equal(i.balance,600);assert.equal(i.status,'Part paid');

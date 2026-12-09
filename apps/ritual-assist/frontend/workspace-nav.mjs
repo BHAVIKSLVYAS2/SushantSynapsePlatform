@@ -10,7 +10,7 @@ export function mountRitualWorkspace({active='dates',language='en',onView}={}){
  const text=document.createElement('div'),title=document.createElement('h1'),help=document.createElement('p');text.append(title,help);header.append(icon,text);
  const nav=document.createElement('nav');nav.className='calendar-views ritual-task-tabs';nav.setAttribute('aria-label','Ritual Assist sections');nav.setAttribute('data-language-preserve','');const controls={};
  for(const id of ['dates','remembrance','checklist']){const control=document.createElement(onView&&id!=='checklist'?'button':'a');control.id=id==='checklist'?'view-checklist':'view-'+id;control.dataset.ritualSection=id;if(control.tagName==='BUTTON'){control.type='button';control.onclick=()=>onView(id);}else{control.href=id==='checklist'?'/ritual-assist/guides':'/ritual-assist?view='+id;control.onclick=e=>{if(id===active)e.preventDefault();};}controls[id]=control;nav.append(control);}
- main.prepend(header,nav);
+ main.prepend(nav,header);
  const platform=document.querySelector('.platform-shell');if(platform){const measure=()=>nav.style.setProperty('--ritual-shell-height',platform.getBoundingClientRect().height+'px');measure();if(window.ResizeObserver)new ResizeObserver(measure).observe(platform);}
  const routeKey='synapse-ritual-checklist-route';
  if(active!=='checklist')try{const saved=new URL(sessionStorage.getItem(routeKey)||'/ritual-assist/guides',location.origin);if(saved.origin===location.origin&&saved.pathname==='/ritual-assist/guides')controls.checklist.href=saved.pathname+saved.search;}catch{}

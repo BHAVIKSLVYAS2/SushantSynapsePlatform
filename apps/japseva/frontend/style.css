@@ -315,3 +315,36 @@ body.has-platform-shell[data-ui-app=japseva] #practice-back,body.has-platform-sh
 #main #resume-practice small{display:block;font-weight:400;margin-top:4px}
 #main #completion{margin-block:0 16px;padding:16px;border:1px solid var(--ui-edge);border-radius:16px;background:var(--ui-soft)}
 #main #completion h3{margin:0}
+
+/* Practice landing and focused counting workspace */
+#main .practice-welcome{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;
+ margin:12px 0 24px;padding:clamp(18px,4vw,42px);border:1px solid var(--ui-edge);
+ border-radius:18px;background:linear-gradient(125deg,var(--ui-solid),var(--ui-soft));
+}
+#main .practice-welcome h3{font:500 clamp(27px,4vw,52px)/1.17 Georgia,'Nirmala UI',serif;margin:0}
+#main .practice-welcome p{color:var(--ui-muted);max-width:43ch;margin:10px 0 16px}
+#main .practice-welcome-aside{display:grid;justify-items:center;gap:14px}
+#main .practice-welcome-aside img{width:clamp(48px,12vw,100px);height:auto}
+#main #welcome-progress{width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+#main #welcome-progress progress{height:5px;margin-top:5px}
+#main #start-practice.start-sankalp{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on-accent)}
+#main .first-practice>.section-heading{display:none}
+#main.practice-focus{max-width:980px}
+#main .focused .practice-session{display:grid;gap:14px}
+#main .practice-counter,#main .practice-support{min-width:0}
+#main .practice-counter{padding:14px;border:1px solid var(--ui-edge);border-radius:18px;background:var(--ui-soft)}
+#main .practice-counter>.practice-dial{position:relative;display:grid;place-content:center;justify-items:center;gap:5px;width:min(100%,280px);aspect-ratio:1;margin:0 auto 12px;padding:24px;isolation:isolate;border-radius:50%;background:var(--ui-solid);box-shadow:0 12px 32px color-mix(in srgb,var(--ui-ink) 7%,transparent)}
+#main .practice-counter>progress{height:6px;max-width:340px;margin:0 auto 6px}
+#main .practice-counter>p{text-align:center;margin:6px 0}
+#main .practice-counter .counter-actions{margin:12px auto 0;max-width:340px}
+#main .practice-counter .counter-actions button{min-height:48px}
+#main .practice-support>details{padding:0 12px;margin:0 0 8px;background:var(--ui-solid)}
+@media(min-width:760px){
+ #main .focused .practice-session{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:20px}
+}
+@media(max-width:520px){
+ #main .practice-welcome{grid-template-columns:minmax(0,1fr) minmax(50px,72px);gap:10px}
+ #main #welcome-progress{font-size:.74rem}
+ #main .practice-counter>.practice-dial{width:min(100%,236px)}
+}

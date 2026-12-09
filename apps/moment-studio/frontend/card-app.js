@@ -60,7 +60,10 @@ function cardData(){
  }
  return data;
 }
+const fitFields={title:'headline',name:'recipient name',message:'message',details:'extra details',from:'sender name'};
+const editFit=$('#edit-fit');
 function draw(){
+ editFit.hidden=true;
  try{
   const data=validate(cardData()),result=render(canvas,data,image);
   ready=result.fits&&brandReady;
@@ -68,16 +71,24 @@ function draw(){
   canvas.setAttribute('aria-label',data.title+(data.name?' for '+data.name:'')+'. '+data.message+'. '+[data.event,data.when,data.place,data.details].filter(Boolean).join('. ')+'. '+data.from+'.');
   $('#design-name').textContent=designs[data.design];
   $('#preview-description').textContent=result.width+' × '+result.height+' pixels · '+designs[data.design]+' · '+palettes[data.palette].name;
-  $('#fit-status').textContent=!brandReady?'The platform logo could not load. Reload before exporting.':ready?'':'Some wording does not fit. Shorten it, remove the photo or choose Vertical status in More options.';
+  const field=Object.keys(fitFields).find(key=>data[key]&&result.overflow.some(text=>text===data[key]||(['name','from'].includes(key)&&text.endsWith(' '+data[key]))));
+  $('#fit-status').textContent=!brandReady?'The platform logo could not load. Reload before exporting.':ready?'':field?'Shorten the '+fitFields[field]+' so it fits on the card.':'Some wording does not fit. Try shortening it or changing the card size.';
+  if(brandReady&&!ready&&field){editFit.hidden=false;editFit.dataset.field=field;}
  }catch(error){
   ready=false;$('#fit-status').textContent=error.message;
+  if(!form.elements.title.value.trim()){editFit.hidden=false;editFit.dataset.field='title';}
  }
  controls();
 }
+editFit.onclick=()=>{
+ const field=form.elements[editFit.dataset.field],disclosure=field.closest('details');
+ if(disclosure)disclosure.open=true;
+ field.focus();
+};
 function syncOccasion(){
  const id=form.elements.occasion.value,invitation=id==='invitation',remembrance=id==='remembrance';
- $('#studio-title').textContent=memorial?'Condolences & remembrance':'Cards & greetings';
- $('#recipient-label').textContent=id==='condolence'?'Recipient / family (optional)':memorial?'Person’s name':invitation?'Guest name':'Recipient name';
+ $('#studio-title').textContent=memorial?'Make a condolence card':'Make a card';
+ $('#recipient-label').textContent=id==='condolence'?'Recipient / family':memorial?'Person’s name':invitation?'Guest name':'Recipient name';
  form.elements.name.placeholder=id==='condolence'?'e.g. The Sharma family':memorial?'Name of the person':invitation?'Optional guest name':'e.g. Aarav';
  $('#headline-label').textContent=invitation?'Event name':remembrance?'Tribute headline':'Headline';
  form.elements.title.placeholder=invitation?'e.g. Family get-together':'Your card headline';
@@ -88,10 +99,9 @@ function syncOccasion(){
  $('#memorial-event-field').hidden=!memorial;
  $('#event-heading').textContent=id==='condolence'?'Add an event or prayer meeting':'Add a remembrance gathering';
  $('#invitation-events').hidden=!invitation;
- $('#event-heading').hidden=invitation;
+ $('#event-heading').textContent=invitation?'Date, time & venue':$('#event-heading').textContent;
  $('#remembrance-gathering').open=invitation||memorial&&remembranceGatheringOpen;
- if(invitation)$('#name-field').before($('#title-field'));
- else $('#title-field').before($('#name-field'));
+ if(invitation)$('#card-wording').open=true;
  const [design,palette]=presets[id];
  if(!customPalette)form.elements.palette.value=palette;
  thumbnails();
@@ -220,6 +230,7 @@ drop.addEventListener('drop',event=>{
  event.preventDefault();drop.classList.remove('drag-active');
  const files=event.dataTransfer?.files;
  if(!files?.length)return;
+ $('.photo-field').open=true;
  if(files.length!==1){$('#photo-status').textContent='Drop one photo at a time.';return;}
  const transfer=new DataTransfer();transfer.items.add(files[0]);$('#photo').files=transfer.files;
  $('#photo').dispatchEvent(new Event('change',{bubbles:true}));
@@ -227,5 +238,18 @@ drop.addEventListener('drop',event=>{
 const language=params.get('language');
 form.elements.occasion.value=allowed.includes(initialOccasion)?initialOccasion:memorial?'condolence':'birthday';
 if(['en','hi'].includes(language))form.elements.language.value=language;
-$('#design-options').open=matchMedia('(min-width:761px)').matches;
 starterWording();syncOccasion();
+
+$('.studio-edit-link').addEventListener('click',()=>{const picker=$('#design-options');picker.open=true;picker.querySelector('summary').focus({preventScroll:true});});
+
+const cardDialog=$('#card-dialog'),enlargedCard=$('#enlarged-card');
+$('#expand-card').onclick=()=>{
+ enlargedCard.width=canvas.width;enlargedCard.height=canvas.height;
+ enlargedCard.getContext('2d').drawImage(canvas,0,0);
+ enlargedCard.setAttribute('aria-label',canvas.getAttribute('aria-label')||'Card preview');
+ cardDialog.showModal();
+};
+cardDialog.addEventListener('close',()=>{
+ enlargedCard.width=enlargedCard.height=1;
+ $('#expand-card').focus();
+});

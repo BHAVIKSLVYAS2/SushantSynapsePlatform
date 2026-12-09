@@ -35,6 +35,7 @@ for(const [label,names] of [['Community & contribution',Object.keys(types)],['Fu
  for(const name of names)group.append(new Option(name,name));
  form.elements.type.append(group);
 }
+form.elements.type.value='General Appreciation';
 const today=new Date();form.elements.date.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
 form.elements.reference.value=`SS-${today.getFullYear()}-${crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase()}`;
 for(const [i,name] of templates.entries()){
@@ -86,10 +87,10 @@ $('#expand-preview').onclick=()=>{
 $('#close-preview').onclick=()=>previewDialog.close();
 previewDialog.addEventListener('click',event=>{if(event.target===previewDialog){const r=previewDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)previewDialog.close();}});
 previewDialog.addEventListener('close',()=>{$('#expand-preview').focus();expanded.width=expanded.height=1;});
-function valid(){try{requireReadable(render(canvas,data(),images));}catch(error){status.textContent=error.message;return false;}if(!brandReady){status.textContent='The platform logo could not load. Reload before generating.';return false;}syncDonation();if(pendingImages){status.textContent='Please wait for your image to finish loading.';return false;}const value=data();for(const name of ['recipient','description'])form.elements[name].setCustomValidity(value[name]?'':'Please enter this detail.');return form.reportValidity();}
-form.addEventListener('input',()=>{for(const name of ['recipient','description'])form.elements[name].setCustomValidity('');$('#downloads').hidden=true;status.textContent='';preview();});
+function valid(){try{requireReadable(render(canvas,data(),images));}catch(error){status.textContent=error.message;return false;}if(!brandReady){status.textContent='The platform logo could not load. Reload before exporting.';return false;}syncDonation();if(pendingImages){status.textContent='Please wait for your image to finish loading.';return false;}const value=data();for(const name of ['recipient','description'])form.elements[name].setCustomValidity(value[name]?'':'Please enter this detail.');const invalid=form.querySelector(':invalid:is(input,select,textarea)');for(let disclosure=invalid?.closest('details');disclosure;disclosure=disclosure.parentElement.closest('details'))disclosure.open=true;return form.reportValidity();}
+form.addEventListener('input',()=>{for(const name of ['recipient','description'])form.elements[name].setCustomValidity('');status.textContent='';preview();});
 form.addEventListener('change',preview);
-form.addEventListener('submit',e=>{e.preventDefault();if(!valid())return;preview();$('#downloads').hidden=false;status.textContent='Your certificate is ready. Choose PDF, PNG or print.';$('#downloads').scrollIntoView({behavior:'smooth',block:'nearest'});});
+form.addEventListener('submit',event=>{event.preventDefault();$('#pdf').click();});
 for(const kind of ['logo','signature']){
  $('#'+kind).addEventListener('change',async e=>{
   const version=++versions[kind],file=e.target.files[0];if(!file)return;
@@ -101,7 +102,7 @@ for(const kind of ['logo','signature']){
   }catch(error){if(version!==versions[kind])return;e.target.value='';status.textContent=error.message||'This image could not be read. Try another file.';}finally{pendingImages--;}
  });
 }
-for(const button of document.querySelectorAll('[data-remove]'))button.onclick=()=>{const kind=button.dataset.remove;versions[kind]++;delete images[kind];$('#'+kind).value='';$('#downloads').hidden=true;preview();};
+for(const button of document.querySelectorAll('[data-remove]'))button.onclick=()=>{const kind=button.dataset.remove;versions[kind]++;delete images[kind];$('#'+kind).value='';preview();};
 for(const format of ['pdf','png'])$('#'+format).onclick=async()=>{
  if(!valid())return;const button=$('#'+format),dpi=format==='png'&&$('#png-quality').value==='600'?600:300;
  const snapshot=data();let output;button.disabled=true;status.textContent='Preparing your download…';
@@ -115,15 +116,6 @@ for(const format of ['pdf','png'])$('#'+format).onclick=async()=>{
  finally{if(output){output.width=1;output.height=1;}button.disabled=false;}
 };
 $('#print').onclick=()=>{if(valid()){requireBrand();render(canvas,data(),images,3508/1122);window.print();}};
-// The artboard toolbar reuses the validated, branded export handlers.
-$('#quick-quality').onchange=event=>{$('#png-quality').value=event.target.value;};
-$('#png-quality').addEventListener('change',event=>{$('#quick-quality').value=event.target.value;});
-for(const format of ['png','pdf','print'])$('#quick-'+format).onclick=async()=>{
- const controls=[...document.querySelectorAll('.studio-export-bar button,.studio-export-bar select')];
- controls.forEach(control=>control.disabled=true);
- try{await $('#'+format).onclick();}finally{controls.forEach(control=>control.disabled=false);}
-};
-new MutationObserver(()=>{$('#export-status').textContent=status.textContent||'Export locally. Your certificate details stay in this tab.';}).observe(status,{childList:true,characterData:true,subtree:true});
 window.addEventListener('beforeprint',()=>{document.body.classList.toggle('brand-unavailable',!brandReady);if(brandReady){render(canvas,data(),images,3508/1122);document.body.classList.toggle('certificate-unreadable',!canvas.certificateFit.fits);if(!canvas.certificateFit.fits)fitNote.textContent='Shorten the '+canvas.certificateFit.fields.join(', ')+' before printing. Text must remain readable.';}});window.addEventListener('afterprint',()=>{document.body.classList.remove('certificate-unreadable');preview();});
 let preference='light';try{preference=window.SynapseTheme.preference();}catch{}
 $('#theme').value=preference;function theme(){document.documentElement.dataset.theme=preference==='deep'?'dark':preference;}$('#theme').onchange=e=>{preference=e.target.value;try{window.SynapseTheme.write(preference,true);}catch{}theme();};theme();preview();
@@ -145,7 +137,7 @@ async function reuseOrganisation(id){
  const entry=savedOrganisations.find(value=>value.id===id);if(!entry)return;
  const version=++versions.logo;delete images.logo;$('#logo').value='';
  form.elements.organization.value=entry.name;form.elements.logoPosition.value=entry.position;
- $('#downloads').hidden=true;preview();
+ preview();
  organisationStatus.textContent='Organisation reused. Edits are saved only when you choose Save organisation.';
  if(entry.logo){pendingImages++;try{
   const img=new Image();img.src=entry.logo;await img.decode();
@@ -192,10 +184,27 @@ $('#delete-organisation').onclick=()=>{
 };
 if(lastOrganisation)void reuseOrganisation(lastOrganisation);
 
-const batch=document.createElement('details');batch.innerHTML='<summary>Certificates for a group</summary><p>Import up to 20 recipients. CSV headings: recipient,description. The current design, organisation, signature and platform branding apply to every certificate. Details stay in this tab.</p><button type="button" id="batch-template">Download CSV template</button><label>Recipient CSV<input type="file" id="batch-file" accept=".csv,text/csv"></label><ol id="batch-preview"></ol><button type="button" id="batch-export" disabled>Download PDF batch (ZIP)</button><p id="batch-status" role="status"></p>';batch.className='batch-tools';form.append(batch);
+const batch=document.createElement('details');batch.innerHTML='<summary>Certificates for a group</summary><p>Import up to 20 recipients. CSV headings: recipient,description. The current design, organisation, signature and platform branding apply to every certificate. Details stay in this tab.</p><button type="button" id="batch-template">Download CSV template</button><label>Recipient CSV<input type="file" id="batch-file" accept=".csv,text/csv"></label><ol id="batch-preview"></ol><button type="button" id="batch-export" disabled>Download PDF batch (ZIP)</button><p id="batch-status" role="status"></p>';batch.className='batch-tools';$('.certificate-options-fields').append(batch);
 let batchRows=[],batchBusy=false;
 $('#batch-template').onclick=()=>download(new Blob(['recipient,description\r\nSample Recipient,helping our community\r\n'],{type:'text/csv;charset=utf-8'}),'certificate-recipients.csv');
 $('#batch-file').onchange=async event=>{if(batchBusy)return;batchRows=[];$('#batch-export').disabled=true;$('#batch-preview').replaceChildren();try{const file=event.target.files[0];if(!file)return;if(file.size>50000)throw Error('Use a CSV under 50 KB.');batchRows=certificateRows(await file.text());for(const row of batchRows){const li=document.createElement('li');li.textContent=row.recipient+(row.description?' — '+row.description:'');$('#batch-preview').append(li);}$('#batch-export').disabled=false;$('#batch-status').textContent='Review these names before exporting.';dirty=true;}catch(error){$('#batch-status').textContent=error.message;}finally{event.target.value='';}};
 $('#batch-export').onclick=async()=>{if(batchBusy||!batchRows.length)return;try{requireBrand();syncDonation();if(pendingImages)throw Error('Wait for images to finish loading.');const base=data(),rows=batchRows.map(row=>({...base,recipient:row.recipient,description:row.description||base.description}));if(rows.some(row=>!row.description))throw Error('Add a common contribution or supply each description in the CSV.');if(!form.elements.donationAmount.checkValidity())throw Error('Check the donation amount.');batchBusy=true;const controls=[...form.elements,...batch.querySelectorAll('input,button')],prior=controls.map(c=>c.disabled);controls.forEach(c=>c.disabled=true);try{await document.fonts.ready;const files=[];let bytes=0;for(const [i,row]of rows.entries()){await new Promise(resolve=>requestAnimationFrame(resolve));requireBrand();const output=requireReadable(render(document.createElement('canvas'),row,{...images},3508/1122));try{const pdf=pdfBlob(output),data=new Uint8Array(await pdf.arrayBuffer());bytes+=data.length;if(bytes>50000000)throw Error('Batch exceeds 50 MB. Use fewer recipients.');files.push({name:String(i+1).padStart(2,'0')+'-'+(row.recipient.replace(/[^\p{L}\p{N}_-]/gu,'-').slice(0,60)||'recipient')+'.pdf',data});$('#batch-status').textContent=`Prepared ${i+1} of ${rows.length}.`;}finally{output.width=1;output.height=1;}}download(zip(files),'moment-studio-certificates.zip');$('#batch-status').textContent=`${files.length} branded certificates downloaded.`;}finally{controls.forEach((c,i)=>c.disabled=prior[i]);}}catch(error){$('#batch-status').textContent='Batch not exported: '+error.message;}finally{batchBusy=false;}};
 
-if(!brandReady){document.body.classList.add('brand-unavailable');status.textContent='The platform logo could not load. Reload before generating.';}
+if(!brandReady){document.body.classList.add('brand-unavailable');status.textContent='The platform logo could not load. Reload before exporting.';}
+
+const designPicker=$('#certificate-design');
+let designOpener;
+for(const button of document.querySelectorAll('[data-open-certificate-design]')){
+ button.addEventListener('click',()=>{
+  designOpener=button;
+  designPicker.returnValue='';
+  designPicker.showModal();
+  $('#templates input:checked')?.focus({preventScroll:true});
+ });
+}
+$('#apply-certificate-design').onclick=()=>designPicker.close();
+$('#edit-certificate-details').onclick=()=>designPicker.close('edit');
+designPicker.addEventListener('close',()=>{
+ if(designPicker.returnValue==='edit'){form.elements.recipient.focus();return;}
+ designOpener?.focus({preventScroll:true});
+});

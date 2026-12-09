@@ -42,3 +42,14 @@
  .bracket{display:grid;gap:12px;overflow:visible}
  .round{min-width:0}
 }
+
+body[data-ui-app=tournament-lite]:has(.match-workspace) .local-notice{display:none}
+.tournament-summary{border-block:1px solid var(--line);margin-block:12px}
+.tournament-summary>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+.match-toolbar{margin-bottom:12px}
+.match-toolbar h2{margin:0}
+.match-toolbar select{min-height:44px}
+@media(max-width:650px){
+ .match-toolbar{gap:6px 12px}
+ .match-toolbar label{flex:1 1 11rem;max-width:16rem}
+}

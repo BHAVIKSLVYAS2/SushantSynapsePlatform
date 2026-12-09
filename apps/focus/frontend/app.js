@@ -109,7 +109,7 @@ function taskRow(task, carry = false) {
   if (carry) addButton(actions, 'Bring to this day', () => command({type: 'move', id: task.id, date: $('plan-date').value}));
   if (!task.done) addButton(actions, 'Start focusing', () => {
     const event=new CustomEvent('synapse-focus-task-start',{detail:{started:false}});document.dispatchEvent(event);
-    if(event.detail.started){selected=task.id;draw();$('pauseBtn').focus();}
+    if(event.detail.started){selected=task.id;draw();$('startBtn').focus();}
   });
   addButton(actions, 'Edit', () => openEditor(task)).dataset.taskAction = 'edit';
   addButton(actions, 'Remove', () => command({type: 'delete', id: task.id}));
@@ -167,7 +167,7 @@ function draw() {
   const remaining = tasks.filter(task => !task.done).reduce((sum, task) => sum + task.minutes, 0);
   const current = plan.tasks.find(task => task.id === selected && !task.done);
   if (!current) selected = null;
-  $('current-task').textContent = current ? 'Focusing on: ' + current.title : 'Choose a task, or start an open focus session.';
+  $('current-task').textContent = current ? 'Focusing on: ' + current.title : 'No task selected. You can still start the timer.';
   $('day-overview').hidden = !tasks.length;
   $('summary').textContent = done + ' of ' + tasks.length + ' complete - ' + planned + ' min planned - ' + remaining + ' min remaining';
   const hasOpenTasks = done < tasks.length;

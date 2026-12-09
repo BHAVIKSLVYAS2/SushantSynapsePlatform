@@ -1,14 +1,14 @@
-body[data-ui-app=photo-resize] main{max-width:760px}
-body[data-ui-app=photo-resize] .workspace{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+body[data-ui-app=photo-resize] main{max-width:1120px}
+body[data-ui-app=photo-resize] .workspace{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:20px}
 body[data-ui-app=photo-resize] .intro{margin-bottom:20px}
 body[data-ui-app=photo-resize] h1{font-size:clamp(30px,6vw,42px);margin-block:8px}
 body[data-ui-app=photo-resize] #dimensions{border-block:1px solid var(--ss-border);margin-block:18px;padding-block:4px}
 body[data-ui-app=photo-resize] #dimensions>summary{display:list-item;color:var(--ui-accent);font-weight:600}
 body[data-ui-app=photo-resize] #dimensions[open]>summary{margin-bottom:12px}
-body[data-ui-app=photo-resize] #original-preview{max-height:120px;margin-block:8px}
+body[data-ui-app=photo-resize] #original-preview{max-height:320px;object-fit:contain}
 body[data-ui-app=photo-resize] #original-info{margin-block:8px}
 body[data-ui-app=photo-resize] #create{width:100%}
-body[data-ui-app=photo-resize] #result h2{font:600 20px/1.4 'Segoe UI',Arial,sans-serif;margin-bottom:10px}
+
 body[data-ui-app=photo-resize] #preview{max-height:320px;object-fit:contain}
 body[data-ui-app=photo-resize] #download{width:100%;margin-top:12px}
 body[data-ui-app=photo-resize] #status:empty{display:none}
@@ -29,3 +29,50 @@ body[data-ui-app=photo-resize] #crop-status{overflow-wrap:anywhere}
 body[data-ui-app=photo-resize] #crop-preview{width:auto;max-height:260px}
 @media(max-width:600px){body[data-ui-app=photo-resize] #crop-preview{max-height:220px}}
 @media(max-width:420px){body[data-ui-app=photo-resize] .pair{grid-template-columns:1fr}}
+
+body[data-ui-app=photo-resize] .photo-workbench {
+ display: grid;
+ min-width: 0;
+ gap: 16px;
+}
+body[data-ui-app=photo-resize] .photo-workbench h2 {
+ font: 650 1rem/1.4 'Segoe UI', Arial, sans-serif;
+ margin: 0 0 8px;
+}
+body[data-ui-app=photo-resize] .source-preview:has(#original-preview:not([hidden])) .photo-empty {
+ display: none;
+}
+body[data-ui-app=photo-resize] .source-preview {
+ margin: 0;
+}
+body[data-ui-app=photo-resize] #result {
+ scroll-margin-top: 90px;
+}
+body[data-ui-app=photo-resize] #size-presets {
+ display: grid;
+ grid-template-columns: repeat(3,minmax(0,1fr));
+ gap: 8px;
+}
+body[data-ui-app=photo-resize] #size-presets button {
+ padding-inline: 4px;
+}
+@media(max-width:760px) {
+ body[data-ui-app=photo-resize] .source-preview:has(#original-preview[hidden]),
+ body[data-ui-app=photo-resize] .photo-workbench:has(#result:not([hidden])) .source-preview {
+  display: none;
+ }
+ body[data-ui-app=photo-resize] .photo-workbench:has(#original-preview[hidden]):has(#result[hidden]) {
+  display: none;
+ }
+}
+@media(min-width:761px) {
+ body[data-ui-app=photo-resize] .workspace {
+  grid-template-columns: minmax(275px,2fr) minmax(0,3fr);
+ }
+}
+@media(min-width:1050px) {
+ body[data-ui-app=photo-resize] .photo-workbench:has(#result:not([hidden])) {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+ }
+}

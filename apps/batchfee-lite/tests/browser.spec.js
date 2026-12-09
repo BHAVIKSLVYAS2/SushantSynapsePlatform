@@ -38,6 +38,39 @@ test('Academy passes only the name as a draft in both directions',async({page})=
  await expect(page.locator('#academy')).toContainText('Aarohan & Sons');
  await expect(dialog).not.toBeVisible();
 });
+test('BatchFee opens the new billing month in two tabs and keeps stale edits guarded',async({page,context})=>{
+ await page.clock.setFixedTime(new Date('2026-11-15T08:00:00Z'));
+ const url=base+'/academy?mode=fees';
+ await page.goto(url);
+ await expect(page.getByRole('button',{name:'Set up my academy'})).toBeVisible();
+ const before=await page.evaluate(async()=>{
+  let state=await BatchFeeStorage.read();
+  async function save(type,input){
+   state=await BatchFeeStorage.command({type,input,revision:state.revision,requestId:crypto.randomUUID()});
+  }
+  await save('profile',{name:'Rollover Academy',owner:'Meera Shah',mobile:'9876543210',dueDay:5,sessionMonth:4});
+  await save('batch',{name:'Maths',fee:1500,frequency:'Monthly',dueDay:5});
+  await save('student',{name:'Rahul Patel',mobile:'9876543210',joining:state.today,status:'Active',enrolments:[{batchId:state.batches[0].id}]});
+  return state;
+ });
+ expect(before.fees.map(fee=>fee.period)).toEqual(['2026-11']);
+ const second=await context.newPage();
+ const december=new Date('2026-12-01T08:00:00Z');
+ await page.clock.setFixedTime(december);
+ await second.clock.setFixedTime(december);
+ await Promise.all([page.goto(url),second.goto(url)]);
+ for(const tab of [page,second]){
+  await expect(tab.getByRole('button',{name:'Refresh',exact:true})).toBeVisible();
+  await expect(tab.getByText('Browser storage unavailable',{exact:true})).toHaveCount(0);
+ }
+ const after=await page.evaluate(()=>BatchFeeStorage.read());
+ expect(after.fees.map(fee=>fee.period)).toEqual(['2026-11','2026-12']);
+ expect(after.fees[0].id).toBe(before.fees[0].id);
+ expect(after.revision).toBe(before.revision+1);
+ await expect(page.evaluate(revision=>BatchFeeStorage.command({
+  type:'profile',input:{},revision,requestId:crypto.randomUUID()
+ }),before.revision)).rejects.toThrow('Data changed in another tab');
+});
 test('BatchFee keeps old-batch dues searchable after moving a student and supports custom charges',async({page})=>{
  await page.goto(base+'/academy?mode=fees');await expect(page.getByRole('button',{name:'Set up my academy'})).toBeVisible();
  let s=await page.evaluate(()=>BatchFeeStorage.read());const cmd=async(type,input)=>{s=await page.evaluate(data=>BatchFeeStorage.command({...data,requestId:crypto.randomUUID()}),{type,input,revision:s.revision});};

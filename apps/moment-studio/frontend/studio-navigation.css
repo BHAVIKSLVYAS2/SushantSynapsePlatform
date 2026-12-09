@@ -20,3 +20,275 @@
   body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-section-icon{display:none}
  }
 }
+/* Keep the editor and the live artboard connected on small screens. */
+@media screen {
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .intro {
+  align-items: center;
+  display: flex;
+  gap: 8px 20px;
+  justify-content: space-between;
+  margin-block: 12px 18px;
+  padding-block: 6px;
+ }
+
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .intro h1 {
+  font: 500 clamp(1.65rem, 3.1vw, 2.75rem)/1.08 Georgia, serif;
+  letter-spacing: -.025em;
+  margin: 0;
+ }
+
+ body:is(#moment-certificate,#moment-cards) .studio-preview-link {
+  display: none;
+ }
+
+ body:is(#moment-certificate,#moment-cards) #studio-preview,
+ body:is(#moment-certificate,#moment-cards) #downloads,
+ body:is(#moment-certificate,#moment-cards) #editor,
+ body:is(#moment-certificate,#moment-cards) #details {
+  scroll-margin-top: 96px;
+ }
+
+ #moment-certificate .creator-action button {
+  width: 100%;
+ }
+
+ #moment-certificate .creator-action {
+  margin-block: 16px;
+ }
+
+ @media (max-width: 760px) {
+  body:is(#moment-certificate,#moment-cards)[data-ui-app] .intro {
+   flex-wrap: wrap;
+  }
+
+  body:is(#moment-certificate,#moment-cards) .studio-preview-link {
+   align-items: center;
+   border: 1px solid var(--ui-edge);
+   border-radius: 8px;
+   color: var(--ui-ink);
+   display: inline-flex;
+   font-size: .78rem;
+   font-weight: 650;
+   min-height: 44px;
+   padding-inline: 12px;
+   text-decoration: none;
+  }
+
+  body:is(#moment-certificate,#moment-cards) .preview-heading {
+   flex-wrap: wrap;
+   gap: 4px 10px;
+  }
+ }
+}
+@media screen {
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-nav a,
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-nav a[aria-current=page] {
+  min-height: 44px;
+ }
+
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-nav strong {
+  font-size: .82rem;
+ }
+
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-edit-link {
+  color: var(--ui-ink);
+  font-size: .82rem;
+  font-weight: 650;
+  margin-inline-start: auto;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+ }
+
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .preview-heading {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+ }
+
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .preview-heading > span {
+  display: none;
+ }
+
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .workspace > * {
+  grid-row: 1;
+ }
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .workspace > form {
+  grid-column: 1;
+ }
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .workspace > .preview-column {
+  grid-column: 2;
+ }
+
+ #moment-certificate .studio-export-bar {
+  align-items: start;
+  justify-content: start;
+ }
+ #moment-certificate .studio-export-bar details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+ }
+ #moment-certificate .studio-export-bar summary {
+  padding: 12px 8px;
+ }
+ #moment-certificate .studio-export-bar details button {
+  margin-top: 8px;
+ }
+ #moment-certificate #status {
+  flex-basis: 100%;
+  margin: 0;
+ }
+
+ #moment-cards #message {
+  font-size: 1rem;
+ }
+
+ #moment-cards #card-wording,
+ #moment-cards .card-extra,
+ #moment-cards .photo-field,
+ #moment-certificate #donation-fields,
+ #moment-certificate .certificate-issuer {
+  border-top: 1px solid var(--ui-edge);
+  margin-block: 12px 0;
+  padding-block: 8px 0;
+ }
+
+ #moment-cards .studio-design,
+ #moment-certificate .studio-design {
+  scroll-margin-block-start: 88px;
+ }
+
+ @media (max-width: 760px) {
+  body:is(#moment-certificate,#moment-cards)[data-ui-app] .workspace > .preview-column {
+   grid-column: 1;
+   grid-row: 1;
+  }
+  body:is(#moment-certificate,#moment-cards)[data-ui-app] .workspace > form {
+   grid-row: 2;
+  }
+
+  body#moment-cards[data-ui-app] .canvas-stage,
+  body#moment-certificate[data-ui-app] .paper-stage {
+   padding: 10px;
+   margin-block: 6px;
+  }
+  #moment-cards #card,
+  #moment-certificate #certificate {
+   width: auto;
+   height: auto;
+   max-width: 100%;
+   max-height: 25svh;
+   margin-inline: auto;
+   object-fit: contain;
+  }
+  #moment-certificate .artboard-toolbar > span,
+  #moment-certificate #preview-description,
+  #moment-cards #preview-description {
+   display: none;
+  }
+  #moment-certificate .studio-export-bar {
+   justify-content: space-between;
+  }
+ }
+}
+
+@media screen {
+ body#moment-certificate[data-ui-app] #preview-description {
+  position: absolute;
+  clip-path: inset(50%);
+ }
+
+ #moment-cards #card-dialog {
+  background: var(--ui-solid);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-edge);
+  border-radius: 12px;
+  padding: 12px;
+  width: min(92vw, 780px);
+ }
+ #card-dialog::backdrop { background: rgb(0 0 0 / .72); }
+ #card-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+ #enlarged-card { display: block; width: auto; height: auto; max-width: 100%; max-height: 77svh; margin: 8px auto 0; }
+}
+@media print {
+ #card-dialog, #expand-card, .studio-edit-link { display: none !important; }
+}
+
+@media screen {
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .preview-heading :is(#expand-card,#expand-preview) {
+  min-height: 44px;
+  padding: 6px 8px;
+  margin: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ui-ink);
+  font-size: .78rem;
+ }
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .preview-heading .studio-edit-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: 0;
+ }
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .preview-heading h2 {
+  margin-inline-end: auto;
+ }
+ @media (max-width: 760px) {
+  #moment-cards .sharing-help { margin-block: 0; }
+  #moment-cards #share { border-color: transparent; }
+ }
+}
+
+body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.hint,.sharing-help) a {
+ text-decoration: underline;
+ text-underline-offset: .15em;
+}
+
+@media screen {
+ body#moment-certificate[data-ui-app] #details .certificate-basics {
+  margin:0;padding:0;border:0;
+ }
+ #moment-certificate #certificate-options{
+  margin-block:14px;padding:0;border-block:1px solid var(--ui-edge);
+ }
+ #moment-certificate #certificate-options > summary{
+  min-height:44px;align-content:center;color:var(--ui-ink);
+ }
+ #moment-certificate .certificate-options-fields{
+  padding-block-end:12px;min-width:0;
+ }
+ #moment-certificate #certificate-design{scroll-margin-top:88px}
+ @media(max-width:760px){
+  body#moment-certificate[data-ui-app] .workspace{gap:12px}
+  body#moment-certificate[data-ui-app] .preview-column{
+   padding:10px 12px 0;border:1px solid var(--ui-edge);border-radius:14px;background:var(--ui-solid);
+  }
+  body#moment-certificate[data-ui-app] .paper-stage{margin:0 0 8px;padding:6px}
+  body#moment-certificate[data-ui-app] .studio-export-bar{
+   margin:0;padding:8px 0;border:0;border-top:1px solid var(--ui-edge);border-radius:0;background:none;
+  }
+ }
+}
+
+@media screen {
+ body#moment-certificate[data-ui-app] #open-certificate-design{
+  border:0;background:transparent;padding:6px 0;
+ }
+ body#moment-certificate[data-ui-app] #certificate-design{
+  width:min(94vw,740px);max-height:88svh;padding:0;
+  border:1px solid var(--ui-edge);border-radius:14px;background:var(--ui-solid);color:var(--ui-ink);
+ }
+ #certificate-design::backdrop{background:rgb(0 0 0 / .68)}
+ #moment-certificate .certificate-design-inner{padding:clamp(14px,3vw,24px)}
+ #moment-certificate .certificate-design-actions{
+  position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+  border-top:1px solid var(--ui-edge);background:var(--ui-solid);padding:10px 0 4px;margin-top:16px;
+ }
+ #moment-certificate .certificate-design-actions button{min-height:44px}
+ #moment-certificate .certificate-options-design{
+  display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-block:12px;
+ }
+ @media(max-width:540px){
+  #moment-certificate #certificate-design .templates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+}
+@media print{#certificate-design{display:none!important}}

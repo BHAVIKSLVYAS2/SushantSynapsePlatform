@@ -93,6 +93,7 @@ function excelStatus(message,error=false){
 }
 const excelFile=$('#excel-file'),excelChoose=$('#excel-choose');
 excelChoose.onclick=()=>excelFile.click();
+$('#backup-choose').onclick=()=>$('#import').click();
 for(const [id,sample] of [['excel-sample',true],['excel-export',false]]){
  const button=$('#'+id);
  button.onclick=async()=>{

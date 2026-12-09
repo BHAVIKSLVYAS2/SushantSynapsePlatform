@@ -30,6 +30,7 @@
      <label for="lyrics">Lyrics</label>
      <textarea id="lyrics" rows="6" placeholder="One lyric line per row" aria-describedby="timing-help"></textarea>
      <p class="lyric-help" id="timing-help">Plain lines share the track evenly. To set exact times, start each line with a timestamp such as <code>[00:12.50]</code>.</p>
+     <a class="lyric-preview-link" href="#lyric-preview">Go to preview and timing</a>
      <p class="lyric-help" id="draft-status" role="status">Lyrics and completed timings stay in this browser. Select the WAV again after reopening.</p>
      <button type="button" id="clear-draft" hidden>Clear lyric draft</button>
      <details class="lyric-speech">
@@ -55,7 +56,7 @@
     </div>
     <p role="status" id="status"></p>
    </section>
-   <section class="lyric-panel" aria-labelledby="preview-title">
+   <section class="lyric-panel" id="lyric-preview" tabindex="-1" aria-labelledby="preview-title">
     <h2 id="preview-title">Preview and timing</h2>
     <canvas width="1280" height="720" aria-label="Lyric video preview"></canvas>
     <audio controls aria-label="Preview and seek through your recording"></audio>
@@ -68,6 +69,12 @@
       <button id="cancel-timing" type="button">Cancel timing</button>
      </div>
     </div>
+    <details id="cue-review" hidden>
+     <summary>Review lyric timings</summary>
+     <fieldset id="cue-controls" aria-label="Jump to a lyric line">
+      <ol id="cue-list"></ol>
+     </fieldset>
+    </details>
    </section>
   </div>
  </main>

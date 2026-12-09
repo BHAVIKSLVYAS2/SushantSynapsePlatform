@@ -18,3 +18,28 @@
  #steps button{min-height:44px;padding:6px 4px;font-size:12px;gap:2px;flex-direction:column;justify-content:center}
  #steps button span{width:20px;height:20px;font-size:10px}
 }
+
+@media screen {
+ body[data-ui-app=timetable-lite] .hero .privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+ }
+ body[data-ui-app=timetable-lite] .hero .privacy small { margin: 0; }
+ body[data-ui-app=timetable-lite] .timetable-overview {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+ }
+ body[data-ui-app=timetable-lite] #timetable-files > summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+ }
+ body[data-ui-app=timetable-lite] #timetable-files[open] > summary { margin-bottom: 12px; }
+ body[data-ui-app=timetable-lite] #excel-status:empty { display: none; }
+}

@@ -9,10 +9,9 @@ function validMinutes(value) {
 export function mountFocusTimer(root = document) {
   const display = root.getElementById('timer');
   const start = root.getElementById('startBtn');
-  const pause = root.getElementById('pauseBtn');
   const reset = root.getElementById('resetBtn');
   const status = root.getElementById('focus-status');
-  if (!display || !start || !pause || !reset || !status) return;
+  if (!display || !start || !reset || !status) return;
 
   const heading = root.getElementById('focus-heading');
   const durationControls = root.getElementById('duration-controls');
@@ -34,12 +33,16 @@ export function mountFocusTimer(root = document) {
   let sessionActive = false;
   let customOpen = !PRESET_MINUTES.includes(selectedMinutes);
 
+  let actionLabel;
   function updateDisplay() {
     const seconds = Math.ceil(timeLeft);
     display.textContent = `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
     if (heading) heading.textContent = `${selectedMinutes}-minute focus timer`;
-    start.disabled = isRunning;
-    pause.disabled = !isRunning;
+    const label = isRunning ? 'Pause' : sessionActive ? 'Resume' : 'Start';
+    if (actionLabel !== label) {
+      actionLabel = label;
+      start.textContent = label;
+    }
     if (durationControls) durationControls.disabled = sessionActive;
     for (const button of durationButtons) {
       const isCustom = button.dataset.focusMinutes === 'custom';
@@ -80,7 +83,14 @@ export function mountFocusTimer(root = document) {
   }
 
   start.addEventListener('click', () => {
-    if (isRunning) return;
+    if (isRunning) {
+      tick();
+      clearInterval(interval);
+      isRunning = false;
+      if (timeLeft > 0) status.textContent = 'Paused. Resume to continue.';
+      updateDisplay();
+      return;
+    }
     if (!sessionActive && customOpen && !applyCustomDuration()) return;
     if (timeLeft === 0) timeLeft = selectedMinutes * 60;
     deadline = Date.now() + timeLeft * 1000;
@@ -88,14 +98,6 @@ export function mountFocusTimer(root = document) {
     sessionActive = true;
     status.textContent = 'Focus session running. You can pause whenever you need.';
     interval = setInterval(tick, 250);
-    updateDisplay();
-  });
-  pause.addEventListener('click', () => {
-    if (!isRunning) return;
-    tick();
-    clearInterval(interval);
-    if (timeLeft > 0) status.textContent = 'Paused. Start resumes your remaining time.';
-    isRunning = false;
     updateDisplay();
   });
   reset.addEventListener('click', () => {

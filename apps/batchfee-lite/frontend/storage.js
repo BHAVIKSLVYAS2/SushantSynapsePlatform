@@ -77,6 +77,9 @@ const BatchFeeStorage = (() => {
 
   return {
     read: () => transact(false, snapshot),
+    sync: () => transact(true, current => command(current, {
+      revision: current.revision, type: 'sync', input: {}, requestId: crypto.randomUUID()
+    })),
     command: input => transact(true, current => command(current, input)),
     backup: () => transact(false, current => ({ format: 'batchfee-lite-1', events: current.events, exportedAt: new Date().toISOString() })),
     restore: ({ revision, backup }) => transact(true, current => {

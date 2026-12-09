@@ -47,8 +47,8 @@
             </div>
           </fieldset>
           <div class="timer-dial"><output id="timer" role="timer" aria-live="off" aria-label="Focus time remaining">25:00</output></div>
-          <div class="actions"><button type="button" id="startBtn" class="primary">Start</button><button type="button" id="pauseBtn" disabled>Pause</button><button type="button" id="resetBtn">Reset</button></div>
-          <div class="current-task-wrap"><span class="eyebrow">IN FOCUS</span><p id="current-task">Choose a task, or start an open focus session.</p></div>
+          <div class="actions"><button type="button" id="startBtn" class="primary">Start</button><button type="button" id="resetBtn">Reset</button></div>
+          <div class="current-task-wrap"><div class="focus-context"><span class="eyebrow">IN FOCUS</span><a href="#tasks-heading">Choose a task</a></div><p id="current-task">Choose a task, or start an open focus session.</p></div>
           <p id="focus-status" role="status"></p>
         </section>
         <a class="break-link" href="/take-a-break"><span aria-hidden="true">&#10043;</span><span>Make room for a small break<small>Visit Take a Break &rarr;</small></span></a>

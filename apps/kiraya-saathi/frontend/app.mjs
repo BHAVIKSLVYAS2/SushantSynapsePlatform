@@ -4,7 +4,7 @@ import {rentalText,propertyTypeKey} from './copy.mjs';
 import {mountCare} from '/shared/care-workspace.mjs';
 import {dueRows} from '/shared/care-engine.mjs';
 import {command,today,paise,money,billTotal,paid,balance,depositBalance,dueDate,active,receipt} from './engine.mjs';
-import {read,write} from './storage.mjs';
+import {ensureBills,write} from './storage.mjs';
 import {paymentPdf} from './receipt.mjs';
 const $=s=>document.querySelector(s),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let language=['en','hi','gu'].includes(window.SynapseLanguage?.get?.())?window.SynapseLanguage.get():'en';
@@ -85,6 +85,14 @@ function billCard(bill,inLedger=false){
  const secondary=inLedger?button(tr('Add charge / reduction'),()=>adjustBill(bill)):button(tr('Tenant ledger'),()=>route('tenancy',t.id));
  secondary.classList.add('ledger-action');controls.append(secondary);
  card.append(controls);
+ if(!inLedger){
+  const lastPayment=state.payments.findLast(payment=>payment.billId===bill.id&&!payment.voidReason);
+  if(lastPayment){
+   const receiptRow=node('div',undefined,'bill-receipt');
+   receiptRow.append(hint(tr('Last recorded payment: {0} · {1}',money(lastPayment.amount),fmtDay(lastPayment.date))),button(tr('Latest receipt'),()=>showReceipt(lastPayment),left===0));
+   card.append(receiptRow);
+  }
+ }
  const breakdown=node('details',undefined,'bill-breakdown');
  breakdown.append(node('summary',tr('Bill breakdown')),dl([[tr('Bill total'),money(billTotal(bill))],[tr('Received'),money(received)]]));
  card.append(breakdown);
@@ -163,7 +171,7 @@ function propertyView(){const p=state.properties.find(p=>p.id===detail);if(!p){r
 function receiptSettings(){const owner=node('section',undefined,'panel');owner.append(node('h3',tr('Receipt details')),hint(tr('Owner name: ')+(state.owner||tr('Not entered'))),button(tr('Set owner name'),()=>edit(tr('Owner name for receipts'),[{name:'owner',label:tr('Owner name'),value:state.owner,maxLength:120}],b=>mutate('owner',b))));return owner;}
 function exportCsv(){const escape=value=>'"'+String(value).replace(/^(\s*[=+@\-]|[\t\r\n])/,"'$&").replaceAll('"','""')+'"',rows=[[tr('Property'),tr('Tenant'),'Month','Billed INR','Received INR','Pending INR']];for(const b of state.bills){const t=tenant(b);rows.push([property(t).name,t.name,b.month,amountInput(billTotal(b)),amountInput(paid(state,b.id)),amountInput(balance(state,b))]);}download(new Blob(['\uFEFF'+rows.map(r=>r.map(escape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'Kiraya-Saathi-ledger-'+today()+'.csv');}
 function render(){if(!state)return;renderLanguage();propertyAction.append(addPropertyButton);root.replaceChildren();root.setAttribute('aria-busy','false');for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===(['tenancy','property','care'].includes(view)?'properties':view)));if(view==='month')monthView();else if(view==='properties')propertiesView();else if(view==='history')historyView();else if(view==='tenancy')tenancyView();else if(view==='care')careView();else propertyView();}
-async function load(){const epoch=++loadEpoch;try{let s=await read();const next=command(s,'bills.ensure',{through:today().slice(0,7)});if(next.bills.length!==s.bills.length)s=await write(next,s.revision);if(epoch!==loadEpoch)return;state=s;render();$('#add-property').disabled=false;}catch(e){notice(e.message);$('#add-property').disabled=true;root.replaceChildren(hint(tr('Your saved records could not be opened. No data was replaced.')));root.setAttribute('aria-busy','false');}}
+async function load(){const epoch=++loadEpoch;try{const s=await ensureBills(today().slice(0,7));if(epoch!==loadEpoch)return;state=s;render();$('#add-property').disabled=false;}catch(e){if(epoch!==loadEpoch)return;notice(e.message);$('#add-property').disabled=true;root.replaceChildren(hint(tr('Your saved records could not be opened. No data was replaced.')));root.setAttribute('aria-busy','false');}}
 $('#add-property').disabled=true;$('#add-property').onclick=addProperty;$('#close-editor').onclick=()=>{if(!busy)dialog.close();};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{if(!busy)route(b.dataset.view);};window.addEventListener('hashchange',()=>{parseRoute();if(state)render();});document.addEventListener('visibilitychange',()=>{if(document.hidden){loadEpoch++;}else if(!busy&&!dialog.open&&!$('#care-dialog')?.open)load();});parseRoute();load();
 
 function renderLanguage(){

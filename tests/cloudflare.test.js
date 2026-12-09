@@ -57,7 +57,10 @@ test('Cloudflare export contains only allowlisted frontend files and shared outa
     ['node_modules/@ffmpeg/core-mt/dist/umd/ffmpeg-core.wasm','/audio-to-video/engine-mt.bin']
   ]);
   for (const [url,source] of exported.files) {
-    if(publicVideoAssets.has(source))assert.equal(url.replace(/^\/_static\/[a-f0-9]{32}(?=\/)/,''),publicVideoAssets.get(source));
+    const publicPath=url.replace(/^\/_static\/[a-f0-9]{32}(?=\/)/,'');
+    if(publicVideoAssets.has(source))assert.equal(publicPath,publicVideoAssets.get(source));
+    else if(source==='node_modules/exceljs/dist/exceljs.min.js')assert.ok(['/shared/exceljs.min.js','/timetable-lite/exceljs.min.js'].includes(publicPath));
+    else if(source==='node_modules/exceljs/LICENSE')assert.equal(publicPath,'/timetable-lite/exceljs-license.txt');
     else if(source==='packages/vedic/vendor/astronomy-engine-2.1.19.mjs')assert.match(url,/^(?:\/_static\/[a-f0-9]{32})?\/ritual-assist\/astronomy-engine\.mjs$/);
     else if(['packages/vedic/places.mjs','packages/vedic/place-directory.mjs','packages/vedic/diagnostics.mjs','packages/vedic/data/india-places.json'].includes(source))assert.ok(Object.entries(require('../server/static-assets').staticAssets).some(([allowed,file])=>file===source&&(url===allowed||url.endsWith(allowed)&&/^\/_static\/[a-f0-9]{32}\//.test(url))),'Only explicitly registered public Vedic aliases may be exported');
     else if(['packages/care/engine.mjs','packages/nishi/handoff.mjs'].includes(source))assert.ok(Object.entries(require('../server/static-assets').staticAssets).some(([allowed,file])=>file===source&&(url===allowed||url.endsWith(allowed)&&/^\/_static\/[a-f0-9]{32}\//.test(url))),'Only explicitly registered public shared module aliases may be exported');

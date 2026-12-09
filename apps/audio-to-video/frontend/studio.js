@@ -1,6 +1,7 @@
 import {bindFileDownload} from '/shared/download.mjs';
 const $ = id => document.getElementById(id);
 const canvas=document.querySelector('canvas'), audio=document.querySelector('audio'), video=document.querySelector('video');
+const progress=document.querySelector('progress'),preview=$('preview');
 const files={}, images={}, slots={}, patterns={cover:/\.(jpe?g|png|webp)$/i,logo:/\.(jpe?g|png|webp)$/i};
 let worker, busy=false, generation=0, mediaUrl, resultUrl, resultBlob, ticker, started, fraction=0;
 bindFileDownload($('download'),()=>resultBlob);
@@ -10,7 +11,7 @@ const mb = bytes => (bytes/1048576).toFixed(1)+' MiB';
 const time = sec => Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');
 function releaseResult(){
   if(resultUrl)URL.revokeObjectURL(resultUrl);
-  resultUrl=resultBlob=null; video.removeAttribute('src'); video.load(); $('result').hidden=true;
+  resultUrl=resultBlob=null; video.removeAttribute('src'); video.load();$('result').hidden=true;$('composition').hidden=false;$('generate').hidden=false;
 }
 function dimensions(){
   const r=$('ratio').value, image=images.cover;
@@ -50,6 +51,7 @@ function refresh(){
   $('estimate').textContent=w+' × '+h+' · '+$('fps').value+' fps · MP4'+(Number.isFinite(audio.duration)?' · '+time(audio.duration):'');
   $('warning').textContent=!supported?'This browser needs WebAssembly, workers and gzip decompression.':
     w*h>8300000 || files.media?.size>200*1048576 || (navigator.deviceMemory<=4 && w*h>=2073600)?'Large exports need more device memory. Choose 720p if encoding fails.':'';
+  audio.hidden=!mediaUrl;
   $('generate').disabled=!supported||busy||!files.media||!images.cover;
 }
 function clearFile(kind){
@@ -110,9 +112,9 @@ $('settings').oninput=e=>{if(e.target.type!=='file'){releaseResult();refresh();}
 $('fit').onchange=()=>{if($('fit').value==='Crop')$('zoom').value=125;refresh();};
 function finish(label){
   generation++;worker?.terminate();worker=null;clearInterval(ticker);busy=false;
-  $('settings').disabled=false;$('cancel').hidden=true;$('status').textContent=label;refresh();
+  $('settings').disabled=false;$('cancel').hidden=true;progress.hidden=true;$('status').textContent=label;refresh();
 }
-$('cancel').onclick=()=>finish('Cancelled. Your inputs are ready to use again.');
+$('cancel').onclick=()=>{finish('Cancelled. Your inputs are ready to use again.');$('generate').focus();};
 function filename(){
   const safe=$('filename').value.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').trim().replace(/\.mp4$/i,'').replace(/[. ]+$/,'');
   $('download').download=(safe||'music-video')+'.mp4';
@@ -122,7 +124,7 @@ $('config').onsubmit=async e=>{
   e.preventDefault();if(busy||$('generate').disabled)return;
   busy=true;const job=++generation;started=performance.now();fraction=0;
   $('settings').disabled=true;$('cancel').hidden=false;releaseResult();audio.pause();
-  $('status').textContent='Preparing media';document.querySelector('progress').value=0;
+  $('status').textContent='Preparing media';progress.value=0;progress.hidden=false;
   $('clock').textContent='';ticker=setInterval(()=>{
     const seconds=(performance.now()-started)/1000;
     $('clock').textContent='Elapsed '+time(seconds)+(fraction>.05&&fraction<.98&&seconds>10?' · Approximately '+time(seconds*(1-fraction)/fraction)+' remaining':'');
@@ -137,18 +139,20 @@ $('config').onsubmit=async e=>{
       if(job!==generation)return;
       if(data.error){finish('Failed · '+data.error);return;}
       if(data.phase)$('status').textContent=data.phase;
-      if(Number.isFinite(data.fraction)){fraction=Math.max(0,data.fraction);document.querySelector('progress').value=fraction;}
+      if(Number.isFinite(data.fraction)){fraction=Math.max(0,data.fraction);progress.value=fraction;}
       if(data.bytes){
         const blob=new Blob([data.bytes],{type:'video/mp4'});
         resultBlob=blob;
         video.src=$('download').href=resultUrl=URL.createObjectURL(blob);
         filename();$('result').hidden=false;$('metadata').textContent=data.width+' × '+data.height+' · '+time(data.duration)+' · '+data.codec+' · '+mb(blob.size);
-        document.querySelector('progress').value=1;finish('Completed');
+        const focusResult=document.activeElement===document.body||preview.contains(document.activeElement);
+        $('composition').hidden=true;$('generate').hidden=true;progress.value=1;finish('Export complete.');
+        if(focusResult)$('result-title').focus();
       }
     };
     worker.postMessage({media:files.media,cover:png,width:w,fps:$('fps').value,rate:$('rate').value,effect:$('effect').value,preserve:$('preserve').checked,replace:Boolean($('mode').selectedIndex),parallel:$('parallel').checked});
   }catch(error){if(job===generation)finish('Failed · '+error.message);}
 };
-$('reset').onclick=()=>{for(const kind of Object.keys(slots))clearFile(kind);$('config').reset();$('mode').onchange();$('clock').textContent='';document.querySelector('progress').value=0;$('status').textContent='Choose your recording and cover image.';};
+$('reset').onclick=()=>{for(const kind of Object.keys(slots))clearFile(kind);$('config').reset();$('mode').onchange();$('clock').textContent='';progress.value=0;$('status').textContent='Choose your recording and cover image.';slots.media.input.focus();};
 window.addEventListener('pagehide',()=>{if(busy)finish('Cancelled');});
 refresh();

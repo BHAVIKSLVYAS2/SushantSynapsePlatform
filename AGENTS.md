@@ -1,5 +1,7 @@
 # Sushant Synapse Platform continuation
 
+- Functionality improvement programme: resume from `.product-excellence/PROGRESS.md` and follow the phased roadmap. Preserve workspace changes, verify each phase with isolated fixtures, and record a reversible checkpoint. Obtain explicit approval before committing or promoting a phase to production.
+
 - Active programme: read `docs/ORGANISATION_LICENSING_PLAN.md` and `docs/ORGANISATION_PRODUCTION_CUTOVER.md` first. The user subsequently authorised production changes and explicitly approved the sensitive recovery export. Organisation/licensing is now live on Workers/D1 with verified Super Admin and preserved legacy data. Default Node mode remains separate. Do not repeat bootstrap/legacy mapping or revert production to unscoped private APIs; older preview-only checkpoints are historical.
 
 - Read `docs/ARCHITECTURE.md` for ownership and new-app conventions. Keep app code under `apps/<id>` and shared code under `packages/`. Use `server/index.js` for composition; `server.js` is only a compatibility launcher.

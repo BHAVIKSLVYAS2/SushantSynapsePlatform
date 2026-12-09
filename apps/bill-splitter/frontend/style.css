@@ -18,3 +18,10 @@ body[data-local-tool] .remove-person,body[data-local-tool] .remove-expense{width
 .settlement-jump{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:0 10px;margin-block:8px 12px;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft)}
 .settlement-jump a{display:inline-flex;align-items:center;min-height:44px}
 #settlement{scroll-margin-top:calc(var(--shell-height,72px) + 12px)}
+
+body[data-ui-app=bill-splitter] #editor{scroll-margin-top:calc(var(--shell-height,72px) + 12px)}
+body[data-ui-app=bill-splitter] .settlement-heading{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}
+body[data-ui-app=bill-splitter] .settlement-heading h2{margin:0}
+body[data-ui-app=bill-splitter] .settlement-heading a{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+body[data-ui-app=bill-splitter] .settlement-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+body[data-ui-app=bill-splitter] #share-status:empty{display:none}

@@ -66,8 +66,9 @@ function validate(kind, input, previous = {}, lookup) {
     } else if (f.type === 'money') {
       if (typeof value !== 'number' && typeof value !== 'string') throw Error(`Invalid ${f.label}`);
       value = Number(value);
-      if (!Number.isFinite(value) || value <= 0 || value > 100000000 || Math.abs(value * 100 - Math.round(value * 100)) > 0.00001) throw Error(`${f.label} must be positive, with at most 2 decimal places`);
-      value = Math.round(value * 100) / 100;
+      const paise = Math.round(value * 100);
+      if (!Number.isFinite(value) || paise < 1 || value > 100000000 || Math.abs(value * 100 - paise) > 0.00001) throw Error(`${f.label} must be positive, with at most 2 decimal places`);
+      value = paise / 100;
     } else {
       if (typeof value !== 'string') throw Error(`Invalid ${f.label}`);
       value = value.trim();

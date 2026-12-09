@@ -15,7 +15,7 @@
 <div id="uploads"></div>
 <label>Aspect ratio<select id="ratio" aria-describedby="ratio-help"><option value="16:9">Landscape (16:9)</option><option value="9:16">Vertical (9:16)</option><option value="1:1">Square (1:1)</option><option value="4:5">Portrait (4:5)</option><option>Original</option></select></label>
 <p id="ratio-help"><small>Landscape for YouTube videos. Vertical for Shorts and Reels.</small></p>
-<button id="generate" type="submit">Generate MP4</button>
+<a class="review-link" href="#preview">Preview &amp; export</a>
 <details><summary>Advanced output settings</summary><div class="controls">
 <label>Resolution<select id="resolution"><option>480</option><option>720</option><option selected>1080</option><option>1440</option><option>2160</option></select></label>
 
@@ -33,7 +33,7 @@
 <label>Text size<input type="range" min="2" max="12" value="6" id="size"></label><label>Text color<input type="color" id="ink" value="#ffffff"></label></div><div id="logoSlot"></div></details>
 <label id="parallelOption" hidden><input id="parallel" type="checkbox"> Use multithreaded encoding (more memory)</label>
 </fieldset></form>
-<section id="preview"><h2>Preview</h2><canvas aria-label="Cover composition preview" width="640" height="360"></canvas><audio controls></audio>
-<p id="estimate"></p><p id="warning"></p><progress value="0" max="1" aria-label="Conversion progress"></progress><p id="status" role="status">Choose your recording and cover image.</p><p id="clock"></p>
-<button id="cancel" hidden>Cancel conversion</button><div id="result" hidden><video controls playsinline></video><p id="metadata"></p><label>Output filename<input id="filename" maxlength="100"></label><a id="download" download>Download MP4</a> <button id="reset">Create another video</button></div></section></div>
+<section id="preview" tabindex="-1" aria-label="Preview and export"><div class="preview-toolbar"><h2 id="preview-title">Preview &amp; export</h2><div class="export-actions"><button id="generate" form="config" type="submit">Generate MP4</button><button id="cancel" type="button" hidden>Cancel conversion</button></div></div><div id="composition"><canvas aria-label="Cover composition preview" width="640" height="360"></canvas><audio controls hidden></audio></div>
+<p id="estimate"></p><p id="warning"></p><progress hidden value="0" max="1" aria-label="Conversion progress"></progress><p id="status" role="status">Choose your recording and cover image.</p><p id="clock"></p>
+<div id="result" hidden><h2 id="result-title" tabindex="-1">Your MP4 is ready</h2><video controls playsinline></video><p id="metadata"></p><label>Output filename<input id="filename" maxlength="100"></label><a id="download" download>Download MP4</a> <button id="reset">Create another video</button></div></section></div>
 <footer><p>Video processing stays in this browser.</p><small>Encoder: FFmpeg.wasm with x264. <a href="/audio-to-video/COPYING.txt">License</a> · <a href="https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v12.15">Encoder source and build instructions</a></small></footer></main></body></html>

@@ -59,6 +59,7 @@ test('production D1 organisations enforce provisioning, atomic capacity, tenant 
  const newMember=await change(first,'invite',{newAccount:true,email:'new-member@example.test',role:'Staff'},'master');assert.equal(newMember.status,201,JSON.stringify(newMember.data));
  const activatedMember=await api('organisation-admin/activate-new-member',{cookie:'',method:'POST',body:{token:newMember.data.invitation.token,email:'new-member@example.test',name:'New D1 member',password}});assert.equal(activatedMember.status,200,JSON.stringify(activatedMember.data));
  const invoice=await create(first,'master','invoices',{clientId:client.id,caseId:matter.id,description:'Fees',amount:100,date:'2020-01-01',due:'2020-01-01'});
+ assert.equal((await api(`chambers/${first}/payments`,{actor:'master',method:'POST',body:{invoiceId:invoice.id,amount:1e-8,date:'2020-01-02'}})).status,400);
  const payments=await Promise.all([60,60].map(amount=>api(`chambers/${first}/payments`,{actor:'master',method:'POST',body:{invoiceId:invoice.id,amount,date:'2020-01-02'}})));
  assert.equal(payments.filter(r=>r.status===201).length,1);assert.ok(payments.some(r=>[400,409].includes(r.status)));
  const hearing=await create(first,'master','hearings',{caseId:matter.id,date:'2027-01-01',time:'10:00',purpose:'Evidence'});

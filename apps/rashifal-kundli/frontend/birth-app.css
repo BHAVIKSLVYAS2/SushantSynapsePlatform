@@ -217,3 +217,36 @@ fieldset.civil-input,.vedic-matching fieldset.civil-input{min-width:0;margin:0;p
  .vedic-birth-page .kundli-input-panel .kundli-form-actions{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:2;padding:.3rem 0;background:var(--ui-solid)}
  .vedic-birth-page .kundli-input-panel .kundli-form-actions button{padding:.55rem .65rem}
 }
+.vedic-export .report-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;margin-bottom:12px;border-bottom:1px solid var(--ui-edge)}
+.report-toolbar h2{margin:0}
+.report-actions{display:flex;flex-wrap:wrap;gap:8px}
+.vedic-export .report-actions button{margin:0;min-height:44px}
+.vedic-export #export-download{background:var(--ui-ink);color:var(--ui-bg);border-color:var(--ui-ink)}
+.vedic-export #export-print{background:var(--ui-bg);color:var(--ui-ink);border-color:var(--ui-edge)}
+.vedic-export #export-download[aria-busy=true]{opacity:.65;cursor:progress}
+.report-workspace{display:grid;gap:16px;align-items:start}
+.report-workspace>details{min-width:0;margin:0}
+.report-options{display:grid;gap:10px;min-width:0;padding:14px;background:var(--ui-panel,var(--ui-bg));border:1px solid var(--ui-edge);border-radius:12px}
+.report-options label{min-width:0}
+.report-options select{min-width:0}
+.report-options>p,.report-privacy p{margin:0;font-size:.82rem;line-height:1.5}
+.report-privacy{display:grid;gap:8px;padding:12px;border:1px solid var(--ui-edge);border-radius:8px}
+.report-title .report-privacy-status{margin:4px 0 0;font-size:.85rem;color:var(--ui-muted)}
+.report-settings-toggle{display:none}
+.report-options .kundli-audience{margin:0}
+.report-workspace .vedic-export-preview{max-height:min(72vh,52rem)}
+@media (min-width:820px){
+  .report-workspace{grid-template-columns:minmax(16rem, 21rem) minmax(0,1fr)}
+}
+@media (max-width:819px){
+  .report-workspace{grid-template-columns:minmax(0,1fr)}
+  .report-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .vedic-export .report-actions button{padding-inline:10px;font-size:.85rem;white-space:normal}
+  .vedic-export .report-settings-toggle{display:block;justify-self:start;margin:0;min-height:44px}
+  .report-settings-toggle[aria-expanded=false]+.report-options{display:none}
+}
+@media print{
+  #kundli-export .report-workspace{display:block!important}
+  #kundli-export .report-options,#kundli-export .report-toolbar,#kundli-export .report-settings-toggle{display:none!important}
+  #kundli-export .vedic-export-preview{max-height:none;overflow:visible}
+}

@@ -2,6 +2,7 @@ const confirmLocalized=message=>window.confirm(window.SynapseLanguage?.text(mess
 import {$,init,copy} from '/shared/local-tools.mjs?v=20261016-wins';
 import {splitGroup,money} from './engine.mjs?v=20261107-simple';
 import {browserDraft} from '/shared/browser-draft.mjs';
+import {copyOrShareText,selectCopyText} from '/shared/share-text.mjs';
 init();
 const uiText=value=>window.SynapseLanguage?.text(value)||value;
 const draft=browserDraft('synapse.bill-splitter.draft.v1');
@@ -12,7 +13,7 @@ const nameOf=card=>card.querySelector('[data-name]').value.trim();
 const labelOf=card=>nameOf(card)||'Person '+(people().indexOf(card)+1);
 function node(tag,className,text){const e=document.createElement(tag);e.className=className;if(text!==undefined)e.textContent=text;return e;}
 function button(text,action,className=''){const e=node('button',className,text);e.type='button';e.onclick=action;if(className.startsWith('remove-')){e.setAttribute('aria-label',text);e.title=text;e.textContent='';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M6 6l12 12M18 6 6 18');svg.append(path);e.append(svg);}return e;}
-function clear(){result=null;$('#settlement-jump').hidden=true;$('#settlement-cards').replaceChildren();$('#result').textContent='';$('#copy').disabled=true;$('#copy-text').hidden=true;$('#copy-text').value='';}
+function clear(){result=null;$('#settlement-jump').hidden=true;$('#settlement-cards').replaceChildren();$('#result').textContent='';$('#copy').disabled=true;$('#share-settlement').disabled=true;$('#share-status').textContent='';$('#copy-text').hidden=true;$('#copy-text').value='';}
 function calculate(force=false){
  clear();
  const cards=people(),entries=expenses().filter(row=>row.querySelector('[data-title]').value.trim()||row.querySelector('[data-amount]').value.trim());
@@ -25,7 +26,7 @@ function calculate(force=false){
   for(const t of result.transfers){const card=node('article','settlement-card');const from=node('span','',t.from),to=node('span','',t.to);from.setAttribute('data-language-preserve','');to.setAttribute('data-language-preserve','');const names=node('span','');names.append(from,document.createTextNode(' '+uiText('pays')+' '),to);card.append(names,node('strong','',money(t.amount)));$('#settlement-cards').append(card);}
   $('#result').setAttribute('data-language-preserve','');$('#result').textContent=uiText('Total: '+money(result.total))+'\n\n'+result.expenses.map(e=>e.payer+' '+uiText('paid')+' '+money(e.amount)+' - '+e.title+'\n'+uiText('Shared by:')+' '+e.members.join(', ')).join('\n\n')+'\n\n'+result.people.map(p=>p.name+' - '+uiText('paid')+' '+money(p.paid)+' - '+uiText('share')+' '+money(p.share)).join('\n')+'\n\n'+(result.transfers.length?result.transfers.map(t=>t.from+' '+uiText('pays')+' '+t.to+' '+money(t.amount)).join('\n'):uiText('Everyone is settled.'));
   $('#settlement-summary').textContent=result.transfers.length?uiText('Total: '+money(result.total)):uiText('Everyone is settled.');$('#settlement-jump').hidden=false;
-  $('#copy').disabled=false;$('#status').textContent='';
+  $('#copy').disabled=false;$('#share-settlement').disabled=false;$('#status').textContent='';
  }catch(error){result=null;$('#entered-total').textContent='Finish the entries to see the split.';$('#status').textContent=showErrors||force?error.message:'Add everyone\'s name and a valid expense amount.';}
 }
 function updateSharing(){
@@ -110,6 +111,16 @@ $('#editor').addEventListener('input',event=>{if(event.target.type==='checkbox')
 $('#editor').onsubmit=event=>{event.preventDefault();calculate(true);};
 $('#add').onclick=()=>{addPerson();changed();};
 $('#copy').onclick=()=>{if(result)copy($('#result').textContent+'\n\nCreated with Sushant Synapse - Bill Splitter\n'+location.origin+'/bill-splitter');};
+$('#share-settlement').onclick=async()=>{
+ if(!result)return;
+ const transfers=result.transfers.length?result.transfers.map(({from,to,amount})=>from+' '+uiText('pays')+' '+to+' '+money(amount)):[uiText('Everyone is settled.')];
+ const text=[uiText('Who pays whom'),uiText('Total:')+' '+money(result.total),'',...transfers,'',location.origin+'/bill-splitter'].join('\n');
+ const state=await copyOrShareText(text,{title:uiText('Bill Splitter')});
+ if(state==='manual'){
+  const field=$('#copy-text');field.hidden=false;selectCopyText(field,text);
+ }
+ $('#share-status').textContent={shared:'Split shared.',copied:'Split copied. Paste it into your group chat.',manual:'Select and copy the split below.',cancelled:''}[state];
+};
 function reset(sample=false,initial=false){
  const entered=people().some(card=>nameOf(card))||expenses().some(row=>[...row.querySelectorAll('input')].some(input=>input.type!=='checkbox'&&input.value.trim()));
  if(!initial&&!example&&entered&&!confirmLocalized('Replace the current people and expenses?'))return;

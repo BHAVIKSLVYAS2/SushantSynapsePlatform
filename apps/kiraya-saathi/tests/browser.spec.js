@@ -13,6 +13,29 @@ async function save(page){await page.locator('#editor button[type=submit]').clic
 async function addProperty(page,name='Flat 202',type='flat'){await page.locator('#add-property').click();await page.getByLabel('Property name',{exact:true}).fill(name);await page.getByLabel('Property type',{exact:true}).selectOption(type);await page.getByLabel('Address (optional)').fill('Test address');await save(page);await page.locator('[data-view=properties]').click();}
 async function addTenant(page,name='Meera',property='Flat 202'){await page.locator('article').filter({has:page.getByRole('heading',{name:property,exact:true})}).getByRole('button',{name:'Add tenant',exact:true}).click();await page.getByLabel('Tenant name',{exact:true}).fill(name);await page.getByLabel('Tenancy starts').fill('2026-11-01');await page.getByLabel('Monthly rent (₹)',{exact:true}).fill('10000');await page.getByLabel('Monthly maintenance (₹)').fill('500');await page.getByLabel('Agreed security deposit (₹)').fill('20000');await save(page);}
 async function state(page){return page.evaluate(async()=>await(await import('/kiraya-saathi/storage.mjs')).read());}
+test('two tabs open a new rent month without duplicate bills or a disabled workspace',async({page,context})=>{
+ await open(page);
+ await addProperty(page);
+ await addTenant(page);
+ const before=await state(page);
+ expect(before.bills.map(b=>b.month)).toEqual(['2026-11']);
+ const second=await context.newPage();
+ const december=new Date('2026-12-01T06:00:00Z');
+ await page.clock.setFixedTime(december);
+ await second.clock.setFixedTime(december);
+ await Promise.all([
+  page.goto(origin+'/kiraya-saathi'),
+  second.goto(origin+'/kiraya-saathi')
+ ]);
+ for(const tab of [page,second]){
+  await expect(tab.locator('#add-property')).toBeEnabled();
+  await expect(tab.locator('#workspace')).toContainText('Flat 202');
+ }
+ const after=await state(page);
+ expect(after.bills.map(b=>b.month)).toEqual(['2026-11','2026-12']);
+ expect(after.bills[0]).toEqual(before.bills[0]);
+ expect(after.revision).toBe(before.revision+1);
+});
 test('flats and shops, partial payments, deposit isolation, real PDF and reload work without business requests',async({page})=>{
  const errors=[],writes=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method())&&!r.url().includes('/api/feedback'))writes.push(r.url());});await open(page);await addProperty(page);await addTenant(page);await addProperty(page,'Shop 3','shop');await addTenant(page,'Ravi','Shop 3');await page.locator('[data-view=month]').click();await expect(page.locator('.stat').first()).toContainText('21,000');
  const card=page.locator('article').filter({has:page.getByRole('heading',{name:'Flat 202',exact:true})});await card.getByRole('button',{name:'Record payment'}).click();await page.getByLabel('Amount received (₹)').fill('4000.25');await save(page);await expect(card).toContainText('6,499.75');

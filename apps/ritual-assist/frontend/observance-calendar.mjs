@@ -36,8 +36,17 @@ Object.assign(words.hi,{festivals:'हिन्दू त्योहार',una
  clearMemoryButton.onclick=()=>{if(!inputMemory.clear()){refreshMemoryCopy();return;}clear();locationPicker?.destroy();locationPicker=null;month.input.value=localDate(Date.now()).slice(0,7);calendar.input.value='';setup();$('observance-location-query').focus();};
  const status=node('p');status.id='observance-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const output=node('div');output.id='observance-output';
+ const results=node('section',undefined,'calendar-results');
+ const resultsTitle=node('h2');resultsTitle.id='observance-results-title';resultsTitle.tabIndex=-1;
+ const resultsHeader=node('header',undefined,'calendar-result-header');
+ const editInputs=node('button',undefined,'calendar-edit-inputs');editInputs.type='button';
+ editInputs.onclick=()=>$('observance-location-query').focus();
+ resultsHeader.append(resultsTitle,editInputs);
+ results.setAttribute('aria-labelledby',resultsTitle.id);
+ const emptyNote=node('p',undefined,'calendar-result-empty');
+ results.append(resultsHeader,status,output,emptyNote);
  const method=node('details',undefined,'card observance-method'),methodTitle=node('summary'),methodText=node('p'),attribution=node('p');method.append(methodTitle,methodText,attribution);
- panel.append(form,note,status,output,method);calendarRoot.querySelector('.calendar-layout').after($('scope'));
+ panel.append(form,results,note,method);calendarRoot.querySelector('.calendar-layout').after($('scope'));
  const dateTypeKeys=Object.keys(observanceTypes),festivalTypeSet=new Set(festivalTypeKeys);
  let result=null,controller=null,revision=0,initialized=false,view=new URLSearchParams(location.search).get('view')==='remembrance'?'remembrance':'dates',display='list',selected=new Set(dateTypeKeys),showFestivals=false,reminder='1',timed=false;
  const selectedTypes=()=>[...selected,...(showFestivals?festivalTypeKeys:[])],isSelected=event=>festivalTypeSet.has(event.type)?showFestivals:selected.has(event.type);
@@ -58,6 +67,9 @@ Object.assign(words.hi,{festivals:'हिन्दू त्योहार',una
  addEventListener('popstate',()=>{if(location.pathname.includes('/guides'))return;activate(new URL(location.href).searchParams.get('view')==='remembrance'?'remembrance':'dates',false);});
  datesButton.onclick=()=>activate('dates');remembranceButton.onclick=()=>activate('remembrance');
  function setup(){
+  resultsTitle.textContent=language()==='hi'?'व्रत की तिथियाँ':'Your vrat dates';
+  editInputs.textContent=language()==='hi'?'स्थान या महीना बदलें':'Change city or month';
+  emptyNote.textContent=w('empty');
   drawVratControl();
   const city=locationPicker?locationPicker.value:inputMemory.values.placeId||'';locationPicker?.destroy();locationPicker=mountCalendarLocation(cityContainer,{language:language(),value:city,onChange:()=>{rememberInputs();clear();},mode:'dates',prefix:'observance-location',detectId:'observance-use-location'});
   optionsTitle.textContent=language()==='hi'?'कैलेंडर सेटिंग (वैकल्पिक)':'Calendar settings (optional)';note.textContent=w('scope');formHeading.textContent=language()==='hi'?'स्थान और महीना':'Location & month';month.label.textContent=w('month');calendar.label.textContent=w('calendar');tradition.label.textContent=w('tradition');
@@ -69,6 +81,7 @@ Object.assign(words.hi,{festivals:'हिन्दू त्योहार',una
  async function load(){
   if(!selected.size&&!showFestivals){vratError.textContent=language()==='hi'?'कम से कम एक व्रत चुनें।':'Choose at least one vrat.';vratError.hidden=false;vratMenu.open=true;vratSummary.focus();return;}vratMenu.open=false;
   rememberInputs();if(!form.reportValidity())return;
+  const shouldFocusResults=form.contains(document.activeElement);
   stop();const token=revision,request=new AbortController();controller=request;submit.disabled=true;form.setAttribute('aria-busy','true');status.textContent=w('busy');output.replaceChildren();result=null;
   const timer=setTimeout(()=>request.abort(),25000);
   try{
@@ -77,6 +90,9 @@ Object.assign(words.hi,{festivals:'हिन्दू त्योहार',una
     const payload=await response.json();if(token!==revision)return;if(!response.ok)throw Error(payload.error||'Calculation unavailable');
     result=payload.result;month.input.value=chosen;rememberInputs();
    if(token!==revision)return;controller=null;submit.disabled=false;form.removeAttribute('aria-busy');render();
+   if(shouldFocusResults&&(document.activeElement===document.body||form.contains(document.activeElement))){
+    resultsTitle.focus({preventScroll:true});resultsTitle.scrollIntoView({block:'nearest'});
+   }
   }catch(error){if(token!==revision)return;result=null;output.replaceChildren();controller=null;submit.disabled=false;form.removeAttribute('aria-busy');status.textContent=error.name==='AbortError'?(language()==='hi'?'गणना का समय समाप्त हुआ। फिर प्रयास करें।':'Calculation timed out. Please try again.'):error.message;}
   finally{clearTimeout(timer);}
  }

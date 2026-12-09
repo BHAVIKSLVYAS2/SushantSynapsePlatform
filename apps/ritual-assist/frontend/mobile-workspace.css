@@ -125,7 +125,6 @@ body[data-ui-app=ritual-assist] .ritual-task-tabs :is(a,button){display:flex;ali
 body[data-ui-app=ritual-assist] .ritual-task-tabs [aria-current=page]{background:var(--surface);color:var(--accent);border-color:var(--line);box-shadow:var(--shadow)}
 body[data-ui-app=ritual-assist] .ritual-task-tabs :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 body[data-ui-app=ritual-assist] .observance-form>h2,body[data-ui-app=ritual-assist] #form-title{font-size:19px;margin:0 0 14px}
-body[data-ui-app=ritual-assist] .calendar-layout>section:has(#result:empty)>h2{display:none}
 body[data-ui-app=ritual-assist] .ritual-result-share{margin:16px 0}
 body[data-ui-app=ritual-assist] .ritual-result-share>button{min-height:48px;padding:10px 20px}
 body[data-ui-app=ritual-assist] .ritual-result-share>p:empty{display:none}
@@ -162,8 +161,9 @@ body[data-ui-app=ritual-assist] .ritual-task-tabs{top:var(--ritual-shell-height,
 body[data-ui-app=ritual-assist]{--ritual-tab-fill:var(--ss-primary,#245b50);--ritual-tab-ink:var(--ss-on-primary,#fff)}
 html[data-theme=dark] body[data-ui-app=ritual-assist]{--ritual-tab-fill:var(--dark-accent);--ritual-tab-ink:var(--dark-on-accent)}
 @media screen{html[data-theme-style=deep] body[data-ui-app=ritual-assist]{--ritual-tab-fill:var(--ui-accent);--ritual-tab-ink:var(--ui-on-accent)}}
-body[data-ui-app=ritual-assist] nav.ritual-task-tabs :is(a,button){background:transparent!important;color:var(--muted)!important;border-color:transparent!important;box-shadow:none!important}
-body[data-ui-app=ritual-assist] nav.ritual-task-tabs :is(a,button)[aria-current=page]{background:var(--ritual-tab-fill)!important;color:var(--ritual-tab-ink)!important;border-color:var(--ritual-tab-fill)!important;box-shadow:inset 0 -3px 0 currentColor!important;font-weight:750}
+body[data-ui-app=ritual-assist] nav.ritual-task-tabs{margin-top:10px;margin-bottom:0}
+body[data-ui-app=ritual-assist] nav.ritual-task-tabs :is(a,button){max-width:none;align-self:stretch;background:transparent!important;color:var(--muted)!important;border-color:transparent!important;box-shadow:none!important}
+body[data-ui-app=ritual-assist] nav.ritual-task-tabs :is(a,button)[aria-current=page]{background:var(--ritual-tab-fill)!important;color:var(--ritual-tab-ink)!important;border-color:var(--ritual-tab-fill)!important;box-shadow:inset 0 -3px 0 currentColor!important}
 
 /* The selected ritual is the single preparation heading and chooser trigger. */
 body.ritual-landing #library>summary{gap:10px}
@@ -177,4 +177,43 @@ body.ritual-landing #guide .guide-top .actions{margin-top:0}
  body.ritual-landing:not(.checklist-print) #library{display:block!important;border:0;padding:0;margin:0 0 12px;background:none;box-shadow:none}
  body.ritual-landing #library>.library-body,body.ritual-landing #selected-ritual-icon,body.ritual-landing #ritual-chooser-action{display:none!important}
  body.ritual-landing #library>summary{display:block;padding:0;list-style:none}
+}
+
+/* Calendar workspace. The shared task header supplies the page title. */
+@media screen{
+ body[data-ui-app=ritual-assist] main:has(>.ritual-task-header) #ritual-calendar-root>.intro{display:none}
+ body[data-ui-app=ritual-assist] #ritual-calendar-root :is(#observance-panel,.calendar-layout):not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;
+ }
+ body[data-ui-app=ritual-assist] #ritual-calendar-root .calendar-results{
+  min-width:0;padding:16px;margin:0 0 12px;border:1px solid var(--line);
+  border-radius:14px;background:var(--surface);
+ }
+ .calendar-result-header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+ body[data-ui-app=ritual-assist] #ritual-calendar-root .calendar-result-header>h2{
+  margin:0;font-size:clamp(18px,2vw,24px);line-height:1.3;
+ }
+ body[data-ui-app=ritual-assist] .calendar-results:has(:is(#observance-output,#result):empty) .calendar-edit-inputs{display:none}
+ body[data-ui-app=ritual-assist] .calendar-result-header .calendar-edit-inputs{min-height:44px;padding:6px 10px;font-size:13px}
+ .calendar-results>p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+ .calendar-results>p:empty,.calendar-results #observance-output:empty{display:none}
+ .calendar-results:has(#observance-output:not(:empty),#observance-status:not(:empty))>.calendar-result-empty{display:none}
+ body[data-ui-app=ritual-assist] .calendar-result-header>h2{scroll-margin-top:154px}
+ body[data-ui-app=ritual-assist] .calendar-result-header>h2:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+ body[data-ui-app=ritual-assist] #ritual-calendar-root :is(.observance-form,.calendar-layout>form,.calendar-results){margin:0}
+ body[data-ui-app=ritual-assist] .calendar-results .observance-event{grid-template-columns:minmax(0,1fr) auto}
+ body[data-ui-app=ritual-assist] .calendar-results .observance-event>details:not([open]){grid-column:2}
+ body[data-ui-app=ritual-assist] .calendar-results .observance-event>details[open]{grid-column:1/-1}
+}
+@media print{.calendar-edit-inputs{display:none!important}}
+@media screen and (min-width:960px){
+ body[data-ui-app=ritual-assist] #ritual-calendar-root :is(#observance-panel,.calendar-layout):not([hidden]){
+  display:grid;grid-template-columns:minmax(19rem,25rem) minmax(0,1fr);gap:16px 20px;align-items:start;
+ }
+ body[data-ui-app=ritual-assist] #ritual-calendar-root .calendar-results{min-height:9rem;padding:20px}
+ body[data-ui-app=ritual-assist] #ritual-calendar-root .observance-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-ui-app=ritual-assist] #ritual-calendar-root .observance-city-field{grid-column:1/-1}
+ body[data-ui-app=ritual-assist] #ritual-calendar-root #fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-ui-app=ritual-assist] #ritual-calendar-root #fields .calendar-location{grid-column:1/-1}
+ body[data-ui-app=ritual-assist] #observance-panel>.scope,body[data-ui-app=ritual-assist] #observance-panel>.observance-method{grid-column:1/-1;margin:0}
 }

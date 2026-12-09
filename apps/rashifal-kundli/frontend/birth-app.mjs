@@ -125,7 +125,7 @@ export function mountBirthApp(container,{now=()=>Date.now()}={}){
   const advancedRoot=el('div');advanced.append(advancedRoot);advancedHandle=mountAdvanced(advancedRoot,{input:reviewed.input,d1:f.d1.status==='available'?f.d1.value:null,now,language});
   const timeMachineRoot=el('div');transits.append(timeMachineRoot);timeMachineHandle=mountTimeMachine(timeMachineRoot,{birthInput:reviewed.input,now,language});
   for(const [panel,label]of [[advancedRoot,sectionCopy.advanced],[rulesRoot,sectionCopy.checks],[sensitivityRoot,sectionCopy.sensitivity],[timeMachineRoot,r.transits]]){const heading=panel.querySelector('h2');if(heading)heading.textContent=label;}
-  const exportRoot=el('div');exportRoot.id='kundli-export';results.append(exportRoot);exportHandle=mountExport(exportRoot,report,{name:displayName,language,getChartState:()=>chartState,getAdvanced:()=>advancedHandle?.getResult()});const exportHeading=exportRoot.querySelector('h2');if(exportHeading)exportHeading.textContent=c.report;exportRoot.hidden=selectedSection!=='report';
+  const exportRoot=el('div');exportRoot.id='kundli-export';exportRoot.hidden=selectedSection!=='report';results.append(exportRoot);exportHandle=mountExport(exportRoot,report,{name:displayName,language,getChartState:()=>chartState,getAdvanced:()=>advancedHandle?.getResult()});const exportHeading=exportRoot.querySelector('h2');if(exportHeading)exportHeading.textContent=c.report;
  }
  function renderLibrary(){
   const t=savedCopy[language],query=library.querySelector('input')?.value??'';library.replaceChildren();library.hidden=false;

@@ -1,5 +1,11 @@
 // Authored interface copy. User-entered service text and conversations are not translated.
 export const copy=Object.fromEntries(`
+Booking status|बुकिंग की स्थिति|બુકિંગની સ્થિતિ
+All bookings|सभी बुकिंग|બધી બુકિંગ
+Awaiting confirmation|पुष्टि की प्रतीक्षा|પુષ્ટિની રાહમાં
+Closed bookings|बंद बुकिंग|બંધ બુકિંગ
+bookings shown|बुकिंग दिखाई गईं|બુકિંગ બતાવી
+No bookings match this status.|इस स्थिति की कोई बुकिंग नहीं है।|આ સ્થિતિની કોઈ બુકિંગ નથી.
 How booking works|बुकिंग कैसे होती है|બુકિંગ કેવી રીતે થાય છે
 Completion is available after the ceremony ends. Refresh then.|पूजा समाप्त होने के बाद पूर्ण होने की जानकारी दर्ज कर सकते हैं। तब रीफ़्रेश करें।|પૂજા પૂરી થયા પછી પૂર્ણ થયાની નોંધ કરી શકો છો. ત્યારે રિફ્રેશ કરો.
 Preferred date (IST)|पसंदीदा तारीख (IST)|પસંદગીની તારીખ (IST)

@@ -8,6 +8,8 @@ const draftStatus = find('#draft-status'), clearDraft = find('#clear-draft');
 const exportButton = find('#export');
 const cancelExport = find('#cancel-export');
 const settings = find('#editor-settings');
+const cueReview = find('#cue-review'), cueControls = find('#cue-controls'), cueList = find('#cue-list');
+let reviewedCues = [], activeCue = -1;
 const startTiming = find('#start-timing'), timingControls = find('#timing-controls'), timingLine = find('#timing-line');
 let cues = [], sourceUrl, downloadUrl, downloadBlob, frame, context, input, recording = false;
 bindFileDownload(save,()=>downloadBlob);
@@ -17,7 +19,8 @@ const mime = typeof canvas.captureStream === 'function' && window.AudioContext &
 const timestamp = /^\[(\d+):([0-5]\d(?:\.\d{1,3})?)\]/;
 const playable = () => Boolean(sourceUrl && !audio.error && Number.isFinite(audio.duration) && audio.duration > 0);
 const lyricLines = () => lyrics.value.split(/\n/).map(line => line.trim()).filter(Boolean);
-const formatTimed = ({tick,text}) => '['+String(Math.floor(tick/6000)).padStart(2,'0')+':'+(tick%6000/100).toFixed(2).padStart(5,'0')+'] '+text;
+const cueTimestamp = tick => String(Math.floor(tick/6000)).padStart(2,'0')+':'+(tick%6000/100).toFixed(2).padStart(5,'0');
+const formatTimed = ({tick,text}) => '['+cueTimestamp(tick)+'] '+text;
 
 function clearDownload() {
   if (downloadUrl) URL.revokeObjectURL(downloadUrl);
@@ -34,6 +37,32 @@ function saveDraft() {
     draftStatus.textContent = error.code === 'draft-conflict' ? error.message : 'Could not save the lyric draft. Keep this tab open to retain your work.';
     return false;
   }
+}
+function renderCueReview() {
+  cueReview.hidden = !playable() || !cues.length;
+  activeCue = -1;
+  reviewedCues = cueReview.hidden ? [] : cues.map(cue => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const stamp = document.createElement('span');
+    stamp.className = 'cue-timestamp';
+    stamp.textContent = cueTimestamp(Math.round(cue.time * 100));
+    const text = document.createElement('span');
+    text.textContent = cue.text;
+    button.append(stamp, text);
+    button.onclick = () => {
+      if (recording) return;
+      audio.pause();
+      audio.currentTime = cue.time;
+      draw();
+    };
+    return button;
+  });
+  cueList.replaceChildren(...reviewedCues.map(button => {
+    const item = document.createElement('li');
+    item.append(button);
+    return item;
+  }));
 }
 function update() {
   const lines = lyricLines();
@@ -54,6 +83,7 @@ function update() {
   exportButton.disabled = recording || !mime || !playable() || !cues.length;
   generate.disabled = !localSpeech || !playable();
   startTiming.disabled = recording || !playable() || !cues.length;
+  renderCueReview();
   draw();
 }
 function draw() {
@@ -62,7 +92,13 @@ function draw() {
   gradient.addColorStop(0,'#182640'); gradient.addColorStop(1,'#66375c');
   pen.fillStyle = gradient; pen.fillRect(0,0,1280,720);
   pen.fillStyle = '#fff7ed'; pen.textAlign = 'center'; pen.font = '56px Georgia, serif';
-  const caption = cues.findLast(cue => cue.time <= audio.currentTime)?.text ?? (sourceUrl ? '' : 'Your lyric preview');
+  const nextCue = cues.findLastIndex(cue => cue.time <= audio.currentTime);
+  if (nextCue !== activeCue) {
+    reviewedCues[activeCue]?.removeAttribute('aria-current');
+    reviewedCues[nextCue]?.setAttribute('aria-current','true');
+    activeCue = nextCue;
+  }
+  const caption = cues[nextCue]?.text ?? (sourceUrl ? '' : 'Your lyric preview');
   const rows = [''];
   for (const word of caption.split(/\s+/)) {
     const last = rows.length-1, next = (rows[last]+' '+word).trim();
@@ -111,7 +147,7 @@ function endTiming(apply) {
     clearDraft.hidden = false;
   }
   timing = null;
-  recording = settings.disabled = false;
+  recording = settings.disabled = cueControls.disabled = false;
   timingControls.hidden = true;
   startTiming.hidden = false;
   update();
@@ -121,7 +157,7 @@ function endTiming(apply) {
 startTiming.onclick = () => {
   if (startTiming.disabled) return;
   timing = {lines:cues.map(cue=>cue.text),marks:[]};
-  recording = settings.disabled = exportButton.disabled = true;
+  recording = settings.disabled = cueControls.disabled = exportButton.disabled = true;
   audio.pause(); audio.currentTime = 0;
   startTiming.hidden = true;
   timingControls.hidden = false;
@@ -144,7 +180,7 @@ exportButton.onclick = async () => {
   let stream, destination, recorder, timeout;
   const playbackRate = audio.playbackRate;
   const exportListeners = new AbortController();
-  recording = settings.disabled = exportButton.disabled = true;
+  recording = settings.disabled = cueControls.disabled = exportButton.disabled = true;
   audio.controls = false;
   cancelExport.hidden = false;
   statusLine.textContent = 'Starting MP4 export…';
@@ -186,7 +222,7 @@ exportButton.onclick = async () => {
       destination.stream.getTracks().forEach(track => track.stop());
     }
     const message = statusLine.textContent;
-    recording = settings.disabled = false; audio.controls = true;
+    recording = settings.disabled = cueControls.disabled = false; audio.controls = true;
     update(); statusLine.textContent = message;
   }
 };
@@ -235,7 +271,7 @@ generate.onclick = async () => {
   const playbackRate = audio.playbackRate;
   const lines = [];
   let onset = 0, ended = false;
-  recording = settings.disabled = exportButton.disabled = true; audio.controls = false;
+  recording = settings.disabled = cueControls.disabled = exportButton.disabled = true; audio.controls = false;
   statusLine.textContent = 'Checking the local speech pack…';
   try {
     const packDeadline = new Promise((_, reject) => {
@@ -286,7 +322,7 @@ generate.onclick = async () => {
     try { recognition.abort(); } catch {}
     audio.onended = null; audio.pause(); audio.currentTime = 0; audio.playbackRate = playbackRate;
     if (streamNode) { input.disconnect(streamNode); streamNode.stream.getTracks().forEach(track => track.stop()); }
-    recording = settings.disabled = false; audio.controls = true; update(); statusLine.textContent = message;
+    recording = settings.disabled = cueControls.disabled = false; audio.controls = true; update(); statusLine.textContent = message;
   }
 };
 try {
