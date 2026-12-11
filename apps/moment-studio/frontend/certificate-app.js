@@ -36,6 +36,14 @@ for(const [label,names] of [['Community & contribution',Object.keys(types)],['Fu
  form.elements.type.append(group);
 }
 form.elements.type.value='General Appreciation';
+const workspace=document.querySelector('.workspace');
+workspace.prepend(form);
+const notes=document.createElement('details');notes.className='certificate-workspace-notes';
+const notesTitle=document.createElement('summary');notesTitle.textContent='Privacy & usage';
+notes.append(notesTitle,...form.querySelectorAll(':scope > p'));
+workspace.after(notes);
+const basics=form.querySelector('.certificate-basics');
+basics.querySelector('[name=recipient]').closest('label').after(form.elements.type.closest('label'));
 const today=new Date();form.elements.date.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
 form.elements.reference.value=`SS-${today.getFullYear()}-${crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase()}`;
 for(const [i,name] of templates.entries()){
@@ -44,8 +52,20 @@ for(const [i,name] of templates.entries()){
  label.append(thumb,radio,document.createTextNode(name));const note=document.createElement('small');note.textContent=templateNotes[name];label.append(note);$('#templates').append(label);
  const personal=name==='Fun Card';
  render(thumb,{template:name,accent:'blue',title:personal?'Best Friend Award':'Certificate of Appreciation',recipient:personal?'Your favourite human':'Aarav Sharma',description:personal?'making ordinary days unforgettable':'For exceptional dedication and a lasting contribution.',organization:personal?'THE PEOPLE WHO MAKE LIFE BETTER':'THE KINDNESS FOUNDATION',message:personal?'Five stars for friendship. Would share snacks with you again.':'',date:'2026-10-12'},{},.35);
+
 }
 let automaticTemplate=true;
+const carousel=document.createElement('div');carousel.className='certificate-template-carousel';
+const currentDesign=$('#open-certificate-design');
+for(const [direction,label] of [[-1,'Previous design'],[1,'Next design']]){
+ const arrow=document.createElement('button');arrow.type='button';arrow.setAttribute('aria-label',label);arrow.textContent=direction<0?'←':'→';
+ arrow.onclick=()=>{
+  const next=(templates.indexOf(form.elements.template.value)+direction+templates.length)%templates.length;
+  form.elements.template.value=templates[next];automaticTemplate=false;dirty=true;syncTemplate();preview();
+ };
+ carousel.append(arrow);if(direction<0)carousel.append(currentDesign);
+}
+document.querySelector('.paper-stage').after(carousel);
 const suggestedTemplate=()=>funAwards[form.elements.type.value]?'Fun Card':form.elements.type.value==='Teaching / Mentoring'?'Summit':'Laurel';
 function syncTemplate(){
  if(automaticTemplate)form.elements.template.value=suggestedTemplate();

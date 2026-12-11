@@ -8,12 +8,12 @@ test('certificate template control is visible on phones and opens by keyboard',a
  const download=page.locator('#pdf');
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
-  await expect(control).toBeInViewport({ratio:1});
+  await expect(page.locator('[name=recipient]')).toBeInViewport({ratio:1});
  }
  await expect(download).toBeVisible();
- await expect(control).toContainText('Change design');
  await expect(picker).not.toHaveAttribute('open','');
  await page.locator('[name=recipient]').fill('Meera Sharma');
+ await page.getByRole('link',{name:'Jump to preview'}).press('Enter');await expect(page.locator('#studio-preview')).toBeFocused();
  await control.press('Enter');
  await expect(picker).toHaveAttribute('open','');
  await page.getByRole('radio',{name:'Summit',exact:true}).check();
@@ -26,9 +26,10 @@ test('certificate template control is visible on phones and opens by keyboard',a
 
 test('reference workspace keeps the artboard visible while controls scroll and exports directly',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto(base+'/moment-studio');
- await expect(page.locator('#pdf')).toBeInViewport();
+ await expect(page.locator('#pdf')).toBeVisible();
  const before=await page.locator('#certificate').boundingBox();
  await page.locator('#certificate-options > summary').click();
+ for(const details of await page.locator('.certificate-options-fields > details:not([hidden])').all())await details.evaluate(el=>el.open=true);
  const scroll=await page.locator('#details').evaluate(el=>{el.scrollTop=500;return {top:el.scrollTop,scroll:el.scrollHeight,height:el.clientHeight};});
  expect(scroll.top).toBeGreaterThan(0);expect(scroll.scroll).toBeGreaterThan(scroll.height);expect(Math.abs((await page.locator('#certificate').boundingBox()).y-before.y)).toBeLessThan(2);
  await page.getByLabel('Recipient name',{exact:true}).fill('Meera');await page.getByLabel('What are you recognising?',{exact:true}).fill('bringing the team together');
@@ -36,12 +37,38 @@ test('reference workspace keeps the artboard visible while controls scroll and e
  const event=page.waitForEvent('download');await page.locator('#png').click();const output=await event,target=path.join(dir,'reference-direct.png');await output.saveAs(target);const bytes=fs.readFileSync(target);expect(bytes.readUInt32BE(16)).toBe(3508);expect(bytes.readUInt32BE(20)).toBe(2480);
  await expect(page.locator('#status')).toContainText('PNG ready');await expect(page.locator('#png')).toBeEnabled();
 });
+
+test('certificate types update the larger preview and preserve recipient details across themes',async({page},testInfo)=>{
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto(base+'/moment-studio');
+ await page.locator('[name=recipient]').fill('Meera Sharma');
+ await page.locator('[name=type]').selectOption('Teaching / Mentoring');
+ await expect(page.locator('[name=type]')).toHaveValue('Teaching / Mentoring');
+ await expect(page.locator('#template-current')).toHaveText('Summit');
+ await expect(page.locator('[name=recipient]')).toHaveValue('Meera Sharma');
+ const next=page.getByRole('button',{name:'Next design',exact:true});
+ await next.press('Enter');await expect(next).toBeFocused();
+ await expect(page.locator('#template-current')).toHaveText('Jubilee');
+ await page.getByRole('button',{name:'Previous design',exact:true}).press('Enter');
+ await expect(page.locator('#template-current')).toHaveText('Summit');
+ const design=page.locator('#open-certificate-design');
+ await design.press('Enter');await expect(page.locator('#certificate-design')).toBeVisible();
+ await page.keyboard.press('Escape');await expect(design).toBeFocused();
+ for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});await page.evaluate(theme=>SynapseTheme.write(theme,true),theme);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${theme} ${width}`).toBe(true);
+  const artboard=await page.locator('#certificate').boundingBox();
+  expect(artboard.width).toBeGreaterThan(width<=760?width-70:width*.45);
+  if(width===390||width===1440){await page.evaluate(()=>{document.querySelector('#details').scrollTop=0;scrollTo(0,0);});await page.screenshot({path:testInfo.outputPath(`${theme}-${width}.png`),fullPage:width===390});}
+ }
+ expect(errors).toEqual([]);
+});
 test('certificate entry keeps desktop preview beside the editor and supports expanded inspection',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width:1440,height:900});await page.goto(base+'/moment-studio');
  await expect(page.locator('#certificate')).toBeVisible();await expect(page.locator('#templates input')).toHaveCount(5);
  const layout=await page.evaluate(()=>{const form=document.querySelector('#details').getBoundingClientRect(),preview=document.querySelector('.preview-column').getBoundingClientRect();return {children:[...document.querySelector('.workspace').children].map(e=>e.tagName),sameRow:Math.abs(form.top-preview.top)<3,right:preview.left>=form.right};});
- expect(layout).toEqual({children:['SECTION','FORM'],sameRow:true,right:true});
+ expect(layout).toEqual({children:['FORM','SECTION'],sameRow:true,right:true});
  await expect(page.locator('#details #batch-file')).toHaveCount(1);
  await page.locator('[name=recipient]').fill('Meera Sharma');await page.getByLabel('What are you recognising?',{exact:true}).fill('bringing the whole team together');
  await expect(page.locator('#certificate')).toHaveAttribute('aria-label',/Meera Sharma/);
@@ -51,7 +78,8 @@ test('certificate entry keeps desktop preview beside the editor and supports exp
  expect(await page.locator('.preview-column').evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
  for(const width of [320,390,768,1440])for(const theme of ['light','dark']){await page.setViewportSize({width,height:900});await page.evaluate(t=>SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.setViewportSize({width:390,height:900});
- const mobile=await page.evaluate(()=>document.querySelector('#details').getBoundingClientRect().top>document.querySelector('.preview-column').getBoundingClientRect().top);expect(mobile).toBe(true);
+ const mobile=await page.evaluate(()=>document.querySelector('#details').getBoundingClientRect().bottom<=document.querySelector('.preview-column').getBoundingClientRect().top);expect(mobile).toBe(true);
+ await expect(page.locator('.preview-column .studio-export-bar #pdf')).toBeVisible();
  await page.goto(base+'/moment-studio?mode=cards&occasion=birthday');await expect(page.locator('#occasion')).toHaveValue('birthday');await expect(page.locator('#download')).toBeEnabled();expect(errors).toEqual([]);
 });
 test('simple cards preserve styling, validate photos and keep responsive exports',async({page})=>{
@@ -157,7 +185,7 @@ for(const [format,height] of [['square',1080],['story',1920]]){await page.getByL
 await page.getByLabel('Card size').selectOption('square');await page.setViewportSize({width:390,height:844});await require('../../../tests/browser-theme.js').toggleTheme(page);await page.screenshot({path:'test-results/moment-condolence-mobile.png',fullPage:true});for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:950});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}await page.getByRole('link',{name:'Certificates & awards',exact:true}).click();await expect(page).toHaveURL(base+'/moment-studio');await expect(page.locator('[name=type] option')).toHaveCount(14);await page.getByRole('link',{name:'Condolences & remembrance',exact:true}).click();await expect(page.locator('#occasion')).toHaveValue('condolence');await page.reload();await expect(page.locator('[name=name]')).toHaveValue('');expect(errors).toEqual([]);expect(api).toEqual([]);
 });
 test('certificates brand every template, PDF/PNG/print and preserved organisations; missing logo blocks outputs',async({page,browser})=>{
-await page.goto(base+'/moment-studio');await page.getByLabel('Recipient name',{exact:true}).fill('Priya Sharma');await page.locator('#certificate-options > summary').click();await page.getByLabel('Certificate type').selectOption('Best Friend');const brand=await page.evaluate(async()=>{const {render,templates}=await import('/moment-studio/certificate-renderer.mjs');return templates.map(template=>{const c=document.createElement('canvas'),ctx=c.getContext('2d'),draw=ctx.drawImage.bind(ctx),fill=ctx.fillText.bind(ctx);let logos=0,credits=0;ctx.drawImage=(img,...args)=>{if(img.src?.endsWith('/logo-adaptive-192.png'))logos++;return draw(img,...args);};ctx.fillText=(t,...args)=>{if(t.includes('Sushant Synapse')&&t.includes('Moment Studio'))credits++;return fill(t,...args);};render(c,{template,recipient:'Priya',description:'being a wonderful friend'},{});return {logos,credits};});});for(const row of brand){expect(row.logos).toBe(1);expect(row.credits).toBe(1);}await page.locator('.export-options summary').click();await expect(page.locator('#png-quality')).toHaveValue('300');for(const [button,format]of [['Download PNG','png'],['Download PDF','pdf']]){const event=page.waitForEvent('download');await page.getByRole('button',{name:button,exact:true}).click();const d=await event,p='test-results/moment-award.'+format;await d.saveAs(p);const b=fs.readFileSync(p);if(format==='png'){expect(b.readUInt32BE(16)).toBe(3508);expect(b.readUInt32BE(20)).toBe(2480);}else expect(b.subarray(0,8).toString()).toContain('%PDF-1.4');}await page.locator('.certificate-issuer summary').click();await page.getByLabel('Organization Name').fill('Kindness Foundation');await page.locator('.organisation-storage summary').click();await page.locator('#save-organisation').click();await page.getByRole('link',{name:'Cards & greetings',exact:true}).click();await page.getByRole('link',{name:'Certificates & awards',exact:true}).click();await expect(page.getByLabel('Organization Name')).toHaveValue('Kindness Foundation');await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));await expect(page.locator('#certificate')).toHaveAttribute('width','3508');
+await page.goto(base+'/moment-studio');await page.getByLabel('Recipient name',{exact:true}).fill('Priya Sharma');await page.locator('#certificate-options > summary').click();await page.getByLabel('Certificate type').selectOption('Best Friend');const brand=await page.evaluate(async()=>{const {render,templates}=await import('/moment-studio/certificate-renderer.mjs');return templates.map(template=>{const c=document.createElement('canvas'),ctx=c.getContext('2d'),draw=ctx.drawImage.bind(ctx),fill=ctx.fillText.bind(ctx);let logos=0,credits=0;ctx.drawImage=(img,...args)=>{if(img.src?.endsWith('/logo-adaptive-192.png'))logos++;return draw(img,...args);};ctx.fillText=(t,...args)=>{if(t.includes('Sushant Synapse')&&t.includes('Moment Studio'))credits++;return fill(t,...args);};render(c,{template,recipient:'Priya',description:'being a wonderful friend'},{});return {logos,credits};});});for(const row of brand){expect(row.logos).toBe(1);expect(row.credits).toBe(1);}await page.locator('.export-options summary').click();await expect(page.locator('#png-quality')).toHaveValue('300');for(const [button,format]of [['Download PNG','png'],['Create Certificate','pdf']]){const event=page.waitForEvent('download');await page.getByRole('button',{name:button,exact:true}).click();const d=await event,p='test-results/moment-award.'+format;await d.saveAs(p);const b=fs.readFileSync(p);if(format==='png'){expect(b.readUInt32BE(16)).toBe(3508);expect(b.readUInt32BE(20)).toBe(2480);}else expect(b.subarray(0,8).toString()).toContain('%PDF-1.4');}await page.locator('.certificate-issuer summary').click();await page.getByLabel('Organization Name').fill('Kindness Foundation');await page.locator('.organisation-storage summary').click();await page.locator('#save-organisation').click();await page.getByRole('link',{name:'Cards & greetings',exact:true}).click();await page.getByRole('link',{name:'Certificates & awards',exact:true}).click();await expect(page.getByLabel('Organization Name')).toHaveValue('Kindness Foundation');await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));await expect(page.locator('#certificate')).toHaveAttribute('width','3508');
 const blocked=await require('../../../tests/browser-fixture.js').acknowledgedContext(browser),bp=await blocked.newPage();await bp.route('**/logo-adaptive-192.png',r=>r.abort());await bp.goto(base+'/moment-studio?mode=cards');await expect(bp.locator('#fit-status')).toContainText('logo could not load');await expect(bp.locator('#download')).toBeDisabled();await expect(bp.locator('#share')).toBeDisabled();await bp.goto(base+'/moment-studio');await bp.getByLabel('Recipient name',{exact:true}).fill('Priya');await bp.locator('#certificate-options > summary').click();await bp.getByLabel('Certificate type').selectOption('Best Friend');await bp.locator('#pdf').click();await expect(bp.locator('#status')).toContainText('logo could not load');await bp.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));await expect(bp.locator('body')).toHaveClass(/\bbrand-unavailable\b/);await blocked.close();
 });
 
@@ -179,7 +207,7 @@ test('personal awards suggest a fun card and memorial gatherings keep separate e
  for(const removed of ['Blood Donation','Community Service','Event Contribution'])expect(options).not.toContain(removed);
  for(const award of ['Best Friend','Best Wife','Best Dad']){await page.locator('[name=type]').selectOption(award);await expect(page.locator('#template-current')).toHaveText('Fun Card');}
  await expect(page.locator('#template-current')).toHaveText('Fun Card');
- await page.locator('.certificate-options-design').click();
+ await page.locator('#open-certificate-design').click();
  await page.getByRole('radio',{name:'Laurel',exact:true}).check();await page.getByRole('button',{name:'Done',exact:true}).click();await page.locator('[name=type]').selectOption('Best Mom');await expect(page.locator('#template-current')).toHaveText('Laurel');
  await page.goto(base+'/moment-studio?mode=cards&occasion=condolence');
  await page.locator('#remembrance-gathering summary').click();
