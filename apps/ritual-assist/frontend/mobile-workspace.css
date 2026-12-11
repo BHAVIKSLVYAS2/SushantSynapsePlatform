@@ -73,7 +73,6 @@ body.ritual-landing .checklist-heading .progress-row{font-size:14px;font-weight:
 body.ritual-landing .checklist-heading progress{width:100%;height:8px}
 body.ritual-landing .checklist-quick-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 4px}
 body.ritual-landing .checklist-quick-filters button{min-height:48px;padding:8px 5px;font-size:13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted)}
-body.ritual-landing .checklist-quick-filters [aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--accent)}
 body.ritual-landing .checklist-filter-more{width:100%}
 body.ritual-landing :is(.checklist-filter-more,.checklist-common-notes)>summary{min-height:44px;align-content:center;cursor:pointer;color:var(--accent);font-size:13px}
 body.ritual-landing .checklist-filter-more select{width:100%;min-height:44px;font-size:16px}
@@ -158,8 +157,11 @@ body[data-ui-app=ritual-assist] .ritual-task-tabs{top:var(--ritual-shell-height,
 /* Task tabs and calendar actions use the active platform palette. */
 body[data-ui-app=ritual-assist] nav.ritual-task-tabs{margin-top:10px;margin-bottom:0}
 body[data-ui-app=ritual-assist] nav.ritual-task-tabs :is(a,button){max-width:none;align-self:stretch;background:transparent!important;color:var(--ink)!important;border-color:transparent!important;box-shadow:none!important}
-body[data-ui-app=ritual-assist] :is(nav.ritual-task-tabs [aria-current=page],.observance-result-tabs [aria-pressed=true],.remembrance-tabs [aria-selected=true]){
+body[data-ui-app=ritual-assist] :is(nav.ritual-task-tabs [aria-current=page],.observance-result-tabs [aria-pressed=true],.remembrance-tabs [aria-selected=true],.checklist-quick-filters [aria-pressed=true],.learning-tabs [aria-selected=true]){
  background:var(--ui-accent)!important;color:var(--ui-on-accent)!important;border-color:currentColor!important;box-shadow:inset 0 -3px 0 currentColor!important;
+}
+body[data-ui-app=ritual-assist] .ritual-result-share>button.primary:not(:disabled){
+ background:var(--ui-accent)!important;color:var(--ui-on-accent)!important;border-color:var(--ui-accent)!important;
 }
 
 /* The selected ritual is the single preparation heading and chooser trigger. */
