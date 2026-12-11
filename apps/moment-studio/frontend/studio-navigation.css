@@ -118,22 +118,22 @@
   grid-column: 2;
  }
 
- #moment-certificate .studio-export-bar {
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-export-bar {
   align-items: start;
   justify-content: start;
  }
- #moment-certificate .studio-export-bar details {
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-export-bar details {
   margin: 0;
   padding: 0;
   border: 0;
  }
- #moment-certificate .studio-export-bar summary {
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-export-bar summary {
   padding: 12px 8px;
  }
- #moment-certificate .studio-export-bar details button {
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-export-bar details button {
   margin-top: 8px;
  }
- #moment-certificate #status {
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-export-bar :is(#status,#message-copy-label) {
   flex-basis: 100%;
   margin: 0;
  }
@@ -142,9 +142,6 @@
   font-size: 1rem;
  }
 
- #moment-cards #card-wording,
- #moment-cards .card-extra,
- #moment-cards .photo-field,
  #moment-certificate #donation-fields,
  #moment-certificate .certificate-issuer {
   border-top: 1px solid var(--ui-edge);
@@ -152,10 +149,6 @@
   padding-block: 8px 0;
  }
 
- #moment-cards .studio-design,
- #moment-certificate .studio-design {
-  scroll-margin-block-start: 88px;
- }
 
  @media (max-width: 760px) {
   body:is(#moment-certificate,#moment-cards)[data-ui-app] .workspace > .preview-column {
@@ -180,8 +173,7 @@
    object-fit: contain;
   }
   #moment-certificate .artboard-toolbar > span,
-  #moment-certificate #preview-description,
-  #moment-cards #preview-description {
+  #moment-certificate #preview-description {
    display: none;
   }
   #moment-certificate .studio-export-bar {
@@ -232,12 +224,11 @@
   margin-inline-end: auto;
  }
  @media (max-width: 760px) {
-  #moment-cards .sharing-help { margin-block: 0; }
-  #moment-cards #share { border-color: transparent; }
+  #moment-cards .studio-export-bar { justify-content: space-between; }
  }
 }
 
-body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.hint,.sharing-help) a {
+body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.hint,.privacy) a {
  text-decoration: underline;
  text-underline-offset: .15em;
 }
@@ -246,10 +237,10 @@ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.hint,.sharing-help)
  body#moment-certificate[data-ui-app] #details .certificate-basics {
   margin:0;padding:0;border:0;
  }
- #moment-certificate #certificate-options{
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(#certificate-options,#card-options){
   margin-block:14px;padding:0;border-block:1px solid var(--ui-edge);
  }
- #moment-certificate #certificate-options > summary{
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(#certificate-options,#card-options)>summary{
   min-height:44px;align-content:center;color:var(--ui-ink);
  }
  #moment-certificate .certificate-options-fields{
@@ -270,25 +261,25 @@ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.hint,.sharing-help)
 }
 
 @media screen {
- body#moment-certificate[data-ui-app] #open-certificate-design{
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(#open-certificate-design,#open-card-design){
   border:0;background:transparent;padding:6px 0;
  }
- body#moment-certificate[data-ui-app] #certificate-design{
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(#certificate-design,#card-design){
   width:min(94vw,740px);max-height:88svh;padding:0;
   border:1px solid var(--ui-edge);border-radius:14px;background:var(--ui-solid);color:var(--ui-ink);
  }
- #certificate-design::backdrop{background:rgb(0 0 0 / .68)}
- #moment-certificate .certificate-design-inner{padding:clamp(14px,3vw,24px)}
- #moment-certificate .certificate-design-actions{
+ :is(#certificate-design,#card-design)::backdrop{background:rgb(0 0 0 / .68)}
+ :is(#moment-certificate .certificate-design-inner,#moment-cards .studio-design-inner){padding:clamp(14px,3vw,24px)}
+ :is(#moment-certificate .certificate-design-actions,#moment-cards .studio-design-actions){
   position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;
   border-top:1px solid var(--ui-edge);background:var(--ui-solid);padding:10px 0 4px;margin-top:16px;
  }
- #moment-certificate .certificate-design-actions button{min-height:44px}
+ :is(#moment-certificate .certificate-design-actions,#moment-cards .studio-design-actions) button{min-height:44px}
  @media(max-width:540px){
   #moment-certificate #certificate-design .templates{grid-template-columns:repeat(2,minmax(0,1fr))}
  }
 }
-@media print{#certificate-design{display:none!important}}
+@media print{:is(#certificate-design,#card-design){display:none!important}}
 
 @media screen {
  body:is(#moment-certificate,#moment-cards)[data-ui-app] .studio-nav a[aria-current=page]{
@@ -318,11 +309,11 @@ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.hint,.sharing-help)
  body#moment-certificate[data-ui-app] #certificate{
   display:block;width:min(100%,980px);height:auto;min-height:0;max-height:none;margin-inline:auto;
  }
- body#moment-certificate[data-ui-app] .certificate-template-carousel{
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.certificate-template-carousel,.studio-template-carousel){
   display:flex;justify-content:center;align-items:center;gap:8px;margin-block:8px;
  }
- body#moment-certificate[data-ui-app] .certificate-template-carousel button{min-width:44px;min-height:44px}
- body#moment-certificate[data-ui-app] #open-certificate-design{margin:0;padding:6px 10px}
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.certificate-template-carousel,.studio-template-carousel) button{min-width:44px;min-height:44px}
+ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(#open-certificate-design,#open-card-design){margin:0;padding:6px 10px}
  body#moment-certificate[data-ui-app] .certificate-workspace-notes{margin-block:16px;color:var(--ui-muted)}
  body#moment-certificate[data-ui-app] .certificate-workspace-notes summary{min-height:44px;align-content:center;cursor:pointer}
  @media(min-width:761px){
@@ -330,7 +321,7 @@ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.hint,.sharing-help)
   body#moment-certificate[data-ui-app] #details{height:auto;min-height:0;max-height:max(440px,calc(100svh - 170px))}
   body#moment-certificate[data-ui-app] #certificate{width:min(100%,980px,max(500px,calc((100svh - 420px) * 1.415)))}
   body#moment-cards[data-ui-app] .canvas-stage{padding:clamp(10px,1vw,16px)}
-  body#moment-cards[data-ui-app] #card{max-height:max(320px,calc(100svh - 420px))}
+  body#moment-cards[data-ui-app] #card{max-height:max(320px,calc(100svh - 440px))}
  }
 }
-@media print{.certificate-workspace-notes,.certificate-template-carousel{display:none!important}}
+@media print{.certificate-workspace-notes,.certificate-template-carousel,.studio-template-carousel{display:none!important}}

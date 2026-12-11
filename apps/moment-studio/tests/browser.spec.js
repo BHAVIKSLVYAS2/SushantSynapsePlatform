@@ -87,14 +87,23 @@ test('simple cards preserve styling, validate photos and keep responsive exports
  await expect(page.locator('.tool-tile,#open-command,.studio-toolbar')).toHaveCount(0);
  await expect(page.locator('.workspace > *')).toHaveCount(2);
  await expect(page.locator('#occasion option')).toHaveCount(7);
- await page.locator('#design-options').evaluate(el=>el.open=true);
+ const designButton=page.locator('#open-card-design');
+ await designButton.press('Enter');
  await page.getByRole('radio',{name:'Bloom',exact:true}).check();
- await page.locator('#personalise').evaluate(el=>el.open=true);await page.locator('#palette').selectOption('rose');
+ await page.getByRole('button',{name:'Done',exact:true}).press('Enter');await expect(designButton).toBeFocused();
+ await page.getByRole('button',{name:'Next design'}).press('Enter');await expect(page.locator('#design-name')).not.toHaveText('Bloom');
+ await page.getByRole('button',{name:'Previous design'}).press('Enter');await expect(page.locator('#design-name')).toHaveText('Bloom');
+ await page.locator('#card-options > summary').click();await page.locator('#palette').selectOption('rose');
+ const headline=page.locator('[name=title]'),previousHeadline=await headline.inputValue();
+ await headline.fill('');
+ await page.locator('#card-options > summary').click();
+ await page.locator('#edit-fit').press('Enter');await expect(headline).toBeFocused();
+ await headline.fill(previousHeadline);await expect(page.locator('#download')).toBeEnabled();
  await page.locator('#occasion').selectOption('invitation');
- await expect(page.getByRole('radio',{name:'Bloom',exact:true})).toBeChecked();await expect(page.locator('#palette')).toHaveValue('rose');
+ await expect(page.locator('#design-name')).toHaveText('Bloom');await expect(page.locator('#palette')).toHaveValue('rose');
  await page.locator('#event-date').fill('2026-10-18');await page.locator('#event-time').fill('18:00');await page.locator('#event-venue').fill('Community Hall');
  await expect(page.locator('#card')).toHaveAttribute('aria-label',/18 October 2026 · 18:00 · Community Hall/);
- await page.locator('.card-extra summary').click();await page.locator('[name=details]').fill('Please arrive early');
+ await page.locator('[name=details]').fill('Please arrive early');
  await page.locator('#suggest').click();
  await expect(page.locator('[name=details]')).toHaveValue('Please arrive early');
  await expect(page.locator('#card')).toHaveAttribute('aria-label',/Community Hall · Please arrive early/);
@@ -121,16 +130,15 @@ test('mobile cards and condolences start with details and keep optional fields a
  for(const occasion of ['birthday','invitation','condolence','remembrance']){
   await page.goto(base+'/moment-studio?mode=cards&occasion='+occasion);
   await expect(page.locator('#occasion')).toBeInViewport();
-  await expect(page.locator('[name=name]')).toBeVisible();await expect(page.locator('#design-options')).not.toHaveAttribute('open','');
+  await expect(page.locator('[name=name]')).toBeVisible();await expect(page.locator('#card-design')).not.toHaveAttribute('open','');await expect(page.locator('#photo')).toBeHidden();
   expect(await page.locator('.workspace').evaluate(el=>[...el.children].map(child=>child.id))).toEqual(['editor','studio-preview']);
   expect(await page.evaluate(()=>document.querySelector('#editor').getBoundingClientRect().bottom<=document.querySelector('.preview-column').getBoundingClientRect().top)).toBe(true);
   await page.getByRole('link',{name:'Jump to preview'}).press('Enter');
   await expect(page.locator('#studio-preview')).toBeFocused();
   await expect(page.locator('#card')).toBeInViewport({ratio:1});
-  await page.locator('#card-wording').evaluate(el=>el.open=true);await expect(page.locator('#language option')).toHaveText(['English','Hindi / हिन्दी']);
-  await page.locator('.card-extra summary').click();
+  await page.locator('#card-options > summary').click();await expect(page.locator('#language option')).toHaveText(['English','Hindi / हिन्दी']);
   for(const field of ['title','message','name','from','details'])await expect(page.locator('[name='+field+']')).toBeVisible();
-  await expect(page.locator('#photo')).toBeHidden();await expect(page.locator('#personalise')).not.toHaveAttribute('open','');
+  await expect(page.locator('#photo')).toBeVisible();
   await expect(page.locator('#wording,#condolence-tools,#message-tone,#connection,#generate-message,.edit-shortcut')).toHaveCount(0);
   if(occasion==='remembrance'){await expect(page.locator('#remembrance-gathering')).not.toHaveAttribute('open','');for(const field of ['event-date','event-time','event-venue'])await expect(page.locator('#'+field)).toBeHidden();await page.locator('#remembrance-gathering summary').click();}
   const event=['invitation','remembrance'].includes(occasion);
@@ -143,7 +151,7 @@ test('mobile cards and condolences start with details and keep optional fields a
 test('language and occasion follow untouched starters while personal wording survives until confirmed replacement',async({page})=>{
  let automaticDialogs=0;page.on('dialog',()=>automaticDialogs++);
  await page.goto(base+'/moment-studio?mode=cards&occasion=birthday');
- await page.locator('#card-wording summary').click();await page.locator('.card-extra summary').click();
+ await page.locator('#card-options > summary').click();
  const english=await page.locator('[name=message]').inputValue();await page.locator('#language').selectOption('hi');
  await expect(page.locator('[name=message]')).toHaveValue(/\p{Script=Devanagari}/u);await page.locator('#language').selectOption('en');await expect(page.locator('[name=message]')).toHaveValue(english);
  await page.locator('[name=title]').fill('Our community celebration');await page.locator('[name=message]').fill('A message written for this family.');await page.locator('[name=name]').fill('Private recipient');await page.locator('[name=from]').fill('Private sender');await page.locator('[name=details]').fill('Bring your favourite memory');
@@ -181,9 +189,12 @@ test('all studio sections are discoverable on mobile with exactly one current se
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('editable bilingual condolences, all branded card designs and real PNG export, merged navigation and private copying',async({page})=>{
-const api=[],errors=[];page.on('request',r=>{if(r.url().includes('/api/')&&new URL(r.url()).pathname!=='/api/platform/visitors'&&!(r.method()==='GET'&&new URL(r.url()).pathname==='/api/auth/status'))api.push(r.url());});page.on('pageerror',e=>errors.push(e.message));await page.route('**/api/**',r=>r.abort());await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));await page.goto(base+'/moment-studio?mode=cards&occasion=condolence');await expect(page).toHaveTitle(/Moment Studio/);await expect(page.locator('#occasion')).toHaveValue('condolence');await page.locator('#design-options summary').click();await expect(page.getByRole('radio',{name:'Quiet remembrance',exact:true})).toBeChecked();await expect(page.locator('#palette')).toHaveValue('slate');
-await page.locator('#personalise').evaluate(el=>el.open=true);
-await page.locator('#card-wording summary').click();for(const language of ['en','hi']){await page.locator('#language').selectOption(language);await expect(page.locator('#download')).toBeEnabled();if(language==='hi')await expect(page.locator('[name=message]')).toHaveValue(/\p{Script=Devanagari}/u);}await page.locator('#message-help summary').click();await page.locator('#copy-message').click();await expect(page.locator('#message-copy')).toHaveValue(/Sushant Synapse/);await expect(page.locator('#message-copy')).toHaveValue(/Moment Studio/);await page.locator('[name=name]').fill('आदरणीय अनन्या');
+const api=[],errors=[];page.on('request',r=>{if(r.url().includes('/api/')&&new URL(r.url()).pathname!=='/api/platform/visitors'&&!(r.method()==='GET'&&new URL(r.url()).pathname==='/api/auth/status'))api.push(r.url());});page.on('pageerror',e=>errors.push(e.message));await page.route('**/api/**',r=>r.abort());await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));await page.goto(base+'/moment-studio?mode=cards&occasion=condolence');await expect(page).toHaveTitle(/Moment Studio/);await expect(page.locator('#occasion')).toHaveValue('condolence');await page.locator('#open-card-design').press('Enter');await expect(page.getByRole('radio',{name:'Quiet remembrance',exact:true})).toBeChecked();await page.keyboard.press('Escape');await expect(page.locator('#open-card-design')).toBeFocused();
+await page.locator('#card-options > summary').click();
+for(const language of ['en','hi']){await page.locator('#language').selectOption(language);await expect(page.locator('#download')).toBeEnabled();if(language==='hi')await expect(page.locator('[name=message]')).toHaveValue(/\p{Script=Devanagari}/u);}await page.locator('.export-options summary').click();await page.locator('#copy-message').click();await expect(page.locator('#message-copy')).toHaveValue(/Sushant Synapse/);await expect(page.locator('#message-copy')).toHaveValue(/Moment Studio/);await page.locator('[name=name]').fill('आदरणीय अनन्या');
+await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false}));
+const fallback=page.waitForEvent('download');await page.locator('#share').click();await fallback;
+await expect(page.locator('#status')).toContainText('Attach it in WhatsApp');await expect(page.locator('#message-copy-label')).toBeHidden();
 const branded=await page.evaluate(async()=>{const {render,occasions,designs,palettes}=await import('/moment-studio/card-renderer.mjs'),{brandReady}=await import('/moment-studio/branding.mjs');const result=[];for(const occasion of Object.keys(occasions))for(const design of Object.keys(designs))for(const format of ['square','story']){const c=document.createElement('canvas'),ctx=c.getContext('2d'),draw=ctx.drawImage.bind(ctx),fill=ctx.fillText.bind(ctx),logos=[],credits=[];ctx.drawImage=(image,...args)=>{if(image.src?.endsWith('/logo-adaptive-192.png'))logos.push(args);return draw(image,...args);};ctx.fillText=(text,...args)=>{if(text.includes('Sushant Synapse'))credits.push(text);return fill(text,...args);};const d={...occasions[occasion].hi,occasion,language:'hi',design,palette:'slate',format,name:'अनन्या',from:'आपके मित्र'};const r=render(c,d);result.push({occasion,design,format,fits:r.fits,logos:logos.length,credits:credits.length});}return {brandReady,result};});expect(branded.brandReady).toBe(true);for(const row of branded.result){expect(row.fits).toBe(true);expect(row.logos).toBe(1);expect(row.credits).toBe(1);}expect(branded.result).toHaveLength(90);
 for(const [format,height] of [['square',1080],['story',1920]]){await page.getByLabel('Card size').selectOption(format);const event=page.waitForEvent('download');await page.locator('#download').click();const download=await event,file='test-results/moment-condolence-'+format+'.png';await download.saveAs(file);const bytes=fs.readFileSync(file);expect(bytes.readUInt32BE(16)).toBe(1080);expect(bytes.readUInt32BE(20)).toBe(height);const match=await page.evaluate(async b64=>{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'})),c=document.createElement('canvas');c.width=bitmap.width;c.height=bitmap.height;c.getContext('2d').drawImage(bitmap,0,0);bitmap.close();const current=document.querySelector('#card'),y=c.height-104,a=current.getContext('2d').getImageData(60,y,960,64).data,b=c.getContext('2d').getImageData(60,y,960,64).data;return a.every((v,i)=>v===b[i]);},bytes.toString('base64'));expect(match).toBe(true);}
 await page.getByLabel('Card size').selectOption('square');await page.setViewportSize({width:390,height:844});await require('../../../tests/browser-theme.js').toggleTheme(page);await page.screenshot({path:'test-results/moment-condolence-mobile.png',fullPage:true});for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:950});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}await page.getByRole('link',{name:'Certificates & awards',exact:true}).click();await expect(page).toHaveURL(base+'/moment-studio');await expect(page.locator('[name=type] option')).toHaveCount(14);await page.getByRole('link',{name:'Condolences & remembrance',exact:true}).click();await expect(page.locator('#occasion')).toHaveValue('condolence');await page.reload();await expect(page.locator('[name=name]')).toHaveValue('');expect(errors).toEqual([]);expect(api).toEqual([]);
@@ -216,7 +227,7 @@ test('personal awards suggest a fun card and memorial gatherings keep separate e
  await page.goto(base+'/moment-studio?mode=cards&occasion=condolence');
  await page.locator('#remembrance-gathering summary').click();
  await page.locator('#event-name').fill('Prayer meeting');await page.locator('#event-venue').fill('Community Hall, Pune');await page.locator('#event-date').fill('2026-10-20');
- await page.locator('[name=name]').fill('Meera Sharma');await page.locator('.card-extra summary').click();await page.locator('[name=from]').fill('Sharma family');
+ await page.locator('[name=name]').fill('Meera Sharma');await page.locator('#card-options > summary').click();await page.locator('[name=from]').fill('Sharma family');
  await expect(page.locator('#card')).toHaveAttribute('aria-label',/Prayer meeting.*Community Hall, Pune.*Sharma family/);
  await expect(page.locator('#download')).toBeEnabled();
  await page.locator('#remembrance-gathering summary').click();await expect(page.locator('#card')).not.toHaveAttribute('aria-label',/Prayer meeting/);

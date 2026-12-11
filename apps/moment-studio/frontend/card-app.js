@@ -15,6 +15,7 @@ theme();
 const params=new URLSearchParams(location.search),initialOccasion=params.get('occasion');
 const memorial=['condolence','remembrance'].includes(initialOccasion);
 const allowed=Object.keys(occasions).filter(id=>memorial===['condolence','remembrance'].includes(id));
+const availableDesigns=Object.keys(designs).filter(id=>memorial?['quiet','elegant','bloom'].includes(id):id!=='quiet');
 for(const id of allowed)$('#occasion').add(new Option(occasions[id].name,id));
 for(const [id,value]of Object.entries(palettes))$('#palette').add(new Option(value.name,id));
 const presets={birthday:['confetti','peach'],congratulations:['elegant','sunshine'],anniversary:['bloom','rose'],festival:['bloom','sunshine'],thanks:['bloom','forest'],invitation:['elegant','lavender'],fun:['bold','ocean'],condolence:['quiet','slate'],remembrance:['quiet','slate']};
@@ -26,8 +27,8 @@ let remembranceGatheringOpen=false;
 function thumbnails(){
  const occasion=form.elements.occasion.value,selected=form.elements.design?.value;
  $('#designs').replaceChildren();
- for(const [id,name]of Object.entries(designs)){
-  if(memorial&&!['quiet','elegant','bloom'].includes(id)||!memorial&&id==='quiet')continue;
+ for(const id of availableDesigns){
+  const name=designs[id];
   const label=document.createElement('label');
   label.className='design-choice';
   const input=document.createElement('input');
@@ -70,7 +71,6 @@ function draw(){
   canvas.classList.toggle('story',data.format==='story');
   canvas.setAttribute('aria-label',data.title+(data.name?' for '+data.name:'')+'. '+data.message+'. '+[data.event,data.when,data.place,data.details].filter(Boolean).join('. ')+'. '+data.from+'.');
   $('#design-name').textContent=designs[data.design];
-  $('#preview-description').textContent=result.width+' × '+result.height+' pixels · '+designs[data.design]+' · '+palettes[data.palette].name;
   const field=Object.keys(fitFields).find(key=>data[key]&&result.overflow.some(text=>text===data[key]||(['name','from'].includes(key)&&text.endsWith(' '+data[key]))));
   $('#fit-status').textContent=!brandReady?'The platform logo could not load. Reload before exporting.':ready?'':field?'Shorten the '+fitFields[field]+' so it fits on the card.':'Some wording does not fit. Try shortening it or changing the card size.';
   if(brandReady&&!ready&&field){editFit.hidden=false;editFit.dataset.field=field;}
@@ -96,12 +96,11 @@ function syncOccasion(){
  $('#sender-label').textContent=invitation?'Host':'From';
  form.elements.from.placeholder=invitation?'Host name':'Your name';
  $('#event-fields').hidden=!invitation&&!memorial;
+ $('#invitation-fields').hidden=!invitation;
+ $(invitation?'#invitation-fields':'#optional-fields').append($('#title-field'),$('#sender-field'));
  $('#memorial-event-field').hidden=!memorial;
- $('#event-heading').textContent=id==='condolence'?'Add an event or prayer meeting':'Add a remembrance gathering';
- $('#invitation-events').hidden=!invitation;
- $('#event-heading').textContent=invitation?'Date, time & venue':$('#event-heading').textContent;
+ $('#event-heading').textContent=invitation?'Date, time & venue':id==='condolence'?'Add an event or prayer meeting':'Add a remembrance gathering';
  $('#remembrance-gathering').open=invitation||memorial&&remembranceGatheringOpen;
- if(invitation)$('#card-wording').open=true;
  const [design,palette]=presets[id];
  if(!customPalette)form.elements.palette.value=palette;
  thumbnails();
@@ -147,18 +146,19 @@ $('#suggest').onclick=()=>{
 };
 $('#copy-message').onclick=async()=>{
  const message=form.elements.message.value.trim();
- if(!message){$('#copy-status').textContent='Write a message first.';return;}
+ $('#message-copy-label').hidden=true;
+ if(!message){$('#status').textContent='Write a message first.';return;}
  const text=message+'\n\nCreated with Sushant Synapse · Moment Studio\n'+location.origin+'/moment-studio';
  try{
   if(navigator.clipboard){
    await navigator.clipboard.writeText(text);
-   $('#copy-status').textContent='Message copied with Moment Studio credit.';
+   $('#status').textContent='Message copied with Moment Studio credit.';
    return;
   }
  }catch{}
  $('#message-copy').value=text;$('#message-copy-label').hidden=false;
  $('#message-copy').focus();$('#message-copy').select();
- $('#copy-status').textContent='Copy your message below.';
+ $('#status').textContent='Copy your message below.';
 };
 $('#photo').onchange=async()=>{
  const file=$('#photo').files[0];
@@ -203,6 +203,7 @@ function blob(){
 }
 async function exportCard(share){
  if(!ready||pending||busy)return;
+ $('#message-copy-label').hidden=true;
  busy=true;controls();
  try{
   requireBrand();
@@ -230,7 +231,7 @@ drop.addEventListener('drop',event=>{
  event.preventDefault();drop.classList.remove('drag-active');
  const files=event.dataTransfer?.files;
  if(!files?.length)return;
- $('.photo-field').open=true;
+ $('#card-options').open=true;
  if(files.length!==1){$('#photo-status').textContent='Drop one photo at a time.';return;}
  const transfer=new DataTransfer();transfer.items.add(files[0]);$('#photo').files=transfer.files;
  $('#photo').dispatchEvent(new Event('change',{bubbles:true}));
@@ -240,7 +241,20 @@ form.elements.occasion.value=allowed.includes(initialOccasion)?initialOccasion:m
 if(['en','hi'].includes(language))form.elements.language.value=language;
 starterWording();syncOccasion();
 
-$('.studio-edit-link').addEventListener('click',()=>{const picker=$('#design-options');picker.open=true;picker.querySelector('summary').focus({preventScroll:true});});
+const designDialog=$('#card-design'),openDesign=$('#open-card-design');
+openDesign.onclick=()=>{
+ designDialog.showModal();
+ designDialog.querySelector('input:checked').focus();
+};
+$('#apply-card-design').onclick=()=>designDialog.close();
+designDialog.addEventListener('close',()=>openDesign.focus());
+for(const [id,offset] of [['previous-card-design',-1],['next-card-design',1]]){
+ $('#'+id).onclick=()=>{
+  const current=availableDesigns.indexOf(form.elements.design.value);
+  form.elements.design.value=availableDesigns[(current+offset+availableDesigns.length)%availableDesigns.length];
+  customDesign=true;dirty=true;draw();
+ };
+}
 
 const cardDialog=$('#card-dialog'),enlargedCard=$('#enlarged-card');
 $('#expand-card').onclick=()=>{

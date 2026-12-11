@@ -31,43 +31,56 @@
     <div class="workspace">
       <form id="editor" tabindex="-1" aria-label="Card editor">
         <section class="panel finish-panel">
-          <h2>Make it yours</h2>
+          <h2>Card details</h2>
           <label>Occasion<select aria-label="Occasion" name="occasion" id="occasion"></select></label>
           <label id="name-field"><span id="recipient-label">Recipient name</span> <small>optional</small><input name="name" maxlength="80" placeholder="e.g. Aarav"></label>
 
           <div class="message-heading"><label for="message" id="message-label">Your message</label><div class="message-actions"><button type="button" id="suggest" class="text-button">Use suggested wording</button></div></div>
-          <textarea name="message" id="message" rows="4" maxlength="600" aria-describedby="message-hint"></textarea>
-          <p id="message-hint" class="hint">Edit the starter message to make it your own.</p>
-          <a class="studio-preview-link" href="#studio-preview">Jump to preview</a>
+          <textarea name="message" id="message" rows="3" maxlength="600"></textarea>
           <p id="wording-status" role="status" aria-live="polite"></p>
-          <details id="card-wording"><summary>Headline &amp; language</summary><label>Card language<select name="language" id="language"><option value="en">English</option><option value="hi">Hindi / हिन्दी</option></select></label><label id="title-field"><span id="headline-label">Headline</span><input name="title" required maxlength="100"></label></details>
-          <details id="message-help"><summary>Copy message as text</summary><button type="button" id="copy-message">Copy message text</button><label id="message-copy-label" for="message-copy" hidden>Copy your message<textarea id="message-copy" readonly rows="5"></textarea></label><p id="copy-status" role="status" aria-live="polite"></p></details>
           <section id="event-fields" hidden>
-            <h3 id="invitation-events">Event details</h3>
+            <div id="invitation-fields" hidden><h3>Event details</h3></div>
             <details id="remembrance-gathering"><summary id="event-heading">Add a remembrance gathering</summary><label id="memorial-event-field">Event<input id="event-name" maxlength="80" placeholder="e.g. Prayer meeting or celebration of life"></label><div class="pair"><label>Date<input id="event-date" type="date"></label><label>Time<input id="event-time" type="time"></label></div><label>Place / venue<input id="event-venue" maxlength="100" placeholder="Where to meet"></label></details>
           </section>
-          <details class="card-extra"><summary>Add a sender or extra details</summary><label><span id="sender-label">From</span> <small>optional</small><input name="from" maxlength="80" placeholder="Your name"></label>
-          <label>Additional details <small>optional</small><textarea name="details" rows="2" maxlength="200" placeholder="Anything else you would like to include"></textarea></label></details>
         </section>
-        <section class="panel studio-design">
-          <h2>Design &amp; format</h2>
-          <details id="design-options"><summary>Change design <span id="design-name"></span></summary><fieldset><legend class="visually-hidden">Card design</legend><div id="designs" class="designs"></div></fieldset></details>
-          <details class="photo-field"><summary>Add a photo</summary>
-            <label>Photo <small>optional</small><input type="file" id="photo" accept="image/png,image/jpeg,image/webp" aria-describedby="photo-hint"></label>
-            <div class="photo-help"><p id="photo-hint" class="hint">PNG, JPEG or WebP · up to 5 MB. Centre crop.</p><button type="button" id="remove-photo" class="text-button" disabled>Remove photo</button></div>
-            <p id="photo-status" role="status" aria-live="polite"></p>
-          </details>
-          <details id="personalise"><summary>More options <span>Colour &amp; size</span></summary><div class="pair"><label>Colour palette<select aria-label="Colour palette" name="palette" id="palette"></select></label><label>Card size<select aria-label="Card size" name="format"><option value="square">Square post · 1080 × 1080</option><option value="story">Vertical status · 1080 × 1920</option></select></label></div></details>
-        </section>
-        <p class="privacy">Text and photos stay in this tab; refresh clears them. Free exports include Sushant Synapse branding.</p>
+        <a class="studio-preview-link" href="#studio-preview">Jump to preview</a>
+        <details id="card-options">
+          <summary>Card options</summary>
+          <div id="optional-fields">
+            <label id="title-field"><span id="headline-label">Headline</span><input name="title" required maxlength="100"></label>
+            <label id="sender-field"><span id="sender-label">From</span> <small>optional</small><input name="from" maxlength="80" placeholder="Your name"></label>
+          </div>
+          <label>Card language<select name="language" id="language"><option value="en">English</option><option value="hi">Hindi / हिन्दी</option></select></label>
+          <label>Additional details <small>optional</small><textarea name="details" rows="2" maxlength="200" placeholder="Anything else you would like to include"></textarea></label>
+          <div class="pair"><label>Colour palette<select name="palette" id="palette"></select></label><label>Card size<select name="format"><option value="square">Square post</option><option value="story">Vertical story / status</option></select></label></div>
+          <label>Photo <small>optional</small><input type="file" id="photo" accept="image/png,image/jpeg,image/webp" aria-describedby="photo-hint"></label>
+          <div class="photo-help"><p id="photo-hint" class="hint">PNG, JPEG or WebP · up to 5 MB. Centre crop.</p><button type="button" id="remove-photo" class="text-button" disabled>Remove photo</button></div>
+          <p id="photo-status" role="status" aria-live="polite"></p>
+          <p class="privacy">Text and photos stay in this tab. Refreshing clears them. <a href="/terms">Usage responsibilities</a></p>
+        </details>
+        <dialog id="card-design" aria-labelledby="card-design-title">
+          <div class="studio-design-inner">
+            <h2 id="card-design-title">Choose a design</h2>
+            <fieldset aria-labelledby="card-design-title"><div id="designs" class="designs"></div></fieldset>
+            <div class="studio-design-actions"><button type="button" id="apply-card-design" class="primary">Done</button></div>
+          </div>
+        </dialog>
       </form>
       <section class="preview-column" id="studio-preview" tabindex="-1" aria-labelledby="preview-title">
-        <div class="preview-heading"><h2 id="preview-title">Live preview</h2><button class="expand-card" type="button" id="expand-card" aria-haspopup="dialog">Enlarge artwork</button><a class="studio-edit-link" href="#design-options">Change design</a></div>
+        <div class="preview-heading"><h2 id="preview-title">Live preview</h2><button type="button" id="expand-card" aria-haspopup="dialog">Expand preview ↗</button></div>
         <div class="canvas-stage" id="photo-drop"><canvas id="card" width="1080" height="1080" role="img" aria-label="Card preview"></canvas></div>
-        <p id="preview-description" class="hint"></p>
+        <div class="studio-template-carousel">
+          <button type="button" id="previous-card-design" aria-label="Previous design">←</button>
+          <button type="button" id="open-card-design" class="studio-edit-link" aria-haspopup="dialog">Design: <strong id="design-name" data-language-preserve></strong></button>
+          <button type="button" id="next-card-design" aria-label="Next design">→</button>
+        </div>
         <p id="fit-status" role="status" aria-live="polite"></p><button type="button" id="edit-fit" hidden>Edit text</button>
-        <div class="studio-export-bar"><div class="actions"><button type="button" id="download" class="primary">Download card</button><button type="button" id="share">Share card</button></div><p id="status" role="status" aria-live="polite"></p></div>
-        <details class="sharing-help"><summary>Download &amp; sharing help</summary><p class="hint">Choose Square for posts or Vertical status in More options for WhatsApp Status and stories. If file sharing is unavailable, the image downloads for you to attach manually. Sharing opens your device’s destinations. Use photos and wording you have permission to share. <a href="/terms">Usage responsibilities</a>.</p></details>
+        <div class="studio-export-bar">
+          <button type="button" id="download" class="primary">Download card</button>
+          <details class="export-options"><summary>More actions</summary><div class="actions"><button type="button" id="share">Share card</button><button type="button" id="copy-message">Copy message</button></div></details>
+          <p id="status" role="status" aria-live="polite"></p>
+          <label id="message-copy-label" hidden>Copy your message<textarea id="message-copy" readonly rows="4"></textarea></label>
+        </div>
       </section>
     </div>
   </main>
