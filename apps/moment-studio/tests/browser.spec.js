@@ -102,7 +102,7 @@ test('simple cards preserve styling, validate photos and keep responsive exports
  await expect(page.locator('#photo-status')).toContainText('Choose a PNG');await expect(page.locator('#download')).toBeEnabled();
  for(const theme of ['light','dark']){await page.evaluate(value=>window.SynapseTheme.write(value),theme);for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:950});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}}
  await page.setViewportSize({width:1440,height:950});await page.screenshot({path:'test-results/moment-simple-desktop.png',fullPage:true});
- await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));await expect(page.locator('#card')).toBeInViewport();
+ await page.setViewportSize({width:390,height:844});await page.getByRole('link',{name:'Jump to preview'}).press('Enter');await expect(page.locator('#card')).toBeInViewport();
  await page.evaluate(()=>window.SynapseTheme.write('light'));await page.screenshot({path:'test-results/moment-simple-mobile.png',fullPage:true});expect(errors).toEqual([]);
 });
 test('cards disclosure markers stay inside the app and do not decorate the shared language menu',async({page})=>{
@@ -116,13 +116,17 @@ test('cards disclosure markers stay inside the app and do not decorate the share
 });
 test.beforeAll(async()=>{dir=fs.mkdtempSync(path.join(os.tmpdir(),'synapse-moment-studio-'));child=spawn(process.execPath,['server/index.js'],{env:{...process.env,DATABASE_PROVIDER:'sqlite',NODE_ENV:'test',PORT:'0',DATA_DIR:dir},stdio:['ignore','pipe','pipe']});await new Promise((resolve,reject)=>{let out='';const timer=setTimeout(()=>reject(Error('Startup timed out')),15000);child.stdout.on('data',chunk=>{out+=chunk;const match=out.match(/localhost:(\d+)/);if(match){base='http://127.0.0.1:'+match[1];clearTimeout(timer);resolve();}});child.once('error',reject);});});test.afterAll(async()=>{if(child?.exitCode===null)await new Promise(resolve=>{child.once('exit',resolve);child.kill();});if(dir)fs.rmSync(dir,{recursive:true,force:true});});
 
-test('mobile creation starts with artwork and keeps optional fields available',async({page})=>{
+test('mobile cards and condolences start with details and keep optional fields available',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  for(const occasion of ['birthday','invitation','condolence','remembrance']){
   await page.goto(base+'/moment-studio?mode=cards&occasion='+occasion);
-  await expect(page.locator('#card')).toBeInViewport();
+  await expect(page.locator('#occasion')).toBeInViewport();
   await expect(page.locator('[name=name]')).toBeVisible();await expect(page.locator('#design-options')).not.toHaveAttribute('open','');
-  expect(await page.evaluate(()=>document.querySelector('#editor').getBoundingClientRect().top>document.querySelector('.preview-column').getBoundingClientRect().top)).toBe(true);
+  expect(await page.locator('.workspace').evaluate(el=>[...el.children].map(child=>child.id))).toEqual(['editor','studio-preview']);
+  expect(await page.evaluate(()=>document.querySelector('#editor').getBoundingClientRect().bottom<=document.querySelector('.preview-column').getBoundingClientRect().top)).toBe(true);
+  await page.getByRole('link',{name:'Jump to preview'}).press('Enter');
+  await expect(page.locator('#studio-preview')).toBeFocused();
+  await expect(page.locator('#card')).toBeInViewport({ratio:1});
   await page.locator('#card-wording').evaluate(el=>el.open=true);await expect(page.locator('#language option')).toHaveText(['English','Hindi / हिन्दी']);
   await page.locator('.card-extra summary').click();
   for(const field of ['title','message','name','from','details'])await expect(page.locator('[name='+field+']')).toBeVisible();

@@ -29,14 +29,7 @@
     </nav>
     <section class="intro"><h1 id="studio-title">Make a card</h1></section>
     <div class="workspace">
-      <section class="preview-column" id="studio-preview" tabindex="-1" aria-labelledby="preview-title">
-        <div class="preview-heading"><h2 id="preview-title">Live preview</h2><button class="expand-card" type="button" id="expand-card" aria-haspopup="dialog">Enlarge artwork</button><a class="studio-edit-link" href="#design-options">Change design</a></div>
-        <div class="canvas-stage" id="photo-drop"><canvas id="card" width="1080" height="1080" role="img" aria-label="Card preview"></canvas></div>
-        <p id="preview-description" class="hint"></p>
-        <p id="fit-status" role="status" aria-live="polite"></p><button type="button" id="edit-fit" hidden>Edit text</button>
-        <div class="studio-export-bar"><div class="actions"><button type="button" id="download" class="primary">Download card</button><button type="button" id="share">Share card</button></div><p id="status" role="status" aria-live="polite"></p></div>
-        <details class="sharing-help"><summary>Download &amp; sharing help</summary><p class="hint">Choose Square for posts or Vertical status in More options for WhatsApp Status and stories. If file sharing is unavailable, the image downloads for you to attach manually. Sharing opens your device’s destinations. Use photos and wording you have permission to share. <a href="/terms">Usage responsibilities</a>.</p></details>
-      </section><form id="editor" tabindex="-1" aria-label="Card editor">
+      <form id="editor" tabindex="-1" aria-label="Card editor">
         <section class="panel finish-panel">
           <h2>Make it yours</h2>
           <label>Occasion<select aria-label="Occasion" name="occasion" id="occasion"></select></label>
@@ -45,6 +38,7 @@
           <div class="message-heading"><label for="message" id="message-label">Your message</label><div class="message-actions"><button type="button" id="suggest" class="text-button">Use suggested wording</button></div></div>
           <textarea name="message" id="message" rows="4" maxlength="600" aria-describedby="message-hint"></textarea>
           <p id="message-hint" class="hint">Edit the starter message to make it your own.</p>
+          <a class="studio-preview-link" href="#studio-preview">Jump to preview</a>
           <p id="wording-status" role="status" aria-live="polite"></p>
           <details id="card-wording"><summary>Headline &amp; language</summary><label>Card language<select name="language" id="language"><option value="en">English</option><option value="hi">Hindi / हिन्दी</option></select></label><label id="title-field"><span id="headline-label">Headline</span><input name="title" required maxlength="100"></label></details>
           <details id="message-help"><summary>Copy message as text</summary><button type="button" id="copy-message">Copy message text</button><label id="message-copy-label" for="message-copy" hidden>Copy your message<textarea id="message-copy" readonly rows="5"></textarea></label><p id="copy-status" role="status" aria-live="polite"></p></details>
@@ -67,7 +61,14 @@
         </section>
         <p class="privacy">Text and photos stay in this tab; refresh clears them. Free exports include Sushant Synapse branding.</p>
       </form>
-
+      <section class="preview-column" id="studio-preview" tabindex="-1" aria-labelledby="preview-title">
+        <div class="preview-heading"><h2 id="preview-title">Live preview</h2><button class="expand-card" type="button" id="expand-card" aria-haspopup="dialog">Enlarge artwork</button><a class="studio-edit-link" href="#design-options">Change design</a></div>
+        <div class="canvas-stage" id="photo-drop"><canvas id="card" width="1080" height="1080" role="img" aria-label="Card preview"></canvas></div>
+        <p id="preview-description" class="hint"></p>
+        <p id="fit-status" role="status" aria-live="polite"></p><button type="button" id="edit-fit" hidden>Edit text</button>
+        <div class="studio-export-bar"><div class="actions"><button type="button" id="download" class="primary">Download card</button><button type="button" id="share">Share card</button></div><p id="status" role="status" aria-live="polite"></p></div>
+        <details class="sharing-help"><summary>Download &amp; sharing help</summary><p class="hint">Choose Square for posts or Vertical status in More options for WhatsApp Status and stories. If file sharing is unavailable, the image downloads for you to attach manually. Sharing opens your device’s destinations. Use photos and wording you have permission to share. <a href="/terms">Usage responsibilities</a>.</p></details>
+      </section>
     </div>
   </main>
   <dialog id="card-dialog" aria-labelledby="card-dialog-title"><header><h2 id="card-dialog-title">Card preview</h2><form method="dialog"><button>Close</button></form></header><canvas id="enlarged-card" role="img"></canvas></dialog>

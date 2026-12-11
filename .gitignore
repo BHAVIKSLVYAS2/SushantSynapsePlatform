@@ -9,6 +9,7 @@ data/fund-overlap-cache/
 .npm-cache/
 test-results/
 playwright-report/
+.product-excellence/*/
 .playwright-cli/
 output/playwright/
 .env

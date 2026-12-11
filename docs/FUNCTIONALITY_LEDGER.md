@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Moment Studio aligns Cards and Condolences with Certificates. On phones, the editor comes first and Jump to preview focuses the full-width artboard below. Desktop uses the same editor and preview columns across the three sections. The selected tab and primary export action use the active Light, Dark or Deep Black theme palette. All 15 Moment Studio Chrome cases passed. Generated test runs under `.product-excellence/` remain available locally and are ignored by Git.
+
 Full platform release on 2026-12-11 IST. Cloudflare Worker `3b6237de-b4ff-41aa-bfe0-b8e8cfd57b71` is serving 100% of traffic with source tag `d0991e98`. Eight focused Chrome checks passed across the affected apps. All 16 committed runtime paths matched the production stage byte for byte, and Cloudflare reported zero updated assets. Production variables were preserved and no migrations ran. Rollback Worker `4dc878f3-b983-4a02-afb5-4f6a7330c3ec`. Deployment log is in `.publish/full-release-d0991e98/`.
 
 Production smoke verification returned HTTP 200 for Home, Bill Splitter, Ritual Assist, Moment Studio, JapSeva, Kiraya Saathi and Tournament Lite. All 12 sampled assets matched the build byte for byte.
