@@ -114,15 +114,16 @@ test('single inline home search stays usable across small screens, themes and em
  await search.fill('Take a Break');await page.locator('.public-app:not([hidden])').click();await expect(page).toHaveURL(base+'/take-a-break');await page.goto(base+'/signin');await expect(page.locator('#auth-form')).toBeVisible();await expect(page.locator('#app-finder-trigger')).toHaveCount(0);
 });
 async function expectWorkspaceDiscovery(page){
- await expect(page.locator('.workspace-card .compact-app-icon .home-sculpture use')).toHaveCount(5);
- await expect(page.locator('.workspace-card .compact-app-icon[aria-hidden=true]')).toHaveCount(5);
- for(const [name,destination]of [['DIGITAL SAMAJ','digital-samaj'],['Chambers','advocate'],['Tournament Lite','tournament-lite'],['BatchFee Lite','batchfee-lite']]){
+ await expect(page.locator('.workspace-card .compact-app-icon .home-sculpture use')).toHaveCount(2);
+ await expect(page.locator('.workspace-card .compact-app-icon[aria-hidden=true]')).toHaveCount(2);
+ await expect(page.locator('.workspace-card[data-app-id="digital-samaj"]')).toHaveCount(0);
+ for(const [name,destination]of [['Chambers','advocate'],['Pandit Booking','pandit-booking']]){
   await expect(page.getByRole('link',{name:'Sign in to '+name,exact:true})).toHaveAttribute('href','/signin?next='+destination);
  }
 }
 test('homepage ships real cards without JavaScript and ignores obsolete login query',async({browser,page})=>{
  const context=await require('../../../tests/browser-fixture.js').acknowledgedContext(browser,{javaScriptEnabled:false});
- try{const fallback=await context.newPage();const response=await fallback.goto(base);expect(response.headers()['cache-control']).toBe('no-store');await expect(fallback.locator('.public-app')).toHaveCount(14);await expect(fallback.getByRole('link',{name:'Picksy',exact:true})).toBeVisible();await expect(fallback.getByRole('link',{name:'Hisabio',exact:true})).toBeVisible();await expect(fallback.getByRole('link',{name:'Sign in to Tournament Lite',exact:true})).toBeVisible();await expectWorkspaceDiscovery(fallback);}finally{await context.close();}
+ try{const fallback=await context.newPage();const response=await fallback.goto(base);expect(response.headers()['cache-control']).toBe('no-store');await expect(fallback.locator('.public-app')).toHaveCount(14);await expect(fallback.getByRole('link',{name:'Picksy',exact:true})).toBeVisible();await expect(fallback.getByRole('link',{name:'Hisabio',exact:true})).toBeVisible();await expect(fallback.getByRole('link',{name:'Tournament Lite',exact:true})).toBeVisible();await expectWorkspaceDiscovery(fallback);}finally{await context.close();}
  await page.goto(base+'/?signin=1');await expectWorkspaceDiscovery(page);await expect(page.locator('.public-app')).toHaveCount(14);await expect(page.locator('#auth-form')).toHaveCount(0);await page.goto(base+'/signin');await expect(page).toHaveURL(base+'/signin');await expect(page.locator('#auth-form')).toBeVisible();
 });
 test('platform setup, favourites, app launch with shared sign-in, team access and responsive themes',async({page})=>{
