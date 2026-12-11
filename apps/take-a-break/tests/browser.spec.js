@@ -2,7 +2,9 @@ const {test,expect}=require('../../../tests/browser-fixture.js'),{spawn}=require
 
 test('compact options keep difficulty and restart off the board layout',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width:390,height:844});
  await page.goto(base+'/take-a-break?game=24&level=challenge');
+ await expect(page.locator('#combine')).toBeInViewport({ratio:1});
  await expect(page.locator('.platform-settings>summary')).toBeVisible();
  expect(await page.locator('.platform-settings>summary').evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');
  for(const width of [320,390,768,1440])for(const theme of ['light','dark','deep']){
@@ -85,10 +87,13 @@ test('one mobile entry opens all seven breaks and preserves in-tab progress and 
  await page.locator('#all-breaks').click();await page.getByRole('link',{name:/Picksy/}).click();await expect(page.locator('#spin')).toBeVisible();await page.getByRole('link',{name:'All breaks ↗',exact:true}).click();await expect(page.locator('.break-card')).toHaveCount(7);expect(api).toEqual([]);expect(errors).toEqual([]);
 });
 test('code clues support deduction, scratchpad, validation, hints, honest reveal and sharing',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
  const seed='2026-10-01',{codePuzzle}=await import('../frontend/engine.mjs'),puzzle=codePuzzle(seed),secret=puzzle.secret;
  await page.addInitScript(()=>{Object.defineProperty(navigator,'share',{value:undefined});Object.defineProperty(navigator,'clipboard',{value:undefined});});
  await page.goto(base+'/take-a-break?game=code&day='+seed+'&v=1&cv=2');
  await expect(page.locator('.code-clue')).toHaveCount(5);
+ await expect(page.locator('.code-clue').last()).toBeInViewport({ratio:1});
+ await expect(page.getByRole('button',{name:'Check code'})).toBeInViewport({ratio:1});
  for(let i=0;i<5;i++)await expect(page.locator('.code-clue-digits').nth(i)).toHaveText(puzzle.clues[i].guess);
  await page.getByText('How to read a clue',{exact:true}).click();await expect(page.locator('.code-example')).toContainText('Example only');
  await expect(page.locator('.code-scratchpad')).not.toHaveAttribute('open','');await page.locator('.code-scratchpad summary').click();await page.getByRole('button',{name:'Digit 0: unmarked',exact:true}).click();await expect(page.getByRole('button',{name:'Digit 0: ruled out',exact:true})).toBeVisible();
@@ -143,7 +148,11 @@ test('Lights Out supports hints, keyboard, undo, stable reset and three solvable
 });
 
 test('Face-Off validates, keeps safe custom choices, handles byes and undoes the final pick',async({page})=>{
- await page.goto(base+'/take-a-break?game=face');await page.getByLabel('Choices, one per line').fill('A\na');await page.getByRole('button',{name:'Start Face-Off'}).click();await expect(page.locator('.face-error')).toContainText('different name');await page.getByLabel('Choices, one per line').fill('<img src=x>\nहिन्दी\nOption C\nOption D\nOption E');await page.getByLabel('Face-Off title').fill('My safe choices');await page.getByRole('button',{name:'Start Face-Off'}).click();for(let i=0;i<4;i++)await page.locator('.face-pair button').first().click();await expect(page.locator('[data-pane=face] .result-card')).toContainText('4 comparisons');await expect(page.locator('[data-pane=face] .break-win-badge')).toHaveText('Your favourite is crowned!');await expect(page.locator('.face-layout img')).toHaveCount(0);await page.getByRole('button',{name:'Undo last choice'}).click();await expect(page.locator('.face-pair button')).toHaveCount(2);await expect(page.locator('[data-pane=face] .result-card')).toBeHidden();
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(base+'/take-a-break?game=face');
+ await page.getByRole('button',{name:'Edit choices'}).press('Enter');
+ await expect(page.getByLabel('Choices, one per line')).toBeFocused();
+ await page.getByLabel('Choices, one per line').fill('A\na');await page.getByRole('button',{name:'Start Face-Off'}).click();await expect(page.locator('.face-error')).toContainText('different name');await page.getByLabel('Choices, one per line').fill('<img src=x>\nहिन्दी\nOption C\nOption D\nOption E');await page.getByLabel('Face-Off title').fill('My safe choices');await page.getByRole('button',{name:'Start Face-Off'}).click();for(let i=0;i<4;i++)await page.locator('.face-pair button').first().click();await expect(page.locator('[data-pane=face] .result-card')).toContainText('4 comparisons');await expect(page.locator('[data-pane=face] .break-win-badge')).toHaveText('Your favourite is crowned!');await expect(page.locator('.face-layout img')).toHaveCount(0);await page.getByRole('button',{name:'Undo last choice'}).click();await expect(page.locator('.face-pair button')).toHaveCount(2);await expect(page.locator('[data-pane=face] .result-card')).toBeHidden();
 });
 test('hub and every game fit small phones, desktop themes and keyboard focus',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));for(const [width,height,theme] of [[320,568,'light'],[390,844,'dark'],[1440,900,'light']]){await page.setViewportSize({width,height});await page.goto(base+'/take-a-break');await setTheme(page,theme);await page.screenshot({path:`test-results/break-hub-${width}.png`,fullPage:true});for(const id of ['24','code','memory','lights','face']){await page.locator(`[data-game="${id}"]`).click();await expect(page.locator('#play-title')).toBeFocused();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`test-results/break-${id}-${width}.png`});await page.locator('#all-breaks').click();await expect(page.locator(`[data-game="${id}"]`)).toBeFocused();}}await page.goto(base+'/take-a-break?game=code&day=2026-02-30&v=9');await expect(page.locator('.quiet-note').first()).toContainText('unavailable');expect(errors).toEqual([]);
