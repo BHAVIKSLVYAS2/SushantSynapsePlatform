@@ -14,7 +14,9 @@ const eligiblePage=(pathname,cookie='')=>{
 function renderPage(html,nonce){
  if(!/^[a-zA-Z0-9-]{32,64}$/.test(nonce))throw Error('Invalid response nonce');
  const code=`<meta name="google-adsense-account" content="${publisher}"><script data-synapse-ad-loader>(()=>{const nonce=document.currentScript.nonce;const load=()=>{const script=document.createElement('script');script.async=true;script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisher}';script.crossOrigin='anonymous';script.nonce=nonce;document.head.append(script);};const ready=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:1000});else setTimeout(load,0);}));if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();})();</script>`;
- return html.replace('</head>',code+'</head>').replace(/<script\b/g,`<script nonce="${nonce}"`);
+ return html.replace('</head>',code+'</head>')
+  .replace(/<script\b/g,`<script nonce="${nonce}"`)
+  .replace(/<link\b(?=[^>]*\srel="modulepreload")/g,`<link nonce="${nonce}"`);
 }
 function pagePolicy(nonce){
  return `default-src 'self'; script-src 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' https: http:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' https:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`;

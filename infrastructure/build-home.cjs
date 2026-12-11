@@ -7,7 +7,8 @@ function buildHome(){
  require('./build-language.cjs').buildLanguage();
  require('../apps/rashifal-kundli/build.cjs').build();
  require('./build-catalogue.cjs').buildCatalogue();
- const files=['apps/portal/frontend/platform.css','packages/ui/platform-header.css','packages/ui/legal-footer.css','packages/ui/whatsapp.css','packages/ui/premium.bundle.css','apps/portal/frontend/home.css','apps/rashifal-kundli/frontend/location-control.css','packages/ui/platform-shell.css'];
+ // The HTML renderer supplies the legal footer stylesheet after the bundle.
+ const files=['apps/portal/frontend/platform.css','packages/ui/platform-header.css','packages/ui/premium.bundle.css','apps/portal/frontend/home.css','apps/rashifal-kundli/frontend/location-control.css','packages/ui/platform-shell.css'];
  const source=files.map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n');
  const css=require('./home-css.cjs').homeCss(source);
  const {code}=transformSync(css,{loader:'css',minify:true,target:'chrome114',legalComments:'inline'});

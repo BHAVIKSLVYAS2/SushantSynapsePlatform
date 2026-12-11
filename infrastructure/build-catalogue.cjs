@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const catalogue=require('../packages/app-registry');
 function catalogueArtwork(){
  return fs.readFileSync(path.join(__dirname,'../apps/portal/frontend/home-art.svg'),'utf8')
-  .replace('<svg xmlns="http://www.w3.org/2000/svg">','<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden;pointer-events:none">')
+  .replace('<svg xmlns="http://www.w3.org/2000/svg">','<svg xmlns="http://www.w3.org/2000/svg" class="platform-artwork" width="0" height="0" aria-hidden="true" focusable="false">')
   .replace(/id="([^"]+)"/g,'id="home-art-$1"').replace(/url\(#([^)]+)\)/g,'url(#home-art-$1)');
 }
 function navigationBundle(){

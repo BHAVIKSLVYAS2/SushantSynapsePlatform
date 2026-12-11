@@ -1,5 +1,24 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {betaHtml,whatsapp}=require('../packages/ui/beta-html.cjs');
+const {renderPage,pagePolicy}=require('../packages/ui/adsense.cjs');
+
+test('free apps reuse compact platform branding and keep their own icons',()=>{
+ const page=(app,icon)=>betaHtml('<head>'+icon+'</head><body data-ui-app="'+app+'"></body>');
+ const compact=page('qr-maker','<link rel="icon" href="/logo-adaptive-192.png">');
+ assert.match(compact,/<body data-compact-platform-logo data-ui-app="qr-maker">/);
+ assert.match(compact,/rel="icon" type="image\/webp" sizes="128x128" href="\/logo-adaptive-128\.webp"/);
+ assert.equal(betaHtml(compact),compact);
+ assert.match(page('rashifal-kundli','<link rel="icon" href="/ritvayam-logo.svg">'),/rel="icon" href="\/ritvayam-logo\.svg"/);
+ assert.doesNotMatch(page('advocate',''),/data-compact-platform-logo/);
+});
+
+test('anonymous pages authorize module preloads with the response nonce',()=>{
+ const nonce='9ed51a2d-8c8f-4db2-9991-d7ab172cbafb';
+ const html=renderPage('<head><link rel="modulepreload" href="/child.mjs"><link rel="stylesheet" href="/style.css"></head>',nonce);
+ assert.ok(html.includes('<link nonce="'+nonce+'" rel="modulepreload" href="/child.mjs">'));
+ assert.ok(html.includes('<link rel="stylesheet" href="/style.css">'));
+ assert.ok(pagePolicy(nonce).includes("'nonce-"+nonce+"' 'unsafe-inline' 'unsafe-eval' 'strict-dynamic'"));
+});
 test('beta markup is idempotent, readable without JS and preserves app scripts',()=>{
  const html=betaHtml('<html><head><link rel="icon" href="/logo-adaptive-192.png"></head><body><main>App</main><script src="/app.js"></script><footer class="synapse-legal-footer">Legal</footer></body></html>');
  assert.equal(betaHtml(html),html);assert.equal((html.match(/data-synapse-beta/g)||[]).length,1);

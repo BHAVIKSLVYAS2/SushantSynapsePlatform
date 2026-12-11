@@ -28,7 +28,8 @@ test('branded hub, optional sound, slow final ticks and motion cancellation keep
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{const Original=window.AudioContext;if(Original)window.AudioContext=class extends Original{constructor(...args){super(...args);window.audioCreated=(window.audioCreated||0)+1;}};});
  await page.goto(base+'/picksy');
- await expect(page.locator('.hub img')).toHaveAttribute('src','/logo-adaptive-192.png');
+ await expect(page.locator('.hub img')).toHaveAttribute('src','/logo-adaptive-128.webp');
+ await expect(page.locator('.hub img')).toHaveJSProperty('naturalWidth',128);
  expect(await page.locator('.hub img').evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
  expect(await page.evaluate(()=>window.audioCreated||0)).toBe(0);
  await expect(page.getByRole('button',{name:'Tick sound: off'})).toHaveAttribute('aria-pressed','false');

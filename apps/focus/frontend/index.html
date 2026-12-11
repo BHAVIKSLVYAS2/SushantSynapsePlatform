@@ -7,20 +7,15 @@
   <meta name="description" content="Make room for your most important work with a personal priority board and an adjustable focus timer.">
   <link rel="icon" href="/logo-adaptive-192.png">
   <link rel="stylesheet" href="/focus/style.css?v=20261016-wins">
-  <link rel="stylesheet" href="/shared/platform-header.css?v=20261001-toggle">
-  <link rel="stylesheet" href="/shared/legal-footer.css?v=20261010-language">
-  <link rel="stylesheet" href="/shared/whatsapp.css?v=20261010-contact-direct">
-  <link rel="stylesheet" href="/shared/premium.css?v=20261018-refined">
-  <link rel="stylesheet" href="/shared/platform-shell.css?v=20261018-refined">
-  <script src="/shared/platform-shell.js?v=20261016-wins" defer></script>
+  <!-- synapse:public-tool-assets -->
+  <link rel="modulepreload" href="/focus/focus-timer.mjs">
+  <link rel="modulepreload" href="/focus/task-model.mjs">
+  <link rel="modulepreload" href="/focus/backups.mjs?v=20261016-wins">
+  <link rel="modulepreload" href="/shared/presentation.mjs?v=20261016-tools">
 <link rel="stylesheet" href="/shared/presentation.css?v=20261016-tools"><link rel="canonical" href="https://apps.sushantsynapse.com/focus"></head>
 <body data-ui-app="focus" class="platform-shell-pending">
   <a class="skip" href="#main">Skip to focus</a>
-  <header class="platform-app-toolbar platform-toolbar-empty synapse-header">
-    <a class="brand" href="/" aria-label="Sushant Synapse home"><img src="/logo-adaptive-192.png" width="42" height="42" alt=""><span>Sushant Synapse<small>PLATFORM</small></span></a>
-    <div class="header-actions"><a class="all-apps" href="/">All apps &nearr;</a><button type="button" id="theme" data-theme-toggle aria-label="Dark mode"></button></div>
-  </header>
-  <nav class="synapse-help-nav" aria-label="Support and contact"><a href="/support">Support us</a><a href="/showcase">Watch demos</a><a href="/contact">Contact</a><a href="https://wa.me/917874166009?text=Hello%2C%20I%20would%20like%20to%20contact%20Sushant%20Synapse." target="_blank" rel="noopener noreferrer">WhatsApp &nearr;</a></nav>
+  <!-- synapse:public-tool-header with-home-link -->
 
   <main id="main">
     <section class="intro">

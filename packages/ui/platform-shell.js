@@ -13,8 +13,9 @@
  if(!document.getElementById('home-art-documents'))document.body.insertAdjacentHTML('afterbegin',appArtwork);
  const names={'/':'Apps','/signin':'Sign in','/support':'Support','/showcase':'Demos','/contact':'Contact','/privacy':'Privacy','/terms':'Usage terms','/legal':'Legal information','/legal/third-party-notices':'Third-party notices'};
  names['/feedback']='Feedback';
+ const logo=document.body.hasAttribute('data-compact-platform-logo')?'/logo-adaptive-128.webp':'/logo-adaptive-192.png';
  const header=document.createElement('header');header.className='platform-shell';header.setAttribute('aria-label','Sushant Synapse platform');
- header.innerHTML=`<a class="platform-shell-brand" href="/" aria-label="Sushant Synapse home"><img src="/logo-adaptive-192.png" width="32" height="32" alt=""><span translate="no">Curio<small>by Sushant Synapse</small></span></a><span class="platform-shell-divider" aria-hidden="true"></span><button class="platform-switch" type="button" aria-haspopup="dialog" aria-controls="platform-switcher">${current?appIcon(current):''}<span>${current?.name||names[path]||'All apps'}</span><svg class="platform-switch-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="platform-shell-actions"><details class="platform-settings"><summary aria-label="Settings" title="Settings">&#9881;</summary><div class="platform-settings-panel"><div class="settings-theme"><span>Theme</span>${window.SynapseTheme?.control()||''}</div></div></details><a class="platform-account" href="/signin?section=profile" aria-label="Sign in">Sign in</a></div>`;
+ header.innerHTML=`<a class="platform-shell-brand" href="/" aria-label="Sushant Synapse home"><img src="${logo}" width="32" height="32" alt=""><span translate="no">Curio<small>by Sushant Synapse</small></span></a><span class="platform-shell-divider" aria-hidden="true"></span><button class="platform-switch" type="button" aria-haspopup="dialog" aria-controls="platform-switcher">${current?appIcon(current):''}<span>${current?.name||names[path]||'All apps'}</span><svg class="platform-switch-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="platform-shell-actions"><details class="platform-settings"><summary aria-label="Settings" title="Settings">&#9881;</summary><div class="platform-settings-panel"><div class="settings-theme"><span>Theme</span>${window.SynapseTheme?.control()||''}</div></div></details><a class="platform-account" href="/signin?section=profile" aria-label="Sign in">Sign in</a></div>`;
  const settings=header.querySelector('.platform-settings');
  document.addEventListener('click',event=>{
   if(!settings.contains(event.target)&&!event.target.closest('.synapse-theme-picker'))settings.open=false;
@@ -74,7 +75,7 @@
  // Native navigation stays immediate; this is an indeterminate visual cue only.
  const loader=document.createElement('div');loader.className='platform-transition';loader.hidden=true;
  loader.setAttribute('role','status');loader.setAttribute('aria-live','polite');
- loader.innerHTML='<div class="platform-transition-card"><img src="/logo-adaptive-192.png" width="64" height="64" alt=""><strong>Sushant Synapse</strong><span>Opening app…</span><div class="platform-transition-track" aria-hidden="true"><i></i></div></div>';
+ loader.innerHTML=`<div class="platform-transition-card"><img src="${logo}" width="64" height="64" alt=""><strong>Sushant Synapse</strong><span>Opening app…</span><div class="platform-transition-track" aria-hidden="true"><i></i></div></div>`;
  document.body.append(loader);
  let loaderTimeout;
  const clearLoader=()=>{clearTimeout(loaderTimeout);loader.hidden=true;};
@@ -136,7 +137,7 @@
   switcherLink('/take-a-break?game=24','Make 24','Daily number puzzle',appIcon({art:'pause'}))+
   switcherLink('/picksy','Let chance choose','Spin the Picksy',appIcon({art:'wheel'}),'platform-switcher-feature')+
   '<p class="platform-switcher-group">All apps</p>'+
-  switcherLink('/','All apps','Home and your collection','<img class="platform-app-icon" src="/logo-adaptive-192.png" width="28" height="28" alt="" loading="lazy">','platform-switcher-home')+
+  switcherLink('/','All apps','Home and your collection',`<img class="platform-app-icon" src="${logo}" width="28" height="28" alt="" loading="lazy">`,'platform-switcher-home')+
   entries.map(app=>switcherLink(app.path,app.name,(app.public?'Public tool':'Private workspace')+(current===app?' · Current app':''),appIcon(app,true),'',current===app)).join('')+
   switcherLink('/feedback','Feedback &amp; ideas','Suggest, vote and help improve the platform',appIcon({art:'documents'}))+'</nav><p class="platform-switcher-empty" hidden>No apps match your search.</p><p class="platform-switcher-note">Private workspaces require sign-in and assigned access.</p>';
  document.body.append(modal);
