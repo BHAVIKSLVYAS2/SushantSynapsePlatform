@@ -172,6 +172,7 @@ const staticAssets={
  '/moment-studio/branding.mjs':'apps/moment-studio/frontend/branding.mjs',
  '/moment-studio/messages.mjs':'apps/moment-studio/frontend/messages.mjs',
  '/moment-studio/cards.css':'apps/moment-studio/frontend/cards.css',
+ '/moment-studio/certificate-hero.jpg':'apps/moment-studio/frontend/certificate-hero.jpg',
  '/moment-studio/certificate-app.js':'apps/moment-studio/frontend/certificate-app.js',
  '/moment-studio/batch.mjs':'apps/moment-studio/frontend/batch.mjs',
  '/moment-studio/certificate-renderer.mjs':'apps/moment-studio/frontend/certificate-renderer.mjs',

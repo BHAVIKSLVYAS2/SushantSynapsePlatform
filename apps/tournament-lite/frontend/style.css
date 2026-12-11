@@ -49,6 +49,31 @@ body[data-ui-app=tournament-lite]:has(.match-workspace) .local-notice{display:no
 .match-toolbar{margin-bottom:12px}
 .match-toolbar h2{margin:0}
 .match-toolbar select{min-height:44px}
+
+/* Status cards on the home screen double as list filters. */
+#app:not(.match-workspace){
+ --home-violet:#6945ad;
+ --home-filter-edge:color-mix(in srgb,var(--home-violet) 40%,var(--line));
+}
+#app:not(.match-workspace) .hero{
+ position:relative;padding:14px 12px;border-radius:16px;
+ background:radial-gradient(ellipse at 93% 48%,color-mix(in srgb,var(--home-violet) 32%,transparent),transparent 64%);
+}
+#app:not(.match-workspace) .excel-setup,#app .home-stats .stat{
+ border-color:var(--home-filter-edge)!important;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--home-violet) 17%,var(--surface)),var(--surface))!important;
+}
+#app .home-stats .stat{text-align:start;min-height:64px}
+.home-stats .stat[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.home-tournaments [hidden],#home-filter-empty[hidden]{display:none!important}
+@media(max-width:650px){
+ .home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app:not(.match-workspace) .hero-art{
+  display:block;position:absolute;inset:8px 10px auto auto;
+  padding:0;background:none;font-size:32px;pointer-events:none;
+ }
+ #app:not(.match-workspace) .hero h1{padding-inline-end:44px}
+}
 @media(max-width:650px){
  .match-toolbar{gap:6px 12px}
  .match-toolbar label{flex:1 1 11rem;max-width:16rem}

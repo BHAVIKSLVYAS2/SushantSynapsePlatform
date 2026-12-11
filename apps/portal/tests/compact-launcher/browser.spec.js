@@ -3,6 +3,26 @@ const {startPreview}=require('../../../../tests/organisation-preview-fixture.cjs
 let fixture,base;
 test.beforeAll(async()=>{if(process.env.PORTAL_LIVE_ORIGIN)base=process.env.PORTAL_LIVE_ORIGIN;else{fixture=await startPreview({enabled:false});base=fixture.base;}});
 test.afterAll(async()=>{await fixture?.stop();});
+test('Ask Nishi keeps chat, result links and send controls readable in black mode',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:850});await page.goto(base+'/');
+ await page.evaluate(()=>SynapseTheme.write('deep',true));
+ const trigger=page.locator('.ask-sushant-trigger'),dialog=page.locator('#ask-sushant-dialog');
+ await trigger.click();const input=dialog.locator('#ask-sushant-question');await input.fill('track rent');await input.press('Enter');
+ await expect(dialog.locator('.ask-sushant-results')).toContainText('Kiraya Saathi');
+ const ratios=await dialog.evaluate(root=>{
+  const luminance=value=>{
+   const rgb=value.match(/\d+(?:\.\d+)?/g).slice(0,3).map(n=>Number(n)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+   return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+  };
+  return [['h2',root],['.nishi-user-message',null],['.ask-sushant-results a',null],['[type=submit]',null]].map(([selector,surface])=>{
+   const item=root.querySelector(selector),ink=luminance(getComputedStyle(item).color),background=luminance(getComputedStyle(surface||item).backgroundColor);
+   return {selector,ratio:(Math.max(ink,background)+.05)/(Math.min(ink,background)+.05)};
+  });
+ });
+ for(const {selector,ratio} of ratios)expect(ratio,selector).toBeGreaterThanOrEqual(4.5);
+ await page.screenshot({path:testInfo.outputPath('ask-nishi-black.png')});
+ await page.keyboard.press('Escape');await expect(trigger).toBeFocused();
+});
 test('Nishi prepares three reviewed app handoffs without automatic business writes or calculations',async({page})=>{
  test.setTimeout(150000);const expect=require('@playwright/test').expect.configure({timeout:30000});await page.setViewportSize({width:390,height:850});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const ask=async message=>{await page.goto(base+'/');await page.locator('.ask-sushant-trigger').click();await page.locator('#ask-sushant-question').fill(message);await page.locator('.ask-sushant-form').evaluate(f=>f.requestSubmit());};

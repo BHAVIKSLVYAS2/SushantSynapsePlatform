@@ -54,6 +54,38 @@ test('Bill Splitter settles per-person expenses, copies results and clears inval
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));await page.goto(base+'/bill-splitter');await page.locator('#example').click();await expect(page.locator('#result')).toContainText('Meera pays Aarav \u20b9200.00');await page.locator('#copy').click();await expect(page.locator('#copy-text')).toHaveValue(/Neel pays Aarav/);await page.locator('[data-amount]').first().fill('invalid');await expect(page.locator('#copy')).toBeDisabled();await expect(page.locator('#settlement-cards')).toBeEmpty();await expect(page.locator('#status')).toContainText('amount');
 });
 
+test('Bill Splitter overview uses the calculated shares and clears when input is invalid',async({page},testInfo)=>{
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(base+'/bill-splitter');
+ const calculateButton=page.getByRole('button',{name:'Calculate & Split',exact:true});
+ await expect(calculateButton).toBeInViewport({ratio:1});
+ await calculateButton.press('Enter');
+ await expect(page.locator('#status')).toContainText('Add names and an expense');
+ await page.locator('#example').click();
+ await expect(calculateButton).toBeInViewport({ratio:1});
+ const values=page.locator('.bill-overview dd');
+ await expect(values).toHaveText(['₹1,500.00','3','₹500.00']);
+ await expect(page.locator('.person-paid')).toHaveText(['Total: ₹1,200.00','Total: ₹300.00','Total: ₹0.00']);
+ await calculateButton.press('Enter');await expect(page.locator('#settlement')).toBeFocused();
+ const expense=page.locator('.expense-row').first();
+ await expense.locator('.sharing summary').click();
+ await expense.locator('input[type=checkbox]').last().uncheck();
+ await expect(values).toHaveText(['₹1,500.00','3','Varies']);
+ await expense.locator('.sharing summary').click();
+ for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});await page.evaluate(theme=>{SynapseTheme.write(theme);scrollTo(0,0);},theme);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${theme} ${width}`).toBe(true);
+  await expect(calculateButton).toBeInViewport({ratio:1});
+  if(width===390||width===1440){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:testInfo.outputPath(`${theme}-${width}.png`)});}
+ }
+ await expense.locator('[data-amount]').fill('invalid');
+ await expect(values).toHaveText(['—','3','—']);
+ await expect(calculateButton).toBeVisible();
+ await expect(page.locator('.person-paid:visible')).toHaveCount(0);
+ expect(errors).toEqual([]);
+});
+
 test('new tools are discoverable without JavaScript and stay responsive in both themes',async({page})=>{
  const home=await page.request.get(base+'/');const html=await home.text();for(const id of ['qr-maker','photo-resize','bill-splitter'])expect(html).toContain('href="/'+id+'"');
  for(const id of ['qr-maker','photo-resize','bill-splitter']){const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/'+id);for(const theme of ['light','dark'])for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});await page.evaluate(t=>SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}expect(errors).toEqual([]);await page.setViewportSize({width:390,height:844});await page.screenshot({path:'.publish/'+id+'-mobile.png',fullPage:true});}

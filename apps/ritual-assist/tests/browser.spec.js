@@ -26,6 +26,28 @@ test('Vrat selection shares the visible dates and clears stale results',async({p
  await page.getByRole('button',{name:'Month view',exact:true}).click();await expect(page.locator('.observance-day')).toHaveCount(31);await expect(page.locator('.observance-event')).toHaveCount(0);await page.locator('.observance-day a').first().click();await expect(page.locator('.observance-day-details')).toBeVisible();await page.locator('#observance-location-query').fill('Mumbai');await expect(page.locator('.ritual-result-share')).toHaveCount(0);
 });
 
+test('calendar forms fit both views and bulk Vrat selection keeps keyboard focus',async({page},testInfo)=>{
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto(base+'/ritual-assist/calendar');
+ for(const view of ['dates','remembrance']){
+  if(view==='remembrance')await page.locator('#view-remembrance').click();
+  for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+   await page.setViewportSize({width,height:900});
+   await page.evaluate(theme=>window.SynapseTheme.write(theme),theme);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${view} ${theme} ${width}`).toBe(true);
+   if(width===390||width===1440)await page.screenshot({path:testInfo.outputPath(`${view}-${theme}-${width}.png`)});
+  }
+ }
+ await page.locator('#view-dates').click();
+ await page.locator('#observance-vrats>summary').press('Enter');
+ for(const [name,include] of [['Clear selection',false],['Select all',true]]){
+  const action=page.getByRole('button',{name,exact:true});
+  await action.press('Enter');await expect(action).toBeFocused();
+  for(const checkbox of await page.locator('[data-observance-filter]').all())await expect(checkbox).toBeChecked({checked:include});
+ }
+ expect(errors).toEqual([]);
+});
+
 test('uncertain Vrat dates remain labelled in the shared image',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-05-01T00:00:00Z'));await page.goto(base+'/ritual-assist/calendar');await selectObservanceCity(page);await page.locator('#observance-month').fill('2026-05');await page.locator('#observance-calculate').click();await expect(page.locator('.observance-event').filter({hasText:'Padmini'})).toContainText('Confirm date');await expect(page.locator('.observance-share-canvas')).toHaveAttribute('aria-label',/Confirmation required/);await expect(page.locator('.ritual-result-share>button')).toBeEnabled();
 });
@@ -125,7 +147,9 @@ test('dense guide keeps the first material in view, exposes useful notes and use
 
 test('dense calendars group dates, expose admitted timings and keep editable summaries small',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-11-05T06:00:00Z'));await page.goto(base+'/ritual-assist/calendar?view=remembrance');await page.setViewportSize({width:1440,height:1000});
- const formWidth=await page.locator('#calendar-form').evaluate(el=>el.getBoundingClientRect().width),layoutWidth=await page.locator('.calendar-layout').evaluate(el=>el.getBoundingClientRect().width);expect(formWidth).toBeGreaterThan(layoutWidth*.95);
+ const formBox=await page.locator('#calendar-form').boundingBox(),resultBox=await page.locator('.calendar-layout .calendar-results').boundingBox();
+ expect(formBox.x+formBox.width).toBeLessThan(resultBox.x);
+ expect(resultBox.y).toBeLessThan(formBox.y+formBox.height);
  await fillDeath(page,'date','2025-10-01');await fillDeath(page,'time','12:00');await selectCalendarCity(page);await page.locator('#calculate').click();await expect(page.locator('.remembrance-tabs')).toBeVisible({timeout:30000});expect(await page.locator('#calendar-form').evaluate(el=>el.getBoundingClientRect().height)).toBeLessThan(200);await page.locator('.input-details>summary').click();await expect(page.locator('#clear-remembrance-inputs')).toBeVisible();await page.locator('.input-details>summary').click();
  await page.goto(base+'/ritual-assist/calendar');await selectObservanceCity(page);await page.locator('#observance-month').fill('2026-11');await page.locator('#observance-calculate').click();await expect(page.locator('.observance-event').first()).toBeVisible();const unique=await page.locator('.observance-event').evaluateAll(rows=>new Set(rows.map(e=>e.dataset.date)).size);await expect(page.locator('.observance-date-group')).toHaveCount(unique);for(const [type,label] of [['sankashti','Moonrise'],['ekadashi','Parana']]){const card=page.locator('.observance-event[data-type='+type+']').first();await card.locator('summary').click();await expect(card.locator('.observance-times')).toBeVisible();await expect(card.locator('.observance-times')).toContainText(label);await card.locator('summary').click();}
  const metrics=[];for(const language of ['en','hi']){await chooseInterfaceLanguage(page,language);for(const theme of ['light','dark'])for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:844});await page.evaluate(t=>window.SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);if(width===390){const heights=await page.locator('.observance-event').evaluateAll(rows=>rows.map(e=>e.getBoundingClientRect().height));metrics.push({language,theme,heights});expect(heights.reduce((a,b)=>a+b)/heights.length).toBeLessThan(220);}}}

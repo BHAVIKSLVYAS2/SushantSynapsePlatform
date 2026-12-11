@@ -72,12 +72,18 @@ function searchBox(placeholder){
 function matches(t){return [t.name,property(t).name].join(' ').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase());}
 function billCard(bill,inLedger=false){
  const t=tenant(bill),p=property(t),left=balance(state,bill),received=paid(state,bill.id),due=dueDate(state,bill);
+ const lateDays=left>0?Math.max(0,(Date.parse(today())-Date.parse(due))/86400000):0;
  const card=node('article',undefined,'rent-bill'),head=node('div',undefined,'card-heading');
  const identity=node('div'),figure=node('div',undefined,'bill-figure');
  identity.append(node('h3',inLedger?fmtMonth(bill.month):p.name));
  if(!inLedger)identity.append(node('p',t.name,'bill-context'));
- if(left>0)identity.append(node('p',tr('Due')+' '+fmtDay(due),'bill-context'));
- const status=left===0?'Paid':due<today()?'Overdue':received>0?'Part paid':'Due';
+ if(left>0){
+  const dueLine=node('p',tr('Due')+' '+fmtDay(due),'bill-context');
+  if(lateDays)dueLine.append(node('span',' · '+tr(lateDays===1?'1 day overdue':'{0} days overdue',lateDays),'bill-overdue-days'));
+  identity.append(dueLine);
+ }
+ const status=left===0?'Paid':lateDays>0?'Overdue':received>0?'Part paid':'Due';
+ card.dataset.billStatus=status.toLowerCase().replace(' ','-');
  figure.append(node('span',tr(status),'tag'),node('strong',money(left||received),'amount'));
  head.append(identity,figure);card.append(head);
  const controls=actions();
@@ -121,9 +127,7 @@ function monthView(){
  if(bills.length){
   const expected=bills.reduce((n,b)=>n+billTotal(b),0),received=bills.reduce((n,b)=>n+paid(state,b.id),0);
   const stats=node('div',undefined,'stats');
-  const figures=[['Pending',expected-received]];
-  if(received)figures.push(['Received',received]);
-  if(received&&received!==expected)figures.push(['Expected',expected]);
+  const figures=[['Expected',expected],['Pending',expected-received],['Received',received]];
   for(const [name,value]of figures){
    const stat=node('div',undefined,'stat');stat.append(node('span',tr(name)),node('strong',money(value)));stats.append(stat);
   }

@@ -67,7 +67,7 @@ test('legacy rental workspace upgrades without losing tenant or bill records and
  await page.clock.install({time:new Date('2026-11-14T06:00:00Z')});await page.goto(origin+'/privacy');await page.evaluate(async()=>{const e=await import('/kiraya-saathi/engine.mjs');let s=e.command(e.empty(),'property.add',{name:'Existing shop',type:'shop'});s=e.command(s,'tenancy.add',{propertyId:s.properties[0].id,name:'Existing tenant',start:'2026-11-01',rent:500000,maintenance:0,depositExpected:0,dueDay:5});s=e.command(s,'bills.ensure',{through:'2026-11'});s.schemaVersion=1;delete s.care;await new Promise((resolve,reject)=>{const r=indexedDB.open('synapse-kiraya-saathi',1);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');r.onsuccess=()=>{const tx=r.result.transaction('workspace','readwrite');tx.objectStore('workspace').put(s,'state');tx.oncomplete=()=>{r.result.close();resolve();};};r.onerror=()=>reject(r.error);});});await page.goto(origin+'/kiraya-saathi');await expect(page.locator('#workspace')).toContainText('Existing shop');const s=await state(page);expect(s.tenancies[0].name).toBe('Existing tenant');expect(s.bills[0].rent).toBe(500000);expect(s.schemaVersion).toBe(2);expect(s.care.items).toHaveLength(0);const old=await page.evaluate(()=>new Promise(resolve=>{const r=indexedDB.open('synapse-kiraya-saathi',1);r.onerror=()=>resolve(r.error.name);r.onsuccess=()=>{r.result.close();resolve('unexpected');};}));expect(old).toBe('VersionError');
 });
 
-test('first screen takes a landlord from first property to first rent bill',async({page})=>{
+test('first screen takes a landlord from first property to first rent bill',async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});await open(page);await page.evaluate(()=>SynapseTheme.write('light'));
  await expect(page.getByRole('heading',{name:'Add your first property'})).toBeVisible();
  await expect(page.getByLabel('Rent month')).toHaveCount(0);
@@ -79,6 +79,13 @@ test('first screen takes a landlord from first property to first rent bill',asyn
  await page.getByLabel('Monthly rent (₹)',{exact:true}).fill('10000');await save(page);
  await expect(page.getByLabel('Rent month')).toHaveValue('2026-11');
  await expect(page.getByRole('button',{name:'Record payment',exact:true})).toBeVisible();
- await expect(page.locator('.rent-list > .rent-bill')).toHaveCSS('border-radius','0px');
- await page.screenshot({path:'.publish/household-compact-lists/kiraya-saathi-with-records.png',animations:'disabled'});
+ const bill=page.locator('.rent-list > .rent-bill');
+ await expect(bill).toHaveAttribute('data-bill-status','overdue');
+ await expect(bill.locator('.bill-overdue-days')).toContainText('9 days overdue');
+ await expect(page.locator('.stats .stat span')).toHaveText(['Expected','Pending','Received']);
+ for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});await page.evaluate(theme=>SynapseTheme.write(theme),theme);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${theme} ${width}`).toBe(true);
+  if(width===390||width===1440){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:testInfo.outputPath(`${theme}-${width}.png`)});}
+ }
 });

@@ -57,7 +57,13 @@ Object.assign(words.hi,{festivals:'हिन्दू त्योहार',una
  vratLabel.id='observance-vrat-label';vratMenu.id='observance-vrats';vratSummary.setAttribute('aria-describedby',vratLabel.id);vratError.setAttribute('role','alert');vratError.hidden=true;vratMenu.append(vratSummary,vratChoices);vratControl.append(vratLabel,vratMenu,vratError);fields.append(vratControl);
  function updateVratSummary(){const names=[...selected].map(key=>observanceTypes[key][language()]);if(showFestivals)names.push(w('festivals'));vratSummary.textContent=selected.size===dateTypeKeys.length?(language()==='hi'?'सभी व्रत':'All vrats')+(showFestivals?' + '+w('festivals'):''):names.length?names.slice(0,2).join(', ')+(names.length>2?' +'+(names.length-2):''):(language()==='hi'?'व्रत चुनें':'Select vrats');vratSummary.title=names.join(', ');vratError.hidden=names.length>0;}
  function selectionChanged(){updateVratSummary();if(result&&!controller)render();}
- function drawVratControl(){vratLabel.textContent=language()==='hi'?'व्रत':'Vrats';vratChoices.replaceChildren();const actions=node('div',undefined,'observance-vrat-actions');actions.append(button(w('all'),()=>{selected=new Set(dateTypeKeys);showFestivals=true;drawVratControl();selectionChanged();}),button(w('none'),()=>{selected.clear();showFestivals=false;drawVratControl();selectionChanged();}));vratChoices.append(actions);
+ function applyVratSelection(include){
+  selected=new Set(include?dateTypeKeys:[]);
+  showFestivals=include;
+  for(const checkbox of vratChoices.querySelectorAll('[data-observance-filter]'))checkbox.checked=include;
+  selectionChanged();
+ }
+ function drawVratControl(){vratLabel.textContent=language()==='hi'?'व्रत':'Vrats';vratChoices.replaceChildren();const actions=node('div',undefined,'observance-vrat-actions');actions.append(button(w('all'),()=>applyVratSelection(true)),button(w('none'),()=>applyVratSelection(false)));vratChoices.append(actions);
   const list=node('fieldset');list.append(node('legend',language()==='hi'?'दिखाने वाले व्रत चुनें':'Choose vrats to include'));
   for(const [key,type]of [...Object.entries(observanceTypes),['festival',{en:words.en.festivals,hi:words.hi.festivals}]]){const label=node('label'),input=node('input');input.type='checkbox';input.dataset.observanceFilter=key;input.checked=key==='festival'?showFestivals:selected.has(key);input.onchange=()=>{if(key==='festival')showFestivals=input.checked;else if(input.checked)selected.add(key);else selected.delete(key);selectionChanged();};label.append(input,node('span',type[language()]));list.append(label);}vratChoices.append(list,button(language()==='hi'?'हो गया':'Done',()=>{vratMenu.open=false;vratSummary.focus();}));updateVratSummary();}
  vratMenu.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();vratMenu.open=false;vratSummary.focus();}});

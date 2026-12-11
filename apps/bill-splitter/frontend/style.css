@@ -16,7 +16,7 @@ body[data-local-tool] .expense-row label{margin-bottom:0}body[data-local-tool] .
 body[data-local-tool] .remove-person,body[data-local-tool] .remove-expense{width:44px;min-width:44px;height:44px;display:grid;place-items:center;flex:none}body[data-local-tool] .remove-person svg,body[data-local-tool] .remove-expense svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 
 .settlement-jump{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:0 10px;margin-block:8px 12px;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-soft)}
-.settlement-jump a{display:inline-flex;align-items:center;min-height:44px}
+.settlement-jump button{display:inline-flex;align-items:center;min-height:44px}
 #settlement{scroll-margin-top:calc(var(--shell-height,72px) + 12px)}
 
 body[data-ui-app=bill-splitter] #editor{scroll-margin-top:calc(var(--shell-height,72px) + 12px)}
@@ -25,3 +25,58 @@ body[data-ui-app=bill-splitter] .settlement-heading h2{margin:0}
 body[data-ui-app=bill-splitter] .settlement-heading a{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
 body[data-ui-app=bill-splitter] .settlement-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 body[data-ui-app=bill-splitter] #share-status:empty{display:none}
+
+body[data-ui-app=bill-splitter]{
+ --bill-teal:#007b72;
+ --bill-edge:color-mix(in srgb,var(--bill-teal) 34%,var(--ui-edge));
+}
+body[data-ui-app=bill-splitter] .intro{
+ background:radial-gradient(ellipse at 95% 30%,color-mix(in srgb,var(--bill-teal) 23%,transparent),transparent 64%);
+}
+.bill-overview{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;
+}
+.bill-overview-item{
+ min-width:0;padding:10px;border:1px solid var(--bill-edge);border-radius:12px;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--bill-teal) 14%,var(--ui-solid)),var(--ui-solid));
+}
+.bill-overview dt{font-size:.78rem;color:var(--ui-muted)}
+.bill-overview dd{margin:4px 0 0;font-size:clamp(.9rem,3vw,1.25rem);font-weight:700;overflow-wrap:anywhere}
+body[data-ui-app=bill-splitter] :is(.person-card,#settlement){border-color:var(--bill-edge)}
+body[data-ui-app=bill-splitter] .settlement-card{
+ margin-top:6px;padding:12px;border:1px solid var(--bill-edge);border-radius:10px;background:var(--ui-soft);
+}
+
+body[data-ui-app=bill-splitter] #main{padding-block-start:12px}
+body[data-ui-app=bill-splitter] .intro{background:none;padding-block:4px 0}
+body[data-ui-app=bill-splitter] .intro :is(h1, h1+p),.bill-sr-only{
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+body[data-ui-app=bill-splitter] .bill-overview{
+ gap:0;padding:8px 0;border:1px solid var(--bill-edge);border-radius:14px;
+ background:linear-gradient(130deg,color-mix(in srgb,var(--bill-teal) 28%,var(--ui-solid)),var(--ui-solid));
+}
+body[data-ui-app=bill-splitter] .bill-overview-item{border:0;border-radius:0;background:none;padding:8px 10px}
+body[data-ui-app=bill-splitter] .bill-overview-item+.bill-overview-item{border-inline-start:1px solid var(--bill-edge)}
+body[data-ui-app=bill-splitter] .person-card{padding:10px 12px;margin-block-end:10px}
+body[data-ui-app=bill-splitter] .person-heading{align-items:center;flex-wrap:nowrap;gap:5px;margin:0}
+body[data-ui-app=bill-splitter] .person-heading label{flex:1 1 0}
+body[data-ui-app=bill-splitter] .person-heading input{
+ border-color:transparent;background:transparent;margin:0;min-height:44px;padding:4px;font-size:1rem;
+}
+body[data-ui-app=bill-splitter] .person-heading input:focus-visible{border-color:var(--bill-edge)}
+.person-paid{flex:0 1 auto;max-width:44%;padding:4px 8px;border-radius:999px;background:var(--ui-soft);color:var(--ui-ink);font-size:.76rem;font-weight:650;overflow-wrap:anywhere}
+body[data-ui-app=bill-splitter] .expense-row{margin-top:6px;padding-top:6px;gap:4px 8px}
+body[data-ui-app=bill-splitter] .expense-row input:not([type=checkbox]){margin-top:2px;min-height:44px}
+body[data-ui-app=bill-splitter] .sharing{margin:0}
+body[data-ui-app=bill-splitter] .add-expense,body[data-ui-app=bill-splitter] #add{width:100%;min-height:44px}
+body[data-ui-app=bill-splitter] .add-expense{border-style:dashed;margin:2px 0 0}
+body[data-ui-app=bill-splitter] #status{margin:8px 0;min-height:0}
+body[data-ui-app=bill-splitter] #status:empty,body[data-ui-app=bill-splitter] #settlement-summary:empty{display:none}
+body[data-ui-app=bill-splitter] .settlement-jump{display:block;padding:0;margin:0 0 10px;border:0;background:none}
+body[data-ui-app=bill-splitter] .settlement-jump button{
+ display:flex;justify-content:center;align-items:center;width:100%;min-height:48px;padding:6px 12px;border-radius:12px;
+ background:#78ddd1;color:#092421;font-weight:750;text-decoration:none;
+}
+body[data-ui-app=bill-splitter] #entered-total{font-size:1rem!important}
+@media(max-width:760px){body[data-ui-app=bill-splitter] .workspace{gap:10px}}

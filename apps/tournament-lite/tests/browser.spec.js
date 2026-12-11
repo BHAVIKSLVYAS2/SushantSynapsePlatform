@@ -7,6 +7,26 @@ test.afterEach(async()=>{if(child?.exitCode===null)await new Promise(resolve=>{c
 async function create(page,name='Free Cup',sport='Badminton',format='Knockout'){
  await page.goto(base+'/tournament-lite');await page.getByRole('button',{name:'+ Create Tournament'}).click();await page.getByLabel('Tournament name',{exact:true}).fill(name);await page.getByLabel('Sport',{exact:true}).selectOption(sport);await page.getByLabel('Format',{exact:true}).selectOption(format);await page.getByRole('button',{name:'Save',exact:true}).click();await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();
 }
+test('home status cards filter tournaments and keep keyboard focus',async({page},testInfo)=>{
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await create(page);await page.getByRole('button',{name:/All tournaments/}).click();
+ const upcoming=page.getByRole('button',{name:/Upcoming tournaments/});
+ const completed=page.getByRole('button',{name:/Completed tournaments/});
+ await completed.press('Enter');await expect(completed).toBeFocused();
+ await expect(page.locator('#home-filter-empty')).toHaveText('No completed tournaments.');
+ await expect(page.getByRole('heading',{name:'Free Cup',exact:true})).toBeHidden();
+ await upcoming.press('Enter');await expect(upcoming).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('heading',{name:'Free Cup',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'View all',exact:true}).click();
+ await expect(upcoming).toHaveAttribute('aria-pressed','false');
+ for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});await setTheme(page,theme);
+  const settings=page.locator('.platform-settings[open] > summary');if(await settings.count())await settings.click();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${theme} ${width}`).toBe(true);
+  if(width===390||width===1440){await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:testInfo.outputPath(`${theme}-${width}.png`)});}
+ }
+ expect(errors).toEqual([]);
+});
 test('No-login mobile tournament scores, persists, corrects results and downloads',async({page,browser})=>{
  const errors=[],calls=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.url().includes('/api/tournament-lite'))calls.push(r.url());});await page.setViewportSize({width:390,height:844});await create(page);
  await page.getByRole('button',{name:'Add / edit participants'}).click();await page.getByText('Paste multiple entries',{exact:true}).click();await page.getByLabel('Participant entries').fill('Aarav | | 1\nMeera | | 2\nKabir | | 3');await page.getByRole('button',{name:'Save',exact:true}).click();await page.getByRole('button',{name:'Fixtures',exact:true}).click();await page.getByRole('button',{name:'Generate Fixtures',exact:true}).click();await expect(page.locator('#content')).toContainText('Automatic BYE');

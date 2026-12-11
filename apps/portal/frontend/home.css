@@ -716,6 +716,26 @@ body[data-ui-app=portal] .public-home .home-filter-menu>summary:focus-visible{ou
 #ask-sushant-dialog[open]:has(.nishi-welcome:not([hidden])){height:auto;max-height:min(690px,calc(100dvh - 32px))}
 #ask-sushant-dialog:has(.nishi-welcome:not([hidden])) .nishi-conversation{flex-basis:auto}
 
+/* Pair the chat surfaces with their own text roles in every theme. */
+#ask-sushant-dialog{
+ --nishi-surface:var(--ui-solid);--nishi-raised:var(--ui-soft);
+ --nishi-ink:var(--ui-ink);--nishi-muted:var(--ui-muted);
+ --nishi-accent:var(--ui-accent);--nishi-on-accent:var(--ui-on-accent);
+}
+#ask-sushant-dialog[open]{background:var(--nishi-surface);color:var(--nishi-ink)}
+#ask-sushant-dialog::backdrop{background:rgb(0 0 0 / .55)}
+#ask-sushant-dialog :is(h2,h3,label,summary,strong){color:var(--nishi-ink)}
+#ask-sushant-dialog :is(.nishi-welcome p,.ask-sushant-privacy,.ask-sushant-results span){color:var(--nishi-muted)}
+#ask-sushant-dialog :is(.ask-sushant-kicker,.ask-sushant-answer-label,.ask-sushant-results small){color:var(--nishi-accent)}
+#ask-sushant-dialog :is(.ask-sushant-composer,.nishi-prompts button,.ask-sushant-results a){background:var(--nishi-raised);color:var(--nishi-ink)}
+#ask-sushant-dialog .ask-sushant-composer input{color:var(--nishi-ink)}
+#ask-sushant-dialog .ask-sushant-composer input::placeholder{color:var(--nishi-muted);opacity:1}
+#ask-sushant-dialog :is(.nishi-user-message,.nishi-past-user,.ask-sushant-composer button[type=submit]){
+ background:var(--nishi-accent);color:var(--nishi-on-accent);
+}
+#ask-sushant-dialog .ask-sushant-results a{border-radius:12px}
+#ask-sushant-dialog :is(button,input,a,summary):focus-visible{outline-color:var(--nishi-accent)}
+
 .platform-settings-panel .home-view-switch{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--shell-line);border-radius:10px;background:var(--shell-bg);color:var(--shell-ink);font:inherit;text-align:start;cursor:pointer}
 .platform-settings-panel .home-view-switch:focus-visible{outline:2px solid var(--shell-accent);outline-offset:2px}
 .home-view-value{margin-inline-start:auto;color:var(--shell-muted);text-align:end}

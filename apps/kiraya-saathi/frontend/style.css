@@ -46,3 +46,16 @@ body.has-platform-shell #main .rental-language{display:none}
 }
 #main .bill-receipt .hint{margin:0;flex:1 1 10rem;overflow-wrap:anywhere}
 #main .bill-receipt button{min-height:44px}
+
+#main .rent-list:has(>.rent-bill){
+ gap:10px;border:0;background:none;
+}
+#main .rent-list>.rent-bill{
+ border:1px solid color-mix(in srgb,var(--ui-accent) 24%,var(--ui-edge));border-radius:14px;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--ui-accent) 7%,var(--ui-solid)),var(--ui-solid));
+}
+#main .rent-list>.rent-bill+.rent-bill{border-block-start-color:var(--ui-edge)}
+#main .rent-bill[data-bill-status=overdue] :is(.tag,.bill-overdue-days){
+ color:var(--ui-ink);font-weight:700;
+}
+#main .stats .stat:nth-child(2){background:var(--ui-soft)}

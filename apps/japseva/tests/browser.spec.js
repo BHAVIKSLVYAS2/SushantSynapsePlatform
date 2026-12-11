@@ -285,7 +285,7 @@ test('practice repeat audio survives counting and language changes without alter
  await panel.locator('.practice-audio-settings>summary').click();await panel.getByLabel('Audio repeat target').fill('3');await panel.getByRole('button',{name:'Play mantra on repeat',exact:true}).click();await expect.poll(()=>audio.evaluate(a=>!a.paused)).toBe(true);
  await page.locator('[data-tab=history]').click();expect(await page.evaluate(()=>window.practicePlayer.paused)).toBe(true);await expect(page.locator('#library audio')).toHaveCount(0);await expect(panel).toBeHidden();
 });
-test('adding a client keeps the recipient in place and selects the saved client',async({page})=>{
+test('adding a client keeps the recipient in place and selects the saved client',async({page},testInfo)=>{
  await page.setViewportSize({width:320,height:844});
  await page.goto(base+'/japseva');
  await page.locator('[data-tab=new]').click();
@@ -310,6 +310,19 @@ test('adding a client keeps the recipient in place and selects the saved client'
  await expect(recipient.locator('option:checked')).toHaveText('Sample Client');
  await expect(page.locator('[name=practitioner]')).toHaveValue('Test Practitioner');
  expect(await page.locator('#sankalp-form').evaluate(form=>new FormData(form).get('clientId'))).toBe(await recipient.inputValue());
+ const unit=page.locator('#target-unit'),amount=page.locator('[name=target]');
+ await unit.selectOption('malas');await amount.fill('2');
+ await expect(page.locator('#sankalp-target-preview')).toHaveText('216 repetitions');
+ await amount.fill('925926');await expect(amount).toHaveAttribute('max','925925');
+ expect(await amount.evaluate(input=>input.validity.rangeOverflow)).toBe(true);
+ await amount.fill('2');
+ for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});await page.evaluate(theme=>SynapseTheme.write(theme),theme);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${theme} ${width}`).toBe(true);
+  if(width===390||width===1440)await page.screenshot({path:testInfo.outputPath(`${theme}-${width}.png`)});
+ }
+ await unit.selectOption('repetitions');await expect(amount).toHaveAttribute('max','100000000');
+ await expect(page.locator('#sankalp-target-preview')).toBeHidden();
 });
 test('separate request, ongoing and history views remain usable on phones with reduced motion',async({page})=>{
  await page.setViewportSize({width:320,height:740});await page.emulateMedia({reducedMotion:'reduce'});await create(page,1);

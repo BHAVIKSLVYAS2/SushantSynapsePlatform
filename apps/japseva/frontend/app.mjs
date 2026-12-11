@@ -63,6 +63,7 @@ function showView(next){
  if(next==='new'&&next!==view&&$('#notice').dataset.error==='false')notice('');
  if(state&&next!==view&&!restoringView){previousViews.push({view,selectedId,query});if(previousViews.length>30)previousViews.shift();}
  $('#main').classList.toggle('library-mode',next==='learn');
+ $('#main').classList.toggle('sankalp-setup-mode',next==='new');
  if(next!==view){query='';$('#request-search input').value='';}selectedCertificate=null;selectedId=null;view=next;for(const tab of document.querySelectorAll('[data-tab]'))tab.setAttribute('aria-pressed',String(tab.dataset.tab===view));
  $('#practice').hidden=view==='learn';$('#learn').hidden=view!=='learn';$('#setup').hidden=view!=='new';$('#setup').open=view==='new';
  $('#sankalps').hidden=view==='new';$('#request-search').hidden=!['practice','history'].includes(view);$('#practice-back').hidden=true;$('#stats').hidden=view==='new';$('#certificate').hidden=true;
@@ -201,9 +202,29 @@ const mantraSelect=$('#sankalp-form [name=mantraId]');mantraSelect.replaceChildr
 const readingNote=el('p',undefined,'muted reading-overview');readingNote.id='reading-practice-note';readingNote.hidden=true;$('#sankalp-form [name=mantra]').parentElement.after(readingNote);
 function translateReadingNote(){const m=mantras.find(m=>m.id===mantraSelect.value),language=window.SynapseLanguage?.get()||'en';readingNote.textContent=m?.chapters?m.meanings[language]:'';$('#target-unit').options[0].textContent=m?.chapters?({en:'Complete recitations',hi:'पूर्ण पाठ',gu:'સંપૂર્ણ પાઠ'}[language]):({en:'Repetitions',hi:'दोहराव',gu:'પુનરાવર્તનો'}[language]);}
 function fillMantra(){const m=mantras.find(m=>m.id===mantraSelect.value),field=$('#sankalp-form [name=mantra]'),wasReading=field.readOnly;field.value=m?.practiceText||m?.text||'';field.readOnly=!!m?.chapters;readingNote.hidden=!m?.chapters;$('#target-unit').options[1].disabled=!!m?.chapters;if(m?.chapters){field.setAttribute('aria-describedby',readingNote.id);$('#target-unit').value='repetitions';$('#sankalp-form [name=target]').value=m.practiceTarget||1;}else{field.removeAttribute('aria-describedby');if(wasReading)$('#sankalp-form [name=target]').value=108;}translateReadingNote();}mantraSelect.onchange=fillMantra;fillMantra();
-function translateMantraNames(){const language=window.SynapseLanguage?.get()||'en';for(const [i,m]of mantras.entries())mantraSelect.options[i].textContent=m.names.hi??m.name;translateReadingNote();}window.addEventListener('synapse-language-change',()=>{translateMantraNames();if(state)render();});translateMantraNames();
+const targetUnit=$('#target-unit'),targetAmount=$('#sankalp-form [name=target]');
+const repetitionLimit=Number(targetAmount.max),repetitionsPerMala=108;
+const targetPreview=el('output',null,'sankalp-target-preview');
+targetPreview.id='sankalp-target-preview';targetPreview.hidden=true;
+targetAmount.setAttribute('aria-describedby',targetPreview.id);
+targetAmount.closest('label').after(targetPreview);
+function updateTargetPreview(){
+ const malas=targetUnit.value==='malas';
+ targetAmount.max=String(malas?Math.floor(repetitionLimit/repetitionsPerMala):repetitionLimit);
+ targetPreview.hidden=!malas||!targetAmount.value||!targetAmount.validity.valid;
+ const language=window.SynapseLanguage?.get()||'en';
+ targetUnit.options[1].textContent={en:'Malas',hi:'माला',gu:'માળા'}[language]||'Malas';
+ const total=new Intl.NumberFormat({en:'en-IN',hi:'hi-IN',gu:'gu-IN'}[language]||'en-IN').format(Number(targetAmount.value)*repetitionsPerMala);
+ targetPreview.textContent=targetPreview.hidden?'':`${total} ${{en:'repetitions',hi:'दोहराव',gu:'પુનરાવર્તનો'}[language]||'repetitions'}`;
+}
+targetUnit.addEventListener('change',updateTargetPreview);
+targetAmount.addEventListener('input',updateTargetPreview);
+mantraSelect.addEventListener('change',updateTargetPreview);
+$('#sankalp-form').addEventListener('focusin',updateTargetPreview);
+$('#sankalp-form').addEventListener('reset',()=>queueMicrotask(updateTargetPreview));
+function translateMantraNames(){const language=window.SynapseLanguage?.get()||'en';for(const [i,m]of mantras.entries())mantraSelect.options[i].textContent=m.names.hi??m.name;translateReadingNote();updateTargetPreview();}window.addEventListener('synapse-language-change',()=>{translateMantraNames();if(state)render();});translateMantraNames();
 $('#client-form').onsubmit=async e=>{e.preventDefault();if(await mutate('/clients',{name:new FormData(e.target).get('name')})){e.target.reset();$('#sankalp-recipient').value=state.clients.at(-1).id;$('#client-create').open=false;$('#sankalp-recipient').focus();}};
-$('#sankalp-form').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));b.target=Number(b.target)*($('#target-unit').value==='malas'?108:1);delete b.targetUnit;if(await mutate('/sankalps',b)){showView('practice');query='';$('#request-search input').value='';openPractice(state.sankalps.at(-1).id);notice('Request created. Your practice is ready.');}};
+$('#sankalp-form').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));b.target=Number(b.target)*(targetUnit.value==='malas'?repetitionsPerMala:1);delete b.targetUnit;if(await mutate('/sankalps',b)){showView('practice');query='';$('#request-search input').value='';openPractice(state.sankalps.at(-1).id);notice('Request created. Your practice is ready.');}};
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>showView(b.dataset.tab);
 let collection,collectionPromise,libraryPromise;
 function syncLibraryOptions(){

@@ -310,6 +310,39 @@ body.has-platform-shell[data-ui-app=japseva] #practice-back,body.has-platform-sh
 #main #client-form button{justify-self:start}
 #main #sankalp-form>label:first-of-type{margin-top:6px}
 
+/* New Sankalp keeps dedication, mantra and target in the same visual sequence. */
+#main.sankalp-setup-mode{
+ --sankalp-violet:#6140a4;
+ --sankalp-on-violet:#fff;
+ --sankalp-edge:color-mix(in srgb,var(--sankalp-violet) 43%,var(--ui-edge));
+}
+#main.sankalp-setup-mode #workspace>.section-heading{
+ padding:clamp(14px,3vw,28px);margin-bottom:12px;border-radius:18px;
+ background:radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--sankalp-violet) 24%,transparent),transparent 65%);
+}
+#main.sankalp-setup-mode #workspace>.section-heading h2{
+ font-family:Georgia,'Nirmala UI',serif;font-size:clamp(28px,4vw,42px);
+}
+#main.sankalp-setup-mode #setup{
+ border-color:var(--sankalp-edge);
+ background:linear-gradient(145deg,color-mix(in srgb,var(--sankalp-violet) 13%,var(--ui-solid)),var(--ui-solid) 64%);
+}
+#main.sankalp-setup-mode #client-create>summary{
+ min-height:44px;border:1px solid var(--sankalp-edge);border-radius:10px;
+}
+#main #sankalp-form{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;
+}
+#main #sankalp-form>*{grid-column:1/-1;min-width:0;margin-block:0}
+#main #sankalp-form>label:has(:is(#target-unit,[name=target])){grid-column:auto}
+#main #sankalp-form :is(input,select,textarea){width:100%;min-width:0;font-size:16px}
+#main #sankalp-target-preview{font-size:.875rem;color:var(--ui-muted)}
+#main.sankalp-setup-mode #sankalp-form>button{
+ min-height:48px;margin-top:4px;border:1px solid var(--sankalp-edge);border-radius:999px;
+ background:linear-gradient(120deg,var(--sankalp-violet),color-mix(in srgb,var(--sankalp-violet) 88%,var(--ui-ink)));
+ color:var(--sankalp-on-violet);
+}
+
 #main .practice-entry-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #main :is(#resume-practice,.tabs button.start-sankalp){background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on-accent)}
 #main #resume-practice small{display:block;font-weight:400;margin-top:4px}
