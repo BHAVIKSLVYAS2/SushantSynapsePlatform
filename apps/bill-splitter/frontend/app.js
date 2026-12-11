@@ -17,19 +17,20 @@ const overviewItems=['Total expenses','People','Per person'].map(label=>{
  const item=node('div','bill-overview-item'),term=node('dt','',label),value=node('dd','','—');
  value.setAttribute('data-language-preserve','');item.append(term,value);overview.append(item);return value;
 });
-const intro=$('.intro'),workspace=$('.workspace'),settlementJump=$('#settlement-jump');
+const intro=$('.intro'),workspace=$('.workspace');
 intro.before(overview);
 workspace.after(intro);
 intro.append($('#editor > .hint'));
-settlementJump.after($('#status'));
 function updateOverview(){
  const [total,count,share]=overviewItems;
+ const cards=people();
  total.textContent=result?money(result.total):'—';
- count.textContent=String(people().length);
+ count.textContent=String(cards.length);
  const firstShare=result?.people[0]?.share;
  share.textContent=result?(result.people.every(person=>person.share===firstShare)?money(firstShare):uiText('Varies')):'—';
- people().forEach((card,index)=>{
+ cards.forEach((card,index)=>{
   const total=card.querySelector('.person-paid');
+  card.querySelector('.remove-person').hidden=cards.length<=2;
   total.hidden=!result;
   total.textContent=result?`${uiText('Total:')} ${money(result.people[index].paid)}`:'';
  });
@@ -45,11 +46,15 @@ function calculate(force=false){
  try{
   result=splitGroup(cards.map(card=>({name:nameOf(card)})),entries.map(row=>({title:row.querySelector('[data-title]').value,amount:row.querySelector('[data-amount]').value,payer:cards.indexOf(row.closest('.person-card')),...(row.shared===null?{}:{members:row.shared.map(id=>cards.findIndex(card=>card.dataset.id===id))})})));
   updateOverview();
-  showErrors=true;$('#entered-total').hidden=true;
+  showErrors=true;$('#entered-total').hidden=true;$('#entered-total').textContent=money(result.total);
   if(!result.transfers.length)$('#settlement-cards').append(node('p','settled','Everyone is settled.'));
-  for(const t of result.transfers){const card=node('article','settlement-card');const from=node('span','',t.from),to=node('span','',t.to);from.setAttribute('data-language-preserve','');to.setAttribute('data-language-preserve','');const names=node('span','');names.append(from,document.createTextNode(' '+uiText('pays')+' '),to);card.append(names,node('strong','',money(t.amount)));$('#settlement-cards').append(card);}
+  for(const t of result.transfers){
+   const card=node('article','settlement-card'),from=node('span','',t.from),to=node('span','',t.to);
+   from.setAttribute('data-language-preserve','');to.setAttribute('data-language-preserve','');
+   card.append(from,document.createTextNode(' '+uiText('pays')+' '),node('strong','',money(t.amount)),document.createTextNode(' '+uiText('to')+' '),to);
+   $('#settlement-cards').append(card);
+  }
   $('#result').setAttribute('data-language-preserve','');$('#result').textContent=uiText('Total: '+money(result.total))+'\n\n'+result.expenses.map(e=>e.payer+' '+uiText('paid')+' '+money(e.amount)+' - '+e.title+'\n'+uiText('Shared by:')+' '+e.members.join(', ')).join('\n\n')+'\n\n'+result.people.map(p=>p.name+' - '+uiText('paid')+' '+money(p.paid)+' - '+uiText('share')+' '+money(p.share)).join('\n')+'\n\n'+(result.transfers.length?result.transfers.map(t=>t.from+' '+uiText('pays')+' '+t.to+' '+money(t.amount)).join('\n'):uiText('Everyone is settled.'));
-  $('#settlement-summary').textContent='';
   $('#copy').disabled=false;$('#share-settlement').disabled=false;$('#status').textContent='';
  }catch(error){result=null;$('#entered-total').hidden=false;$('#entered-total').textContent='Finish the entries to see the split.';$('#status').textContent=showErrors||force?error.message:'Add everyone\'s name and a valid expense amount.';}
 }
@@ -58,7 +63,8 @@ function updateSharing(){
  for(const row of expenses()){
   const details=row.querySelector('details'),summary=details.querySelector('summary'),list=details.querySelector('.shared-people');
   const focused=[...list.querySelectorAll('input')].indexOf(document.activeElement);
-  summary.textContent=row.shared===null?'Shared by everyone':row.shared.length?'Shared by '+row.shared.map(id=>labelOf(cards.find(c=>c.dataset.id===id))).join(', '):'Choose who shares';list.replaceChildren();
+  const text=row.shared===null?'Everyone':row.shared.length?'Shared by '+row.shared.map(id=>labelOf(cards.find(c=>c.dataset.id===id))).join(', '):'Choose who shares';
+  summary.textContent=text;summary.setAttribute('aria-label',row.shared===null?'Sharing: Everyone':text);list.replaceChildren();
   const all=node('label','shared-option'),allInput=node('input','');allInput.type='checkbox';allInput.checked=row.shared===null;all.append(allInput,document.createTextNode('Everyone'));list.append(all);
   allInput.onchange=()=>{row.shared=allInput.checked?null:[];changed();updateSharing();};
   for(const card of cards){const label=node('label','shared-option'),input=node('input','');input.type='checkbox';input.checked=row.shared===null||row.shared.includes(card.dataset.id);const name=node('span','',labelOf(card));if(nameOf(card))name.setAttribute('data-language-preserve','');label.append(input,name);list.append(label);input.onchange=()=>{
@@ -113,10 +119,10 @@ function changed(){example=false;$('#example-notice').hidden=true;calculate();sa
 function addExpense(card,values={},focus=true){
  if(expenses().length>=100){$('#status').textContent='Add up to 100 expenses.';return;}
  const row=node('div','expense-row');row.shared=values.members??null;
- const titleLabel=node('label','','What was it for?'),title=node('input','');title.dataset.title='';title.placeholder='e.g. Dinner';title.maxLength=80;title.value=values.title||'';titleLabel.append(title);
- const amountLabel=node('label','','Amount (\u20b9)'),amount=node('input','');amount.dataset.amount='';amount.inputMode='decimal';amount.maxLength=11;amount.placeholder='0.00';amount.value=values.amount||'';amountLabel.append(amount);
- const details=node('details','sharing');details.append(node('summary','','Shared by everyone'),node('div','shared-people'));
- row.append(titleLabel,amountLabel,button('Remove expense',()=>{row.remove();changed();},'remove-expense'),details);card.querySelector('.person-expenses').append(row);if(!restoring){updateSharing();calculate();}if(focus)title.focus();return row;
+ const titleLabel=node('label','expense-title'),title=node('input','');title.dataset.title='';title.placeholder='e.g. Dinner';title.maxLength=80;title.value=values.title||'';titleLabel.append(node('span','bill-sr-only','What was it for?'),title);
+ const amountLabel=node('label','expense-amount'),amount=node('input','');amount.dataset.amount='';amount.inputMode='decimal';amount.maxLength=11;amount.placeholder='0.00';amount.value=values.amount||'';amountLabel.append(node('span','bill-sr-only','Amount (₹)'),amount);
+ const details=node('details','sharing');details.append(node('summary','','Everyone'),node('div','shared-people'));
+ row.append(titleLabel,amountLabel,details,button('Remove expense',()=>{row.remove();changed();},'remove-expense'));card.querySelector('.person-expenses').append(row);if(!restoring){updateSharing();calculate();}if(focus)title.focus();return row;
 }
 function addPerson(name='',focus=true){
  if(people().length>=20){$('#status').textContent='Add up to 20 people.';return;}
@@ -130,7 +136,15 @@ function addPerson(name='',focus=true){
   changed();updateSharing();$('#add').focus();
  },'remove-person');
  const total=node('span','person-paid');total.hidden=true;
- header.append(label,total,remove);card.append(header,node('div','person-expenses'),button('Add expense',()=>{if(addExpense(card))changed();},'add-expense'));$('#people').append(card);if(!restoring){updateSharing();calculate();}if(focus)input.focus();return card;
+ const avatar=node('span','person-avatar');avatar.setAttribute('aria-hidden','true');
+ const entries=node('div','person-entries');entries.id='expenses-'+card.dataset.id;
+ const toggle=button('',()=>{
+  entries.hidden=!entries.hidden;toggle.setAttribute('aria-expanded',String(!entries.hidden));
+ },'toggle-expenses');
+ toggle.setAttribute('aria-label','Show or hide expenses');toggle.setAttribute('aria-controls',entries.id);toggle.setAttribute('aria-expanded','true');
+ entries.append(node('div','person-expenses'),button('Add expense',()=>{if(addExpense(card))changed();},'add-expense'));
+ header.append(avatar,label,total,remove,toggle);card.append(header,entries);
+ $('#people').append(card);if(!restoring){updateSharing();calculate();}if(focus)input.focus();return card;
 }
 $('#editor').addEventListener('input',event=>{if(event.target.type==='checkbox')return;changed();if(event.target.hasAttribute('data-name'))updateSharing();});
 $('#editor').onsubmit=event=>{event.preventDefault();calculate(true);if(result)$('#settlement').focus();};

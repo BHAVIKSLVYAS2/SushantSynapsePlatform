@@ -7,13 +7,13 @@ test('bill expenses calculate live, rename safely and copy a precise settlement'
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));await page.setViewportSize({width:390,height:844});await page.goto(base+'/bill-splitter');
  await expect(page.locator('.person-card')).toHaveCount(2);await expect(page.locator('#settlement')).toBeHidden();await expect(page.locator('#advanced')).toHaveCount(0);await expect(page.locator('#mode')).toHaveCount(0);
  await page.locator('[data-name]').nth(0).fill('Aarav');await page.locator('[data-name]').nth(1).fill('Meera');await page.locator('#add').click();await page.locator('[data-name]').nth(2).fill('Neel');
- await page.locator('[data-title]').fill('Dinner');await page.locator('[data-amount]').fill('1200');await expect(page.locator('.settlement-card')).toHaveCount(2);await expect(page.locator('#settlement-cards')).toContainText('Meera pays Aarav');await expect(page.locator('#settlement-cards')).toContainText('\u20b9400.00');
+ await page.locator('[data-title]').fill('Dinner');await page.locator('[data-amount]').fill('1200');await expect(page.locator('.settlement-card')).toHaveCount(2);await expect(page.locator('#settlement-cards')).toContainText('Meera pays ₹400.00 to Aarav');
  await page.locator('#copy').click();await expect(page.locator('#copy-text')).toHaveValue(/Neel pays Aarav \u20b9400.00/);await expect(page.locator('#copy-text')).toHaveValue(/Shared by: Aarav, Meera, Neel/);
- await page.locator('[data-name]').first().fill('Aarav Rao');await expect(page.locator('#copy-text')).toBeHidden();await expect(page.locator('#settlement-cards')).toContainText('Meera pays Aarav Rao');await page.locator('[data-amount]').fill('100.01');await expect(page.locator('#entered-total')).toContainText('100.01');
+ await page.locator('[data-name]').first().fill('Aarav Rao');await expect(page.locator('#copy-text')).toBeHidden();await expect(page.locator('#settlement-cards')).toContainText('Meera pays ₹400.00 to Aarav Rao');await page.locator('[data-amount]').fill('100.01');await expect(page.locator('#entered-total')).toContainText('100.01');
  expect(errors).toEqual([]);expect(writes).toEqual([]);
 });
 test('bill expense exclusions are independent and a payer need not share their expense',async({page})=>{
- await page.goto(base+'/bill-splitter');await page.locator('#example').click();const taxi=page.locator('.expense-row').nth(1);await taxi.locator('summary').click();await taxi.getByRole('checkbox',{name:'Neel',exact:true}).uncheck();await expect(taxi.locator('summary')).toHaveText('Shared by Aarav, Meera');await expect(page.locator('#settlement-cards')).toContainText('Neel pays Aarav');await expect(page.locator('#settlement-cards')).toContainText('\u20b9400.00');
+ await page.goto(base+'/bill-splitter');await page.locator('#example').click();const taxi=page.locator('.expense-row').nth(1);await taxi.locator('summary').click();await taxi.getByRole('checkbox',{name:'Neel',exact:true}).uncheck();await expect(taxi.locator('summary')).toHaveText('Shared by Aarav, Meera');await expect(page.locator('#settlement-cards')).toContainText('Neel pays ₹400.00 to Aarav');
  await taxi.getByRole('checkbox',{name:'Meera',exact:true}).uncheck();await expect(taxi.getByRole('checkbox',{name:'Meera',exact:true})).toBeFocused();await expect(taxi.locator('summary')).toHaveText('Shared by Aarav');await page.locator('#breakdown summary').click();await expect(page.locator('#result')).toContainText('Meera - paid \u20b9300.00 - share \u20b9400.00');
  await page.locator('[data-name]').first().fill('Aarav Rao');await expect(taxi.locator('summary')).toHaveText('Shared by Aarav Rao');await expect(taxi.getByRole('checkbox',{name:'Aarav Rao',exact:true})).toBeChecked();
 });
@@ -22,7 +22,33 @@ test('bill explicit participants survive additions and removal never broadens an
  await page.locator('#add').click();await page.locator('[data-name]').nth(3).fill('Dev');await expect(dinner.getByRole('checkbox',{name:'Dev',exact:true})).not.toBeChecked();
  await dinner.getByRole('checkbox',{name:'Aarav',exact:true}).uncheck();await expect(dinner.locator('summary')).toHaveText('Choose who shares');await expect(page.locator('#copy')).toBeDisabled();await expect(page.locator('.settlement-card')).toHaveCount(0);
  await dinner.getByRole('checkbox',{name:'Dev',exact:true}).check();await expect(page.locator('#copy')).toBeEnabled();await page.locator('.person-card').nth(3).getByRole('button',{name:'Remove person',exact:true}).click();await expect(dinner.locator('summary')).toHaveText('Choose who shares');await expect(page.locator('#copy')).toBeDisabled();
- await dinner.getByRole('checkbox',{name:'Everyone',exact:true}).check();await expect(dinner.locator('summary')).toHaveText('Shared by everyone');await expect(page.locator('#copy')).toBeEnabled();
+ await dinner.getByRole('checkbox',{name:'Everyone',exact:true}).check();await expect(dinner.locator('summary')).toHaveText('Everyone');await expect(page.locator('#copy')).toBeEnabled();
+});
+
+test('reference bill keeps expenses inline and shows the correct ₹250 settlement',async({page},testInfo)=>{
+ await page.setViewportSize({width:390,height:844});await page.goto(base+'/bill-splitter');
+ await page.locator('[data-name]').first().fill('Person 1');await page.locator('[data-name]').nth(1).fill('Person 2');
+ await page.locator('[data-title]').fill('Dinner');await page.locator('[data-amount]').fill('1500');
+ const second=page.locator('.person-card').nth(1);
+ await second.getByRole('button',{name:'Add expense'}).click();
+ await second.locator('[data-title]').fill('Cab');await second.locator('[data-amount]').fill('2000');
+ await expect(page.locator('.bill-overview dd')).toHaveText(['₹3,500.00','2','₹1,750.00']);
+ await expect(page.locator('#settlement-cards')).toHaveText('Person 1 pays ₹250.00 to Person 2');
+ const toggle=second.locator('.toggle-expenses');
+ await toggle.press('Enter');await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(second.locator('[data-amount]')).toBeHidden();
+ await toggle.press('Enter');await expect(second.locator('[data-amount]')).toHaveValue('2000');
+ const calculate=page.getByRole('button',{name:'Calculate & Split',exact:true});
+ expect(await page.locator('#add').evaluate(el=>el.nextElementSibling.id)).toBe('settlement-jump');
+ for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:844});
+  await page.evaluate(theme=>{document.activeElement?.blur();SynapseTheme.write(theme);scrollTo({top:0,behavior:'instant'});},theme);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  const offsets=await page.locator('.expense-row').first().evaluate(row=>[...row.children].map(el=>Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(offsets).size).toBe(1);
+  await expect(calculate).toBeInViewport({ratio:1});
+  if(width===390||width===1440)await page.screenshot({path:testInfo.outputPath(`${theme}-${width}.png`)});
+ }
+ await calculate.press('Enter');await expect(page.locator('#settlement')).toBeFocused();
 });
 test('bill invalid edits clear stale results, fresh resets and expenses can be removed',async({page})=>{
  await page.goto(base+'/bill-splitter');await page.locator('#example').click();await expect(page.locator('#copy')).toBeEnabled();await page.locator('[data-amount]').first().fill('1.001');await expect(page.locator('#copy')).toBeDisabled();await expect(page.locator('.settlement-card')).toHaveCount(0);await expect(page.locator('#status')).toContainText('amount');
