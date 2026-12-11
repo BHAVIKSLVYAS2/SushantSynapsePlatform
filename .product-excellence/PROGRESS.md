@@ -2,6 +2,8 @@
 
 ## Resume the reference-led releases
 
+Full source and release checkpoint on 2026-12-11 IST. Source commit `d0991e98` is tagged on Worker `3b6237de-b4ff-41aa-bfe0-b8e8cfd57b71`. Eight focused Chrome cases passed. Rollback Worker `4dc878f3-b983-4a02-afb5-4f6a7330c3ec`.
+
 Compact Bill Splitter published as Worker `da915f1e-12eb-4469-969f-a5b8d29e74cc`, with rollback to `47bb3dea-3c2f-4efb-8b25-c8422f022fd7`. One overview strip sits above the editor, person cards show paid totals, and View settlement moves keyboard focus to the calculation. Four final Chrome cases passed, including Hindi and Gujarati. The matching local reference fixture verified ₹3,500 total, ₹1,750 per person and ₹250 from Person 1 to Person 2. Both deployed assets matched the build on retry. Live page and browser requests timed out, so a live rendering check remains open. Evidence is under `.publish/bill-compact-*`. The isolated stage contains this release. Ritvayam Daily Rashifal remains next.
 
 Compact Bill Splitter published as Worker `da915f1e-12eb-4469-969f-a5b8d29e74cc`, with rollback to `47bb3dea-3c2f-4efb-8b25-c8422f022fd7`. One overview strip sits above the editor, person cards show paid totals, and View settlement moves keyboard focus to the calculation. Four final Chrome cases passed, including Hindi and Gujarati. The matching local reference fixture verified ₹3,500 total, ₹1,750 per person and ₹250 from Person 1 to Person 2. Both deployed assets matched the build on retry. Live page and browser requests timed out, so a live rendering check remains open. Evidence is under `.publish/bill-compact-*`. The isolated stage contains this release. Ritvayam Daily Rashifal remains next.

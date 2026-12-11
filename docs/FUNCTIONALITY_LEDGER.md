@@ -4,6 +4,10 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Full platform release on 2026-12-11 IST. Cloudflare Worker `3b6237de-b4ff-41aa-bfe0-b8e8cfd57b71` is serving 100% of traffic with source tag `d0991e98`. Eight focused Chrome checks passed across the affected apps. All 16 committed runtime paths matched the production stage byte for byte, and Cloudflare reported zero updated assets. Production variables were preserved and no migrations ran. Rollback Worker `4dc878f3-b983-4a02-afb5-4f6a7330c3ec`. Deployment log is in `.publish/full-release-d0991e98/`.
+
+Production smoke verification returned HTTP 200 for Home, Bill Splitter, Ritual Assist, Moment Studio, JapSeva, Kiraya Saathi and Tournament Lite. All 12 sampled assets matched the build byte for byte.
+
 2026-12-11 IST, deployed as Worker `4dc878f3-b983-4a02-afb5-4f6a7330c3ec`. Bill Splitter places Calculate & Split immediately under the totals. Ritual Assist selected tabs and calendar actions use the Light, Dark and Deep Black theme accents and matching text colours. Six focused Chrome tests passed. Live Chrome confirmed the populated Bill Splitter button fits the 390 × 844 viewport, keyboard submission focuses the settlement, and Vrat Dates and Shraddh & Barsi controls match all three palettes. The three live assets matched the build. Scoped local axe checks found zero violations for the tested controls. Screenshots and the deployment log are in `.publish/bill-ritual-theme-release/`. Production variables were preserved and no migrations ran. Rollback Worker `2d0b3fe4-5794-4584-9d26-602cf600811f`.
 
 Production smoke check for `2d0b3fe4-5794-4584-9d26-602cf600811f` matched the Ritual Assist, Moment Studio, Home and Bill Splitter assets to the build. Chrome confirmed Ritual Assist's selected gold tab and Moment Studio's larger phone and desktop previews, jump link and keyboard design dialog. Live screenshots are in `.publish/ritual-tabs-studio-db0d3567/`.
