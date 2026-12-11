@@ -4,7 +4,7 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
-Home discovery locally hides Digital Samaj from app listings and the app switcher. The direct workspace route keeps its existing access checks. Bill Splitter and Kiraya Saathi exchange places in the default Home order. Existing personal layouts retain their saved order.
+Home catalogue update deployed from `6eb428ff` as Worker `dd59300e-b772-44f7-8f3c-53b76b52ed10`. Live Chrome verified that Digital Samaj is hidden from Home and the app switcher, its direct workspace route responds, and Bill Splitter and Kiraya Saathi exchange places in the default Home order. Saved personal layouts retain their order. The served navigation bundle matched the build. Rollback Worker `fc2628e5-3daf-4f44-bc72-d9d304f2f1f2`. No migrations ran.
 
 Free-app delivery deployed on 2026-12-12 IST from source `c8f38aad` as Worker `fc2628e5-3daf-4f44-bc72-d9d304f2f1f2`. Home and all 15 public app entry routes returned 200 and served the expected release references. Live shared shell and logo bytes matched the build. The previous Worker was `38cfa260-e3f9-4613-b9f4-59be336590fb`. The deployment kept existing variables and ran no migrations. The API suite passed 616 checks, and all seven Cloudflare cases passed on rerun with build write access. Eight focused browser cases and a short Audio Video Studio MP4 export passed. The three-minute export case timed out during encoding. Local and live evidence is in `.publish/frontend-performance/` and `.publish/all-free-live.json`.
 
