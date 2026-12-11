@@ -6,6 +6,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 Bill Splitter now uses platform theme tokens for Calculate & Split, Share split, totals and settlement accents. This removes the fixed mint accent in Deep Black while retaining the reference layout. The local Chrome check verified both primary actions against the shared colour pair in Light, Dark and Deep Black and found zero scoped axe violations with sharing controls open and closed. Evidence is in `.publish/bill-theme-alignment/`.
 
+Source `48da6fb4` deployed as Worker `38cfa260-e3f9-4613-b9f4-59be336590fb`. Live Chrome verified matching primary colours in all three themes and reproduced the ₹250 settlement. The served CSS and JS matched the build. Rollback Worker `9780e988-4fde-458f-aeec-a4a4eddac8e2`. No migrations.
+
 Bill Splitter follows the supplied phone reference with a single totals strip, collapsible person cards, inline expense and sharing controls, Calculate & Split directly below Add person, and a compact settlement. The Calculate action remains reachable on longer phone layouts. Chrome reproduced ₹3,500 total, ₹1,750 per person and Person 1 paying ₹250 to Person 2. Nine focused tests passed across the Bill Splitter and linked public tools suites. Evidence is in `.publish/bill-reference-compact/`.
 
 2026-12-12 IST. Bill Splitter source `3955ef13` is deployed as Worker `9780e988-4fde-458f-aeec-a4a4eddac8e2`. Live Chrome verified the reference calculation and keyboard settlement in Light, Dark and Deep Black, and both live assets matched the build. The local audit found zero scoped axe violations with sharing controls open and closed. Rollback Worker `5b8b0fa6-87e4-4c91-a037-00bddcff2348`. No migrations.
