@@ -1,10 +1,6 @@
 body[data-ui-app=bill-splitter]{
- --bill-accent:var(--ui-accent);--bill-on-accent:var(--ui-on-accent);
- --bill-edge:color-mix(in srgb,var(--bill-accent) 30%,var(--ui-edge));
- --bill-tint:color-mix(in srgb,var(--bill-accent) 12%,var(--ui-solid));
-}
-html[data-theme-style=deep] body[data-ui-app=bill-splitter]{
- --bill-accent:#78ddd1;--bill-on-accent:#092421;
+ --bill-edge:color-mix(in srgb,var(--ui-accent) 30%,var(--ui-edge));
+ --bill-tint:color-mix(in srgb,var(--ui-accent) 12%,var(--ui-solid));
 }
 body[data-local-tool] .workspace{display:grid;gap:12px;align-items:start}
 body[data-ui-app=bill-splitter] #main{padding-block-start:12px}
@@ -28,7 +24,7 @@ body[data-local-tool] .bill-secondary button{background:transparent;border-color
  .bill-overview-item:first-child::before{
   content:'₹';position:absolute;inset-inline-start:9px;top:50%;translate:0 -50%;
   display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
-  background:var(--bill-accent);color:var(--bill-on-accent);font-weight:750;
+  background:var(--ui-accent);color:var(--ui-on-accent);font-weight:750;
  }
 }
 .person-card{
@@ -95,9 +91,11 @@ body[data-local-tool] :is(.add-expense,#add){width:100%;min-height:44px}
 body[data-local-tool] .add-expense{border-style:dashed;margin:2px 0 0}
 :is(.add-expense,#add)::before{content:'+' / '';margin-inline-end:6px;font-size:1.15em}
 .settlement-jump{margin-block:10px 0}
-body[data-ui-app=bill-splitter] .settlement-jump button.primary{
- width:100%;min-height:48px;padding:6px 12px;border-radius:12px;border-color:var(--bill-accent)!important;
- background:var(--bill-accent)!important;color:var(--bill-on-accent)!important;font-weight:750;
+body[data-ui-app=bill-splitter] main button.primary:not(:disabled){
+ background:var(--ui-accent)!important;color:var(--ui-on-accent)!important;border-color:var(--ui-accent)!important;
+}
+body[data-ui-app=bill-splitter] .settlement-jump button{
+ width:100%;min-height:48px;padding:6px 12px;border-radius:12px;font-weight:750;
 }
 .calculate-arrow{margin-inline-start:8px}
 #editor,#settlement{scroll-margin-top:calc(var(--shell-height,72px) + 12px)}
@@ -113,7 +111,7 @@ body[data-local-tool] .settlement-heading .hint{margin:1px 0 0;font-size:.76rem}
 .settlement-heading a{grid-column:1;grid-row:2;justify-self:start;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-size:.78rem}
 #settlement-cards{grid-column:2;grid-row:1;padding-inline-start:8px;border-inline-start:1px solid var(--bill-edge)}
 .settlement-card{margin:4px 0;font-size:.83rem;font-weight:600;overflow-wrap:anywhere}
-.settlement-card strong{color:var(--bill-accent);white-space:nowrap}
+body[data-ui-app=bill-splitter] .settlement-card strong{color:var(--ui-accent);white-space:nowrap}
 #entered-total,#share-status,#breakdown{grid-column:1/-1}
 #entered-total{margin:0;font-size:.9rem}
 .settlement-actions{grid-column:2;grid-row:2;display:flex;gap:6px;flex-wrap:wrap}

@@ -46,6 +46,17 @@ test('reference bill keeps expenses inline and shows the correct ₹250 settleme
   const offsets=await page.locator('.expense-row').first().evaluate(row=>[...row.children].map(el=>Math.round(el.getBoundingClientRect().top)));
   expect(new Set(offsets).size).toBe(1);
   await expect(calculate).toBeInViewport({ratio:1});
+  if(width===390)await expect.poll(()=>page.evaluate(()=>{
+   const probe=document.createElement('span');
+   probe.style.cssText='color:var(--ui-on-accent);background-color:var(--ui-accent)';
+   document.body.append(probe);
+   const {color,backgroundColor}=getComputedStyle(probe);
+   probe.remove();
+   return ['#settlement-jump button','#share-settlement'].every(selector=>{
+    const style=getComputedStyle(document.querySelector(selector));
+    return style.color===color&&style.backgroundColor===backgroundColor;
+   });
+  }),theme+' primary controls match the shared palette').toBe(true);
   if(width===390||width===1440)await page.screenshot({path:testInfo.outputPath(`${theme}-${width}.png`)});
  }
  await calculate.press('Enter');await expect(page.locator('#settlement')).toBeFocused();
