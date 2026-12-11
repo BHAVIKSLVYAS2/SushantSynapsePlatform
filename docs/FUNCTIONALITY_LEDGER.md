@@ -4,7 +4,7 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
-Take a Break refinements put all five Crack the Code clues and its guess controls in the first 390 × 844 px screen. Make 24 uses the page heading and raises the board and operators. Face-Off adds an Edit choices button that focuses the existing choices editor. The local browser matrix covered seven widths in Light, Dark and Deep Black with no horizontal overflow or page errors.
+Take a Break refinements deployed from `dda51002` as Worker `162ea58b-c1bd-4915-9224-26bb36e6e055`. All five Crack the Code clues and its guess controls fit on the initial 390 × 844 px screen. Make 24 uses the page heading, puts the board and operators closer to the top, and enlarges the operator symbols. Face-Off adds an Edit choices button that focuses the existing choices editor. All 15 browser tests passed. The local browser matrix covered seven widths in Light, Dark and Deep Black with no horizontal overflow or page errors. Live Chrome verified the mobile controls, Code validation and Face-Off keyboard focus. Both live assets matched the build. Rollback Worker `dd59300e-b772-44f7-8f3c-53b76b52ed10`. No migrations ran.
 
 Home catalogue update deployed from `6eb428ff` as Worker `dd59300e-b772-44f7-8f3c-53b76b52ed10`. Live Chrome verified that Digital Samaj is hidden from Home and the app switcher, its direct workspace route responds, and Bill Splitter and Kiraya Saathi exchange places in the default Home order. Saved personal layouts retain their order. The served navigation bundle matched the build. Rollback Worker `fc2628e5-3daf-4f44-bc72-d9d304f2f1f2`. No migrations ran.
 
