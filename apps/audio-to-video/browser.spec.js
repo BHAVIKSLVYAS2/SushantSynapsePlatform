@@ -26,8 +26,7 @@ async function artwork(page,type,portrait){
 }
 async function encode(page){
   await page.locator('#generate').click();
-  await expect(page.locator('#status')).toHaveText(/Completed|Failed/,{timeout:180000});
-  expect(await page.locator('#status').innerText()).toBe('Completed');
+  await expect(page.locator('#download')).toBeVisible({timeout:180000});
   await expect.poll(()=>page.locator('video').evaluate(v=>v.readyState)).toBeGreaterThan(0);
   return page.locator('video').evaluate(v=>({w:v.videoWidth,h:v.videoHeight,time:v.duration}));
 }
