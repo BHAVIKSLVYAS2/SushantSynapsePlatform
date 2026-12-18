@@ -171,6 +171,7 @@ const staticAssets={
  '/moment-studio/card-renderer.mjs':'apps/moment-studio/frontend/card-renderer.mjs',
  '/moment-studio/birthday-card.mjs':'apps/moment-studio/frontend/birthday-card.mjs',
  '/moment-studio/birthday-art.jpg':'apps/moment-studio/frontend/birthday-art.jpg',
+ '/moment-studio/memorial-art.jpg':'apps/moment-studio/frontend/memorial-art.jpg',
  '/moment-studio/branding.mjs':'apps/moment-studio/frontend/branding.mjs',
  '/moment-studio/messages.mjs':'apps/moment-studio/frontend/messages.mjs',
  '/moment-studio/cards.css':'apps/moment-studio/frontend/cards.css',

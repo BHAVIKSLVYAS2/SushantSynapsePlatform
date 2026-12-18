@@ -1,6 +1,6 @@
 import {downloadBlob as download} from '/shared/download.mjs';
 import {brandReady,requireBrand} from '/moment-studio/branding.mjs';
-import {occasions,designs,palettes,validate,render,filename} from '/moment-studio/card-renderer.mjs?v=birthday-collection';
+import {occasions,designs,palettes,validate,render,filename,loadMemorialArt} from '/moment-studio/card-renderer.mjs?v=memorial-editorial';
 import {birthdayDesigns,loadBirthdayArt} from '/moment-studio/birthday-card.mjs';
 
 const $=selector=>document.querySelector(selector);
@@ -19,10 +19,11 @@ const allowed=Object.keys(occasions).filter(id=>memorial===['condolence','rememb
 const standardDesigns=Object.keys(designs).filter(id=>memorial?['quiet','elegant','bloom'].includes(id):id!=='quiet');
 const isBirthday=()=>form.elements.occasion.value==='birthday';
 const availableDesigns=()=>isBirthday()?Object.keys(birthdayDesigns):standardDesigns;
-const sympathyDesigns={quiet:'Sympathy Letter',elegant:'Ivory Stationery',bloom:'Botanical Note'};
-const designName=id=>isBirthday()?birthdayDesigns[id]:form.elements.occasion.value==='condolence'?sympathyDesigns[id]:designs[id];
+const sympathyDesigns={quiet:'Sympathy Letter',elegant:'Stillwater',bloom:'Magnolia'};
+const remembranceDesigns={quiet:'Linen Tribute',elegant:'Stillwater Tribute',bloom:'Magnolia Tribute'};
+const designName=id=>isBirthday()?birthdayDesigns[id]:memorial?(form.elements.occasion.value==='condolence'?sympathyDesigns:remembranceDesigns)[id]:designs[id];
 for(const id of allowed)$('#occasion').add(new Option(occasions[id].name,id));
-for(const [id,value]of Object.entries(palettes))$('#palette').add(new Option(value.name,id));
+for(const [id,value]of Object.entries(palettes))$('#palette').add(new Option(memorial&&id==='slate'?'Design colours':value.name,id));
 const signaturePalette=new Option('Design colours','signature');
 $('#palette').prepend(signaturePalette);
 const presets={birthday:['elegant','signature'],congratulations:['elegant','sunshine'],anniversary:['bloom','rose'],festival:['bloom','sunshine'],thanks:['bloom','forest'],invitation:['elegant','lavender'],fun:['bold','ocean'],condolence:['quiet','slate'],remembrance:['quiet','slate']};
@@ -34,7 +35,7 @@ let birthdayArtSettled=false;
 
 function paintThumbnail(canvas,design){
  const {occasion:{value:occasion},language:{value:language},palette:{value:palette}}=form.elements;
-  const name=isBirthday()?(language==='hi'?'मीरा':'Meera'):'';
+ const name=isBirthday()||occasion==='remembrance'?(language==='hi'?'मीरा':'Meera'):occasion==='condolence'?(language==='hi'?'शर्मा परिवार':'Sharma family'):'';
  render(canvas,{...occasions[occasion][language],name,occasion,language,design,palette,format:'square'});
 }
 
@@ -129,11 +130,15 @@ function syncOccasion(){
  if(isBirthday()&&!birthdayArtSettled)loadBirthdayArt().then(()=>{
   birthdayArtSettled=true;
   if(!isBirthday())return;
-  for(const thumbnail of $('#designs').querySelectorAll('.design-choice')){
-   paintThumbnail(thumbnail.querySelector('canvas'),thumbnail.querySelector('input').value);
-  }
-  draw();
+  refreshArtwork();
  });
+}
+
+function refreshArtwork(){
+ for(const choice of $('#designs').querySelectorAll('.design-choice')){
+  paintThumbnail(choice.querySelector('canvas'),choice.querySelector('input').value);
+ }
+ draw();
 }
 
 form.addEventListener('input',event=>{
@@ -264,6 +269,7 @@ const language=params.get('language');
 form.elements.occasion.value=allowed.includes(initialOccasion)?initialOccasion:memorial?'condolence':'birthday';
 if(['en','hi'].includes(language))form.elements.language.value=language;
 starterWording();syncOccasion();
+if(memorial)loadMemorialArt().then(refreshArtwork);
 
 const designDialog=$('#card-design'),openDesign=$('#open-card-design');
 openDesign.onclick=()=>{

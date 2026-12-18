@@ -254,13 +254,24 @@ test('all studio sections are discoverable on mobile with exactly one current se
 test('editable bilingual condolences, all branded card designs and real PNG export, merged navigation and private copying',async({page},testInfo)=>{
 const api=[],errors=[];page.on('request',r=>{if(r.url().includes('/api/')&&new URL(r.url()).pathname!=='/api/platform/visitors'&&!(r.method()==='GET'&&new URL(r.url()).pathname==='/api/auth/status'))api.push(r.url());});page.on('pageerror',e=>errors.push(e.message));await page.route('**/api/**',r=>r.abort());await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));await page.goto(base+'/moment-studio?mode=cards&occasion=condolence');await expect(page).toHaveTitle(/Moment Studio/);await expect(page.locator('#occasion')).toHaveValue('condolence');await page.locator('#open-card-design').press('Enter');await expect(page.getByRole('radio',{name:'Sympathy Letter',exact:true})).toBeChecked();await page.keyboard.press('Escape');await expect(page.locator('#open-card-design')).toBeFocused();
  const artwork=new Set();
- for(const name of ['Sympathy Letter','Ivory Stationery','Botanical Note']){
+ await page.evaluate(async()=>{const {loadMemorialArt}=await import('/moment-studio/card-renderer.mjs?v=memorial-editorial');await loadMemorialArt();});
+ await page.locator('[name=name]').fill('Sharma family');
+ for(const name of ['Sympathy Letter','Stillwater','Magnolia']){
   await expect(page.locator('#design-name')).toHaveText(name);
   await page.locator('#card').screenshot({path:testInfo.outputPath(name+'.png')});
   artwork.add(await page.locator('#card').evaluate(canvas=>canvas.toDataURL()));
   await page.getByRole('button',{name:'Next design',exact:true}).press('Enter');
  }
  expect(artwork.size).toBe(3);
+ for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(value=>SynapseTheme.write(value,true),theme);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${theme} ${width}`).toBe(true);
+  if(width===390||width===1440){
+   await page.evaluate(()=>scrollTo(0,0));
+   await page.screenshot({path:testInfo.outputPath(`sympathy-${theme}-${width}.png`),fullPage:width===390});
+  }
+ }
 await page.locator('#card-options > summary').click();
 for(const language of ['en','hi']){await page.locator('#language').selectOption(language);await expect(page.locator('#download')).toBeEnabled();if(language==='hi')await expect(page.locator('[name=message]')).toHaveValue(/\p{Script=Devanagari}/u);}await page.locator('.export-options summary').click();await page.locator('#copy-message').click();await expect(page.locator('#message-copy')).toHaveValue(/Sushant Synapse/);await expect(page.locator('#message-copy')).toHaveValue(/Moment Studio/);await page.locator('[name=name]').fill('आदरणीय अनन्या');
 await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false}));
@@ -286,7 +297,7 @@ test('public catalogue opens the canonical Moment Studio entry',async({page})=>{
  await expect(page.locator('#certificate')).toBeVisible();
 });
 
-test('personal awards suggest a fun card and memorial gatherings keep separate export regions',async({page})=>{
+test('personal awards suggest a fun card and memorial gatherings keep separate export regions',async({page},testInfo)=>{
  await page.goto(base+'/moment-studio');
  await page.locator('#certificate-options > summary').click();
  const options=await page.locator('[name=type] option').allTextContents();
@@ -301,6 +312,7 @@ test('personal awards suggest a fun card and memorial gatherings keep separate e
  await page.locator('[name=name]').fill('Meera Sharma');await page.locator('#card-options > summary').click();await page.locator('[name=from]').fill('Sharma family');
  await expect(page.locator('#card')).toHaveAttribute('aria-label',/Prayer meeting.*Community Hall, Pune.*Sharma family/);
  await expect(page.locator('#download')).toBeEnabled();
+ await page.locator('#card').screenshot({path:testInfo.outputPath('prayer-meeting.png')});
  await page.locator('#remembrance-gathering summary').click();await expect(page.locator('#card')).not.toHaveAttribute('aria-label',/Prayer meeting/);
  const results=await page.evaluate(async()=>{
   const {render,occasions}=await import('/moment-studio/card-renderer.mjs');
@@ -317,6 +329,9 @@ test('personal awards suggest a fun card and memorial gatherings keep separate e
   return results;
  });
  for(const result of results){expect(result.fits).toBe(true);for(let i=0;i<result.ordered.length;i++){expect(result.ordered[i]).toBeTruthy();expect(result.ordered[i].bottom).toBeLessThan(i===3?result.watermarkTop:result.ordered[i+1].top);}if(result.preview)fs.writeFileSync('.publish/moment-memorial-preview.png',Buffer.from(result.preview.split(',')[1],'base64'));}
+ await page.locator('#occasion').selectOption('remembrance');
+ await expect(page.locator('#design-name')).toHaveText('Linen Tribute');
+ await page.locator('#card').screenshot({path:testInfo.outputPath('linen-tribute.png')});
 });
 
 test('donation appreciation stays readable and oversized certificates cannot export',async({page})=>{

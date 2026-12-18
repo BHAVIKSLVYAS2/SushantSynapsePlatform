@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Moment Studio editorial condolence redesign (local). Sympathy Letter, Stillwater and Magnolia use original linen, lakeside and magnolia artwork respectively. Remembrance uses a full-width portrait composition. Gathering notices group event information above the message. The same renderer serves the editable preview and both PNG sizes, with English and Hindi text and optional local photos.
+
 Moment Studio production release (2026-12-19 IST). Commit `3f813632` is active as Worker `1af4273a-dbaa-47a4-ab49-986b4a21c8cc`. All 16 Moment Studio Chrome workflows and four Node checks passed locally. Live Chrome verified the birthday, condolence and remembrance entry points, three distinct sympathy designs, square and vertical PNG downloads, and Light, Dark and Deep Black across seven widths for birthday and condolence. Production health returned 200 and four live assets matched the release build. The deploy used `--keep-vars` with no migrations. Rollback Worker `3cb72a67-ed9d-46eb-8587-edb00b23cce7`. Evidence is in `.publish/moment-studio-live/`.
 
 Moment Studio condolence templates (2026-12-19 IST). Sympathy Letter, Ivory Stationery and Botanical Note have distinct layouts. Remembrance retains a portrait-led tribute, while a prayer meeting or other gathering leads with the event name and groups the date, time and venue together. The editor keeps English and Hindi wording, the personal photo and the optional sender and details.

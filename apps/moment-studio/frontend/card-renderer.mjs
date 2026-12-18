@@ -19,101 +19,108 @@ export function filename(data){const safe=data.title.normalize('NFKC').replace(/
 const font='"Segoe UI", "Nirmala UI", Arial, sans-serif';
 function lines(ctx,text,width){const output=[];const segmenter=new Intl.Segmenter(undefined,{granularity:'grapheme'});for(const paragraph of text.split('\n')){let line='';for(const word of paragraph.split(/\s+/).filter(Boolean)){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width<=width){line=candidate;continue;}if(line){output.push(line);line='';}if(ctx.measureText(word).width<=width){line=word;continue;}for(const {segment}of segmenter.segment(word)){if(line&&ctx.measureText(line+segment).width>width){output.push(line);line='';}line+=segment;}}output.push(line);}return output;}
 function textBlock(ctx,text,{x,y,width,height,max=44,min=24,bold=false,color,align='center',family,vertical='center',italic=false}){if(!text)return true;let wrapped,size;for(size=max;size>=min;size--){ctx.font=`${italic?'italic ':''}${bold?600:400} ${size}px ${family||(bold?'Georgia, "Nirmala UI", serif':font)}`;wrapped=lines(ctx,text,width);if(wrapped.length*size*1.45<=height)break;}if(size<min)return false;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';const step=size*1.45,top=vertical==='start'?y:y+(height-wrapped.length*step)/2;wrapped.forEach((line,i)=>ctx.fillText(line,align==='left'?x:x+width/2,top+step*(i+.5)));return true;}
-// Occasion-specific compositions share the same measured text and export path.
-function botanical(ctx,x,y,scale,p,mirror=false){
- ctx.save();ctx.translate(x,y);ctx.scale(mirror?-scale:scale,scale);ctx.strokeStyle=p.accent;ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(0,110);ctx.bezierCurveTo(25,55,10,-45,88,-120);ctx.stroke();
- for(let i=0;i<8;i++){const px=12+i*7,py=80-i*24;for(const side of [-1,1]){ctx.save();ctx.translate(px,py);ctx.rotate(side*.72);ctx.globalAlpha=i%2?.65:.9;ctx.fillStyle=i%2?p.soft:p.accent;ctx.beginPath();ctx.ellipse(side*14,-13,10,25,side*.18,0,Math.PI*2);ctx.fill();ctx.restore();}}
- ctx.restore();
+const memorialStyles={
+ quiet:{panel:0,bg:'#f8f3e9',ink:'#242f39',accent:'#53616a',soft:'#e9e1d4'},
+ elegant:{panel:1,bg:'#15252f',ink:'#faf2e7',accent:'#d4d9dd',soft:'#283d4c'},
+ bloom:{panel:2,bg:'#f3f2e8',ink:'#27372d',accent:'#465c4b',soft:'#dce3d6'}
+};
+let memorialArt,memorialLoading;
+export function loadMemorialArt(){
+ if(!memorialLoading)memorialLoading=(async()=>{
+  const image=new Image();
+  image.src='/moment-studio/memorial-art.jpg';
+  let timeout;
+  try{
+   await Promise.race([image.decode(),new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(Error('Artwork timed out')),7000);
+   })]);
+   memorialArt=image;
+  }catch{}finally{clearTimeout(timeout);}
+ })();
+ return memorialLoading;
 }
-function portrait(ctx,image,x,y,width,height,radius,p){
- ctx.save();ctx.fillStyle=p.bg;ctx.strokeStyle=p.accent;ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(x-9,y-9,width+18,height+18,radius+9);ctx.stroke();
- ctx.beginPath();ctx.roundRect(x,y,width,height,radius);ctx.clip();
- const scale=Math.max(width/image.width,height/image.height);ctx.drawImage(image,x+(width-image.width*scale)/2,y+(height-image.height*scale)/2,image.width*scale,image.height*scale);ctx.restore();
-}
-function occasionCard(canvas,d,image){
- const {width:w,height:h}=sizes[d.format],p=palettes[d.palette],story=d.format==='story';
- canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');let fits=true;const overflow=[];
- const sans='"Segoe UI", "Nirmala UI", Arial, sans-serif',serif='Georgia, "Nirmala UI", serif';
- const block=(value,x,y,width,height,max,min=24,bold=false,align='center',family=serif,color=p.ink,vertical='center')=>{if(!textBlock(ctx,value,{x,y,width,height,max,min,bold,align,family,color,vertical})){fits=false;overflow.push(value);}};
- const line=(x,y,width,color=p.accent)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+width,y);ctx.stroke();ctx.restore();};
+
+function occasionCard(canvas,d,photo){
+ const {width:w,height:h}=sizes[d.format],story=d.format==='story',hi=d.language==='hi';
+ const style=memorialStyles[d.design]||memorialStyles.quiet;
+ const p=d.palette==='slate'?style:palettes[d.palette],{panel}=style;
+ const serif='Georgia, "Nirmala UI", serif';
+ canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d'),overflow=[];
  ctx.fillStyle=p.bg;ctx.fillRect(0,0,w,h);
+ function box(value,x,y,width,height,max,{min=23,family=serif,color=p.ink,bold=false,vertical='center'}={}){
+  if(!textBlock(ctx,value,{x,y,width,height,max,min,family,color,bold,vertical,align:'left'}))overflow.push(value);
+ }
+ function art(x,y,width,height,source=photo||memorialArt){
+  if(!source){
+   const gradient=ctx.createLinearGradient(x,y,x+width,y+height);
+   gradient.addColorStop(0,p.soft);gradient.addColorStop(1,p.bg);
+   ctx.fillStyle=gradient;ctx.fillRect(x,y,width,height);return;
+  }
+  if(source===photo){
+   const scale=Math.min(width/source.width,height/source.height);
+   const dw=source.width*scale,dh=source.height*scale;
+   ctx.fillStyle=p.soft;ctx.fillRect(x,y,width,height);
+   ctx.drawImage(source,x+(width-dw)/2,y+(height-dh)/2,dw,dh);
+   return;
+  }
+  const sourceWidth=Math.floor(source.width/3)-8;
+  const scale=Math.max(width/sourceWidth,height/source.height),sw=width/scale,sh=height/scale;
+  const sx=panel*(source.width/3)+4+(sourceWidth-sw)/2;
+  ctx.drawImage(source,sx,(source.height-sh)/2,sw,sh,x,y,width,height);
+ }
+ function body(x,y,width,end,{max=48,serifBody=true,signoff=false}={}){
+  const details=d.details?(story?100:78):0;
+  const sender=d.from?(story?76:63):0;
+  box(d.message,x,y,width,end-y-details-sender,max,{family:serifBody?serif:font,vertical:'start'});
+  box(d.details,x,end-details-sender,width,details,story?34:29,{family:font,color:p.accent,min:18});
+  const from=d.from?(hi?'प्रेषक: ':signoff?'With care, ':'From: ')+d.from:'';
+  box(from,x,end-sender,width,sender,story?34:29,{family:font,color:p.accent,min:18});
+ }
  if(d.event||d.when||d.place){
-  // A gathering notice leads with the event and groups practical details together.
-  const header=story?520:278,contentWidth=image?630:824;
+  const x=90,width=900,header=story?550:290;
+  const headerWidth=625;
   ctx.fillStyle=p.soft;ctx.fillRect(0,0,w,header);
-  if(image)portrait(ctx,image,797,story?145:46,190,190,10,p);
-  block(d.event||d.title,105,story?105:38,contentWidth,story?210:125,story?88:64,30,false,'left');
-  block(d.name,105,story?322:168,contentWidth,story?150:90,story?58:46,25,false,'left');
-  const dateY=story?565:300,placeY=story?662:374;
-  block(d.when,105,dateY,870,story?85:65,story?48:38,22,true,'left',sans);
-  block(d.place,105,placeY,870,story?128:90,story?44:36,22,false,'left',sans);
-  const bodyY=story?855:500,bodyEnd=story?1590:890,details=d.details?(story?145:92):0;
-  line(105,bodyY-20,85);
-  const message=d.event&&d.title!==occasions[d.occasion][d.language].title?[d.title,d.message].filter(Boolean).join('\n'):d.message;
-  block(message,105,bodyY,870,bodyEnd-bodyY-details,story?46:37,23,false,'left',sans,p.ink,'start');
-  if(d.details)block(d.details,105,bodyEnd-details,870,details,story?34:28,20,false,'left',sans,p.accent);
-  if(d.from)block((d.language==='hi'?'प्रेषक: ':'From: ')+d.from,105,story?1685:900,870,story?100:64,32,20,false,'left',sans);
-  drawWatermark(ctx,{x:60,y:h-104,width:w-120,height:64,ink:p.ink,background:p.bg});
-  return {fits,overflow,width:w,height:h};
- }
- if(d.occasion==='condolence'&&!image&&!d.event&&!d.when&&!d.place){
-  // Sympathy is addressed to the bereaved, rather than presented as a memorial poster.
-  const left=story?160:145,width=w-left*2;
-  const align=d.design==='elegant'?'center':'left';
-  if(d.design==='elegant'){
-   ctx.fillStyle=p.soft;ctx.fillRect(55,55,w-110,story?570:350);
-  }else if(d.design==='bloom'){
-   botanical(ctx,w-150,story?240:135,.75,p,true);
-   botanical(ctx,70,h-260,.65,p);
-  }else{
-   ctx.save();ctx.strokeStyle=p.accent;ctx.lineWidth=2;
-   for(const offset of [0,34]){
-    ctx.beginPath();ctx.moveTo(660,125+offset);ctx.bezierCurveTo(835,38+offset,862,236-offset,1080,76+offset);ctx.stroke();
-   }
-   ctx.restore();
-  }
-  block(d.title,left,story?275:182,width,story?285:180,story?94:72,32,false,align,serif);
-  block(d.name?(d.language==='hi'?'प्रिय ':'Dear ')+d.name:'',left,story?635:411,width,story?110:80,story?43:35,24,false,align,serif,p.accent);
-  const details=d.details?(story?130:85):0;
-  const messageY=story?(d.name?820:625):(d.name?550:410);
-  block(d.message,left,messageY,width,(story?1500:820)-messageY-details,story?47:39,24,false,align,serif,p.ink,'start');
-  if(d.details)block(d.details,left,(story?1500:820)-details,width,details,30,20,false,align,sans,p.accent);
-  if(d.from)block((d.language==='hi'?'प्रेषक: ':'With care, ')+d.from,left,story?1660:895,width,story?90:63,34,20,false,align,serif);
-  drawWatermark(ctx,{x:60,y:h-104,width:w-120,height:64,ink:p.ink,background:p.bg});return {fits,overflow,width:w,height:h};
- }
- {
-  // A single frame and sparse branches leave the person's name as the focus.
-  if(d.design==='elegant'){
-   ctx.fillStyle=p.soft;ctx.fillRect(0,0,w,story?150:100);line(80,story?150:100,w-160);
-   line(80,h-145,w-160);
-  }else{
-   ctx.strokeStyle=p.accent;ctx.lineWidth=1.5;ctx.strokeRect(42,42,w-84,h-84);
-   botanical(ctx,67,story?310:235,.8,p);botanical(ctx,w-67,h-280,.65,p,true);
-  }
-  if(d.design==='bloom'){
-   botanical(ctx,w-110,story?310:235,.8,p,true);
-   for(const [x,y]of [[110,story?180:125],[w-110,h-205]]){ctx.save();ctx.fillStyle=p.soft;for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.beginPath();ctx.ellipse(x+18*Math.cos(a),y+18*Math.sin(a),12,23,a,0,Math.PI*2);ctx.fill();}ctx.fillStyle=p.accent;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.restore();}
-  }
-  block(d.language==='hi'?'स्नेह और संवेदना के साथ':d.occasion==='remembrance'?'A LIFE REMEMBERED':'WITH DEEPEST SYMPATHY',150,story?76:62,780,42,22,20,false,'center',sans,p.accent);
-  if(image){const side=story?500:280;portrait(ctx,image,(w-side)/2,story?225:130,side,side,side/2,p);}
-  else{
-   // A small olive sprig gives a deliberate focal point when no photo is supplied.
-   ctx.save();ctx.translate(w/2-12,story?280:195);ctx.rotate(-.65);botanical(ctx,0,0,.38,p);ctx.restore();
-  }
-  const titleY=story?(image?790:400):(image?440:262),nameY=story?(image?960:580):(image?525:365);
-  block(d.title,140,titleY,800,story?125:76,story?62:43,27);
-  block(d.occasion==='condolence'&&d.name?(d.language==='hi'?'\u092a\u094d\u0930\u093f\u092f ':'To ')+d.name:d.name,130,nameY,820,story?170:115,story?82:64,28,true);
-  const messageY=story?(d.name?(image?1160:800):titleY+165):(d.name?(image?650:530):titleY+98),messageEnd=story?1550:850;
-  const detailsHeight=d.details?(story?105:62):0;
-  block(d.message,170,messageY,740,messageEnd-messageY-detailsHeight,story?42:34,22,false,'center',sans,p.ink,'start');
-  if(d.details)block(d.details,160,messageEnd-detailsHeight+8,760,detailsHeight-8,story?29:25,18,false,'center',sans,p.accent);
-  const fromY=story?1710:926;line(480,fromY-22,120);
-  block(d.from?(d.language==='hi'?'प्रेषक: ':'From: ')+d.from:'',145,fromY,790,story?85:43,story?31:27,20,false,'center',sans);
+  if(photo)art(780,story?124:48,210,story?300:198,photo);
+  else art(786,0,294,header);
+  box(d.event||d.title,x,story?84:35,headerWidth,story?226:140,story?106:76);
+  box(d.name,x,story?320:177,headerWidth,story?145:90,story?62:45);
+  const hasCustomTitle=d.event&&d.title!==occasions[d.occasion][d.language].title;
+  const dateY=header+(story?66:35),dateH=d.when?(story?106:76):0;
+  const placeY=dateY+dateH,placeH=d.place?(story?146:96):0;
+  box(d.when,x,dateY,width,dateH,story?60:44,{family:font,bold:true});
+  box(d.place,x,placeY,width,placeH,story?46:37,{family:font});
+  const customY=placeY+placeH+(story?56:26),customH=hasCustomTitle?(story?98:64):0;
+  if(hasCustomTitle)box(d.title,x,customY,width,customH,story?42:32);
+  body(x,customY+customH,width,h-(story?160:120),{max:story?49:36,serifBody:false});
+ }else if(d.occasion==='remembrance'){
+  // A full-width image leads the tribute, with its own uninterrupted reading area below.
+  const imageH=story?(photo?915:790):(photo?480:440);
+  art(0,0,w,imageH);
+  const titleY=imageH+(story?52:24),titleH=story?132:88,nameH=d.name?(story?200:119):0;
+  box(d.title,88,titleY,904,titleH,d.name?(story?56:45):(story?90:67),{color:d.name?p.accent:p.ink});
+  box(d.name,88,titleY+titleH,904,nameH,story?118:86);
+  body(88,titleY+titleH+nameH+(story?38:16),904,h-118,{max:story?53:37});
+ }else{
+  const sideArt=panel===1&&!story;
+  const bottomArt=panel===2;
+  const x=sideArt?435:90,width=sideArt?566:900;
+  const artH=panel===0?(story?430:190):580;
+  const bottomY=story?1160:620;
+  if(sideArt)art(0,0,370,h-100);
+  else if(bottomArt)art(0,bottomY,w,h-bottomY-104);
+  else art(0,0,w,artH);
+  const titleY=sideArt?104:bottomArt?(story?115:65):artH+(story?58:29);
+  const titleH=story?122:81;
+  const greetingH=d.name?(story?118:75):0;
+  box(d.title,x,titleY,width,titleH,story?62:48,{color:p.accent});
+  const greeting=d.name?(hi?'प्रिय ':'Dear ')+d.name:'';
+  box(greeting,x,titleY+titleH,width,greetingH,story?70:51);
+  const bodyY=titleY+titleH+greetingH+(story?50:24);
+  body(x,bodyY,width,bottomArt?bottomY-24:h-125,{max:bottomArt?(story?59:46):(story?69:58),signoff:true});
  }
  drawWatermark(ctx,{x:60,y:h-104,width:w-120,height:64,ink:p.ink,background:p.bg});
- return {fits,overflow,width:w,height:h};
+ return {fits:!overflow.length,overflow,width:w,height:h};
 }
 export function render(canvas,raw,image=null){
  const specific=validate(raw);
