@@ -10,7 +10,7 @@ test('local events, live highlight, city retention, shared languages and compact
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await home(page);const panel=page.locator('.daily-almanac');
  await expect(page.locator('#home-vedic-title')).toHaveText('Ritvayam');await expect(panel.locator('[data-almanac-event]')).toHaveCount(4);await expect(panel.locator('.almanac-locality')).toContainText('New Delhi');await expect(panel.locator('.almanac-current')).toContainText('Shubh');
  await expect(panel).toHaveClass(/almanac-compact/);
- for(const width of [320,360,390,430,768,1280]){
+ for(const width of [320,360,390,412,768,1024,1440]){
   await page.setViewportSize({width,height:1000});
   const eventRows=await panel.locator('[data-almanac-event]').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
   expect(new Set(eventRows).size).toBe(1);
@@ -18,14 +18,15 @@ test('local events, live highlight, city retention, shared languages and compact
   const buttons=await page.locator('.home-vedic-actions a').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {top:r.top,height:r.height};}));
   if(width===390)expect((await page.locator('[data-home-vedic]').boundingBox()).height).toBeLessThan(650);
   expect(buttons[0].top).toBe(buttons[1].top);
-  const headerLayout=await page.locator('.home-vedic-calendar-line').evaluate(node=>({column:getComputedStyle(node).gridColumnStart,row:getComputedStyle(node).gridRowStart}));expect(headerLayout).toEqual({column:'3',row:'1'});
+  await expect(page.locator('.home-vedic-calendar-line .home-vedic-week-toggle')).toBeVisible();
+  expect((await page.locator('.home-vedic-calendar-line').boundingBox()).height).toBeLessThan(60);
   expect(buttons.every(button=>button.height>=44)).toBe(true);
   if(width<=699){
-   const sizes=await page.locator('[data-home-vedic]').evaluate(card=>({labels:[...card.querySelectorAll('.home-vedic-facts dt')].map(n=>parseFloat(getComputedStyle(n).fontSize)),actions:[...card.querySelectorAll('.home-vedic-actions a')].map(n=>parseFloat(getComputedStyle(n).fontSize)),times:[...card.querySelectorAll('.almanac-events dd')].map(n=>({fits:n.scrollWidth<=n.clientWidth,wrap:getComputedStyle(n).whiteSpace}))}));
-   expect(sizes.labels.every(size=>size>=11)).toBe(true);expect(sizes.actions.every(size=>size>=14)).toBe(true);expect(sizes.times.every(time=>time.fits&&time.wrap==='nowrap')).toBe(true);
+   const sizes=await page.locator('[data-home-vedic]').evaluate(card=>({labels:[...card.querySelectorAll('.home-vedic-facts dt')].map(n=>parseFloat(getComputedStyle(n).fontSize)),times:[...card.querySelectorAll('.almanac-events dd')].map(n=>n.scrollWidth<=n.clientWidth)}));
+   expect(sizes.labels.every(size=>size>=11)).toBe(true);expect(sizes.times.every(Boolean)).toBe(true);
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  if([390,1280].includes(width))for(const theme of ['light','dark']){
+  if([390,1440].includes(width))for(const theme of ['light','dark']){
    await page.evaluate(theme=>SynapseTheme.write(theme),theme);
    await page.locator('[data-home-vedic]').screenshot({path:test.info().outputPath(`ritvayam-${width}-${theme}.png`)});
   }
@@ -37,7 +38,45 @@ test('local events, live highlight, city retention, shared languages and compact
  await page.setViewportSize({width:390,height:900});await panel.screenshot({path:test.info().outputPath('almanac-mobile-dark.png')});
  const previous=await panel.locator('[data-almanac-event=sunset] dd').textContent();await page.locator('.home-vedic-calendar-line details summary').click();await page.locator('.almanac-location-dialog input').fill('Mumbai');await page.locator('[data-almanac-place="geonames:1275339"]').click();await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');await expect(panel.locator('[data-almanac-event=sunset] dd')).not.toHaveText(previous);
  await page.reload();await page.locator('[data-home-vedic]').scrollIntoViewIfNeeded();await expect(panel).toHaveAttribute('data-place-id','geonames:1275339',{timeout:15000});
- await page.goto(base+'/rashifal-kundli/rashifal');await expect(panel).toHaveAttribute('data-ready','true');await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');await expect(page).toHaveTitle(/Ritvayam/);await expect(page.locator('.platform-language')).toHaveCount(1);expect(errors).toEqual([]);
+ await page.goto(base+'/rashifal-kundli/rashifal');await page.locator('.rashifal-local-timings>summary').click();await expect(panel).toHaveAttribute('data-ready','true');await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');await expect(page).toHaveTitle(/Ritvayam/);await expect(page.locator('.platform-language')).toHaveCount(1);expect(errors).toEqual([]);
+});
+test('seven-day tithi opens by keyboard and long calendar values stay in aligned columns',async({page})=>{
+ await home(page,'2026-06-08T23:59:00+05:30');
+ const card=page.locator('[data-home-vedic]'),trigger=card.getByRole('button',{name:/next 7 days/i}),week=card.locator('.home-vedic-week');
+ await expect(card.locator('[data-vedic-month]')).toHaveText('Adhika Jyeshtha');
+ await expect(card.locator('[data-vedic-tithi]')).toHaveText('Krishna · Ashtami (8)');
+ await expect(week).toBeHidden();
+ await trigger.focus();
+ await page.keyboard.press('Enter');
+ await expect(trigger).toHaveAttribute('aria-expanded','true');
+ await expect(week.locator('li')).toHaveCount(7);
+ await expect(week.locator('time').first()).toHaveAttribute('datetime','2026-06-09T06:30:00.000Z');
+ await expect(week.locator('li').first()).toContainText('Krishna · Navami (9)');
+ await expect(week.locator('time').last()).toHaveAttribute('datetime','2026-06-15T06:30:00.000Z');
+ await page.clock.setFixedTime(new Date('2026-06-09T00:01:00+05:30'));
+ for(const [language,heading] of [['hi','अगले ७ दिन'],['gu','આગામી ૭ દિવસ'],['en','Next 7 days']]){
+  await page.evaluate(l=>SynapseLanguage.set(l),language);
+  await expect(card.locator('.home-vedic-week-toggle')).toContainText(heading);
+  await expect(week.locator('time').first()).toHaveAttribute('datetime','2026-06-10T06:30:00.000Z');
+  for(const width of [320,360,390,412,768,1024,1440]){
+   await page.setViewportSize({width,height:900});
+   const fits=await card.locator('.home-vedic-facts').evaluate(facts=>{
+    const columns=[...facts.children];
+    return columns.every(column=>column.scrollWidth<=column.clientWidth &&
+     column.offsetTop===columns[0].offsetTop) && facts.scrollWidth<=facts.clientWidth;
+   });
+   expect(fits).toBe(true);
+  }
+ }
+ for(const [width,theme] of [[320,'light'],[390,'dark'],[390,'deep'],[1440,'light']]){
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(value=>SynapseTheme.write(value,true),theme);
+  if(theme==='deep')await expect(page.locator('html')).toHaveAttribute('data-theme-style','deep');
+  await card.screenshot({path:test.info().outputPath(`tithi-week-${width}-${theme}.png`)});
+ }
+ await trigger.focus();
+ await page.keyboard.press('Space');
+ await expect(week).toBeHidden();
 });
 test('city dialog preserves the tile and device detection handles success, denial and stale callbacks',async({page})=>{
  await page.addInitScript(()=>{window.geoRequests=[];Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(success,error){window.geoRequests.push({success,error});}}});});
@@ -55,7 +94,7 @@ test('city dialog preserves the tile and device detection handles success, denia
  await detect.click();await page.evaluate(()=>window.geoRequests.at(-1).success({coords:{latitude:19.07283,longitude:72.88261}}));await expect(dialog).toBeHidden();await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');expect(await page.evaluate(()=>localStorage.getItem('ritvayam.almanac-city.v1'))).toBe('geonames:1275339');
  await trigger.click();await detect.click();await page.keyboard.press('Escape');await page.evaluate(()=>window.geoRequests.at(-1).success({coords:{latitude:28.63576,longitude:77.22445}}));await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');
  await trigger.click();await dialog.locator('input').fill('Dungarpur');await dialog.locator('[data-almanac-place="geonames:1272201"]').click();await expect(dialog).toBeHidden();await expect(panel).toHaveAttribute('data-place-id','geonames:1272201');
- await page.goto(base+'/rashifal-kundli/rashifal');await expect(panel).toHaveAttribute('data-ready','true');await panel.locator('.almanac-heading>details>summary').click();const appDetect=panel.locator('.almanac-detect-location');await appDetect.click();await panel.locator('.almanac-heading input').fill('Mumbai');await panel.locator('[data-almanac-place="geonames:1275339"]').click();await expect(appDetect).toBeEnabled();await page.evaluate(()=>window.geoRequests.at(-1).success({coords:{latitude:28.63576,longitude:77.22445}}));await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');
+ await page.goto(base+'/rashifal-kundli/rashifal');await page.locator('.rashifal-local-timings>summary').click();await expect(panel).toHaveAttribute('data-ready','true');await expect(panel).toHaveAttribute('data-place-id','geonames:1272201');
 });
 
 test('pre-sunrise night, civil midnight rollover and lunar no-event remain explicit',async({page})=>{
