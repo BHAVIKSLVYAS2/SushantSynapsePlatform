@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Spreadsheet and share export production release. Source `e6ddc945` is active as Worker `72f26db0-bde0-466e-a080-299a05213621`. Live Chrome downloaded the Timetable and Tournament Excel samples and the BatchFee and Moment Studio CSV samples. It also verified the direct card export buttons, eight exact production assets and health HTTP 200. Local Chrome verified the new Ritual Assist English and Hindi share exports and same-date grouping. No migrations ran. Rollback Worker `b520a615-749b-4a85-b889-e70ba98b20bf`. Evidence is in `.publish/spreadsheet-samples-live/` and `.publish/ritual-share-approved-sample/`.
+
 Spreadsheet setup actions (local). Timetable exposes the filled Excel sample beside Import Excel and keeps backups under Files & backups. BatchFee Lite offers student CSV import and its example on the Students screen. Moment Studio exposes batch certificates in one disclosure, with its example CSV next to the upload. Tournament Lite keeps both Excel actions together with shorter instructions.
 
 Ritual Assist upcoming dates share image (local). The PNG uses a short green jali header, large date and observance type, and one date label per day. Confirmation stays beside the individual entry. All selected events and their order within each day remain in the English and Hindi export, with the existing share and download behavior.
