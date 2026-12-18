@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Ritvayam tithi preview refinement (2026-12-18 IST, local). A dedicated 7-day tithi button opens an inline date and tithi list immediately below the current calendar values. The preview shows its noon IST basis and the same button collapses it. Screenshots are in `.publish/ritvayam-disclosure-browser/`.
+
 Ritvayam Home card refinement (2026-12-18 IST, local). The calendar facts use aligned columns that wrap long lunar month and tithi names. The compact date control expands seven days of tithi starting tomorrow, calculated at noon IST, in English, Hindi and Gujarati. Chrome verified keyboard operation, the IST date rollover, long values across seven widths from 320 to 1440 px, and Light, Dark and Deep Black. Screenshots are in `.publish/ritvayam-tithi-browser/`.
 
 Production deployment (2026-12-18 IST). Source `5402c85e` deployed as Worker `c1b77bb1-5c07-4fd9-b052-52c301ad0186`. Live Chrome verified aligned calendar facts at 320, 390 and 1440 px, keyboard access to all seven dates, and byte-for-byte matches for the three release assets. Production health returned HTTP 200 with D1 storage. Rollback target `162ea58b-c1bd-4915-9224-26bb36e6e055`. No migrations ran. Evidence is in `.publish/ritvayam-tithi-live.json` and `.publish/ritvayam-tithi-live.png`.

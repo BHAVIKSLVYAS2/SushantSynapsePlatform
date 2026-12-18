@@ -18,7 +18,7 @@ test('local events, live highlight, city retention, shared languages and compact
   const buttons=await page.locator('.home-vedic-actions a').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {top:r.top,height:r.height};}));
   if(width===390)expect((await page.locator('[data-home-vedic]').boundingBox()).height).toBeLessThan(650);
   expect(buttons[0].top).toBe(buttons[1].top);
-  await expect(page.locator('.home-vedic-calendar-line .home-vedic-week-toggle')).toBeVisible();
+  await expect(page.locator('.home-vedic-tithi .home-vedic-week-toggle')).toBeVisible();
   expect((await page.locator('.home-vedic-calendar-line').boundingBox()).height).toBeLessThan(60);
   expect(buttons.every(button=>button.height>=44)).toBe(true);
   if(width<=699){
@@ -42,7 +42,7 @@ test('local events, live highlight, city retention, shared languages and compact
 });
 test('seven-day tithi opens by keyboard and long calendar values stay in aligned columns',async({page})=>{
  await home(page,'2026-06-08T23:59:00+05:30');
- const card=page.locator('[data-home-vedic]'),trigger=card.getByRole('button',{name:/next 7 days/i}),week=card.locator('.home-vedic-week');
+ const card=page.locator('[data-home-vedic]'),trigger=card.getByRole('button',{name:'7-day tithi',exact:true}),week=card.locator('.home-vedic-week');
  await expect(card.locator('[data-vedic-month]')).toHaveText('Adhika Jyeshtha');
  await expect(card.locator('[data-vedic-tithi]')).toHaveText('Krishna · Ashtami (8)');
  await expect(week).toBeHidden();
@@ -54,7 +54,7 @@ test('seven-day tithi opens by keyboard and long calendar values stay in aligned
  await expect(week.locator('li').first()).toContainText('Krishna · Navami (9)');
  await expect(week.locator('time').last()).toHaveAttribute('datetime','2026-06-15T06:30:00.000Z');
  await page.clock.setFixedTime(new Date('2026-06-09T00:01:00+05:30'));
- for(const [language,heading] of [['hi','अगले ७ दिन'],['gu','આગામી ૭ દિવસ'],['en','Next 7 days']]){
+ for(const [language,heading] of [['hi','७ दिन की तिथि'],['gu','૭ દિવસની તિથિ'],['en','7-day tithi']]){
   await page.evaluate(l=>SynapseLanguage.set(l),language);
   await expect(card.locator('.home-vedic-week-toggle')).toContainText(heading);
   await expect(week.locator('time').first()).toHaveAttribute('datetime','2026-06-10T06:30:00.000Z');
@@ -66,6 +66,9 @@ test('seven-day tithi opens by keyboard and long calendar values stay in aligned
      column.offsetTop===columns[0].offsetTop) && facts.scrollWidth<=facts.clientWidth;
    });
    expect(fits).toBe(true);
+   const facts=await card.locator('.home-vedic-facts').boundingBox();
+   const preview=await week.boundingBox();
+   expect(preview.y).toBeGreaterThanOrEqual(facts.y+facts.height);
   }
  }
  for(const [width,theme] of [[320,'light'],[390,'dark'],[390,'deep'],[1440,'light']]){
@@ -77,6 +80,7 @@ test('seven-day tithi opens by keyboard and long calendar values stay in aligned
  await trigger.focus();
  await page.keyboard.press('Space');
  await expect(week).toBeHidden();
+ await expect(trigger).toBeFocused();
 });
 test('city dialog preserves the tile and device detection handles success, denial and stale callbacks',async({page})=>{
  await page.addInitScript(()=>{window.geoRequests=[];Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(success,error){window.geoRequests.push({success,error});}}});});

@@ -2,32 +2,28 @@
 (() => {
  let engine,observed=null,intersection,active=false,lastMinute=-1,lastLanguage='',revision=0;
  const weekCopy={
-  en:['Next 7 days','Tithi at 12 noon IST'],
-  hi:['अगले ७ दिन','दोपहर १२ बजे की तिथि (IST)'],
-  gu:['આગામી ૭ દિવસ','બપોરે ૧૨ વાગ્યાની તિથિ (IST)']
+  en:['7-day tithi','At noon IST'],
+  hi:['७ दिन की तिथि','दोपहर १२ बजे (IST)'],
+  gu:['૭ દિવસની તિથિ','બપોરે ૧૨ વાગ્યે (IST)']
  };
  function updateWeek(card, getTithis, date, lang){
   let week=card.querySelector('.home-vedic-week');
   if(!week){
-   const dateNode=card.querySelector('[data-vedic-date]');
+   const facts=card.querySelector('.home-vedic-facts');
+   const calendar=document.createElement('div');
+   calendar.className='home-vedic-tithi';
    const trigger=document.createElement('button');
    trigger.type='button';
    trigger.className='home-vedic-week-toggle';
    trigger.setAttribute('aria-controls','home-vedic-week');
    trigger.setAttribute('aria-expanded','false');
-   const dateLabel=document.createElement('span');
-   dateLabel.className=dateNode.className;
-   dateLabel.dataset.vedicDate='';
-   dateLabel.textContent=dateNode.textContent;
-   dateLabel.title=dateNode.title;
-   trigger.append(dateLabel,document.createElement('span'));
-   dateNode.replaceWith(trigger);
    week=document.createElement('div');
    week.className='home-vedic-week';
    week.id='home-vedic-week';
    week.hidden=true;
    week.append(document.createElement('p'),document.createElement('ol'));
-   card.querySelector('.home-vedic-facts').after(week);
+   facts.replaceWith(calendar);
+   calendar.append(facts,trigger,week);
    trigger.addEventListener('click',()=>{
     week.hidden=!week.hidden;
     trigger.setAttribute('aria-expanded',String(!week.hidden));
@@ -35,7 +31,7 @@
    });
   }
   const trigger=card.querySelector('.home-vedic-week-toggle');
-  trigger.lastElementChild.textContent=weekCopy[lang][0];
+  if(trigger.textContent!==weekCopy[lang][0])trigger.textContent=weekCopy[lang][0];
   const key=date+lang;
   if(week.hidden||week.dataset.key===key)return;
   week.firstElementChild.textContent=weekCopy[lang][1];
