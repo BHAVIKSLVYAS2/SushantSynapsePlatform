@@ -138,6 +138,7 @@ const staticAssets={
  '/ritual-assist/observance-rules.mjs':'apps/ritual-assist/frontend/observance-rules.mjs',
  '/ritual-assist/observance-calendar.mjs':'apps/ritual-assist/frontend/observance-calendar.mjs',
  '/ritual-assist/observance-card.mjs':'apps/ritual-assist/frontend/observance-card.mjs',
+ '/ritual-assist/observance-jali.jpg':'apps/ritual-assist/frontend/observance-jali.jpg',
  '/ritual-assist/observance-export.mjs':'apps/ritual-assist/frontend/observance-export.mjs',
  '/ritual-assist/calendar-export.mjs':'apps/ritual-assist/frontend/calendar-export.mjs',
  '/ritual-assist/shraddha-card.mjs':'apps/ritual-assist/frontend/shraddha-card.mjs',

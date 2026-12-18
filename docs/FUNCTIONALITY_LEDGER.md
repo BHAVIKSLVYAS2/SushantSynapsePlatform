@@ -4,6 +4,12 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Spreadsheet setup actions (local). Timetable exposes the filled Excel sample beside Import Excel and keeps backups under Files & backups. BatchFee Lite offers student CSV import and its example on the Students screen. Moment Studio exposes batch certificates in one disclosure, with its example CSV next to the upload. Tournament Lite keeps both Excel actions together with shorter instructions.
+
+Ritual Assist upcoming dates share image (local). The PNG uses a short green jali header, large date and observance type, and one date label per day. Confirmation stays beside the individual entry. All selected events and their order within each day remain in the English and Hindi export, with the existing share and download behavior.
+
+Moment Studio card export (local). Download card, Share card and Copy message are available directly below the card preview. Sharing keeps its existing PNG fallback when device sharing is unavailable.
+
 Moment Studio editorial condolence redesign. Sympathy Letter, Stillwater and Magnolia use original linen, lakeside and magnolia artwork respectively. Remembrance uses a full-width portrait composition. Gathering notices group event information above the message. The same renderer serves the editable preview and both PNG sizes, with English and Hindi text and optional local photos. Source `964a8f57` is live as Worker `b520a615-749b-4a85-b889-e70ba98b20bf`. Live Chrome passed 21 viewport and theme combinations, a Hindi gathering PNG export, three exact asset checks and production health. Rollback Worker `1af4273a-dbaa-47a4-ab49-986b4a21c8cc`. Evidence is in `.publish/moment-editorial-live/`.
 
 Moment Studio production release (2026-12-19 IST). Commit `3f813632` is active as Worker `1af4273a-dbaa-47a4-ab49-986b4a21c8cc`. All 16 Moment Studio Chrome workflows and four Node checks passed locally. Live Chrome verified the birthday, condolence and remembrance entry points, three distinct sympathy designs, square and vertical PNG downloads, and Light, Dark and Deep Black across seven widths for birthday and condolence. Production health returned 200 and four live assets matched the release build. The deploy used `--keep-vars` with no migrations. Rollback Worker `3cb72a67-ed9d-46eb-8587-edb00b23cce7`. Evidence is in `.publish/moment-studio-live/`.

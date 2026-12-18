@@ -65,8 +65,8 @@ body#moment-cards[data-ui-app] .design-choice:has(input:checked){padding:4px;bor
 #moment-cards main details[open]>summary::before{content:'−'}
 #moment-cards main summary span{color:var(--ui-muted);font-size:10px;font-weight:400;margin-left:auto}
 #moment-cards #editor :is(.studio-preview-link,#card-options){margin-block-start:12px}
-#moment-cards :is(#card-options,.export-options)>summary{display:list-item}
-#moment-cards :is(#card-options,.export-options)>summary::before{content:none}
+#moment-cards #card-options>summary{display:list-item}
+#moment-cards #card-options>summary::before{content:none}
 #moment-cards #remembrance-gathering{margin:10px 0 0;padding:0;border:0}
 #moment-cards #remembrance-gathering summary{justify-content:start}
 #moment-cards .photo-help{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -83,8 +83,7 @@ body#moment-cards[data-ui-app] .canvas-stage{display:grid;place-items:center;mar
 #moment-cards #fit-status{font-size:12px;color:var(--danger);margin:6px 0}
 #moment-cards #fit-status:empty{display:none}
 #moment-cards .studio-export-bar{display:flex;align-items:start;flex-wrap:wrap;gap:6px 12px;margin-top:14px;padding:12px 16px;border:1px solid var(--ui-edge);border-radius:14px;background:var(--ui-solid);box-shadow:var(--studio-shadow)}
-#moment-cards .actions{display:flex;flex-wrap:wrap;gap:8px}
-#moment-cards .actions button{border-radius:999px;min-height:44px;padding:9px 16px}
+#moment-cards .studio-export-bar #copy-message{padding-inline:12px}
 #moment-cards #status{font-size:11px;color:var(--ui-muted);margin:6px 0 0}
 #moment-cards #status:empty{display:none}
 #moment-cards .drag-active{outline:2px dashed var(--ui-accent);outline-offset:4px}
@@ -101,7 +100,8 @@ body#moment-cards[data-ui-app] .canvas-stage{display:grid;place-items:center;mar
   #moment-cards #card{width:auto;max-height:60svh;min-height:0}
   #moment-cards .preview-heading{flex-wrap:wrap}
   #moment-cards .studio-export-bar{padding:12px}
-  #moment-cards .actions button{flex:1 1 auto}
+  #moment-cards .studio-export-bar :is(#download,#share){flex:1 1 calc(50% - 12px)}
+  #moment-cards .studio-export-bar #copy-message{flex-basis:100%;text-align:start}
 }
 @media(max-width:360px){#moment-cards main{padding:0 10px}#moment-cards #editor{padding:14px}#moment-cards .pair{gap:8px}#moment-cards .photo-help{flex-wrap:wrap;gap:0}}
 @media print{#moment-cards .skip,#moment-cards .studio-nav,#moment-cards .intro,#moment-cards #editor,#moment-cards footer,#moment-cards .preview-heading,#moment-cards .studio-export-bar,#moment-cards .sharing-help{display:none!important}#moment-cards main,#moment-cards .workspace,#moment-cards .preview-column{display:block;margin:0;padding:0;max-width:none;position:static}body#moment-cards[data-ui-app] .canvas-stage{border:0;background:none;margin:0;padding:0}#moment-cards #card{max-height:none;min-height:0;box-shadow:none}#moment-cards.brand-unavailable canvas{display:none!important}}

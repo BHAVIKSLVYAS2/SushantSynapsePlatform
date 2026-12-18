@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 let child,base,dir;
 
-test('setup steps fit narrow screens and keep all six steps available',async({page})=>{
+test('setup steps fit narrow screens and keep all six steps available',async({page},testInfo)=>{
  await page.goto(base+'/academy?mode=timetable');
  const storageLabel=page.locator('#save-status');
  await expect(storageLabel).toHaveText('Timetable stays in this browser');
@@ -16,10 +16,13 @@ test('setup steps fit narrow screens and keep all six steps available',async({pa
   await expect(storageLabel).toHaveText(label);
  }
  await page.evaluate(()=>SynapseLanguage.set('en'));
- for(const width of [320,390,768,1440])for(const theme of ['light','dark']){await page.setViewportSize({width,height:900});await setTheme(page,theme);await expect(page.locator('#steps button')).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ for(const width of [320,360,390,412,768,1024,1440])for(const theme of ['light','dark','deep']){await page.setViewportSize({width,height:900});await setTheme(page,theme);await expect(page.locator('#steps button')).toHaveCount(6);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.setViewportSize({width:320,height:780});
- await expect(page.getByRole('button',{name:'Download sample Excel'})).toBeHidden();
+ await expect(page.getByRole('button',{name:'Download sample Excel'})).toBeInViewport();
  await expect(page.getByRole('button',{name:'Import Excel'})).toBeInViewport();
+ const settings=page.locator('.platform-settings[open] > summary');
+ if(await settings.count())await settings.click();
+ await page.locator('#excel-tools').screenshot({path:testInfo.outputPath('excel-actions-320.png')});
  expect(await page.locator('#steps').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);const firstInput=await page.getByLabel('Institute name',{exact:true}).boundingBox();expect(firstInput.y+firstInput.height).toBeLessThanOrEqual(780);
  await page.setViewportSize({width:320,height:900});await page.locator('#steps').screenshot({path:'.publish/ui-ux-audit/timetable-steps-after.png'});
  const builder=page.locator('#period-builder'),notice=page.locator('#period-build-note');
@@ -71,8 +74,8 @@ test('Excel sample can be edited, imported, generated and exported on mobile',as
  const {default:{Workbook}}=await import('exceljs');
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+'/academy?mode=timetable');
- await expect(page.getByRole('button',{name:'Download sample Excel'})).toBeHidden();
- await page.locator('#timetable-files summary').click();
+ await expect(page.getByRole('button',{name:'Download sample Excel'})).toBeInViewport();
+ await expect(page.locator('#timetable-files')).not.toHaveAttribute('open','');
  const sampleEvent=page.waitForEvent('download');
  await page.getByRole('button',{name:'Download sample Excel'}).click();
  const sample=await sampleEvent;
@@ -102,6 +105,7 @@ test('Excel sample can be edited, imported, generated and exported on mobile',as
  await input.setInputFiles(await fixture());
  await expect(page.locator('#excel-status')).toContainText('Import cancelled.');
  expect(await stored()).toBe(original);
+ await page.locator('#timetable-files summary').click();
  const exportEvent=page.waitForEvent('download');
  await page.getByRole('button',{name:'Export Excel',exact:true}).click();
  const exported=new Workbook();

@@ -3,15 +3,18 @@
 <body data-ui-app="timetable-lite" class="platform-shell-pending"><a class="skip" href="#main">Skip to content</a><header class="platform-app-toolbar platform-toolbar-empty synapse-header"><a class="brand" href="/" aria-label="Sushant Synapse home"><img src="/logo-adaptive-192.png" width="42" height="42" alt=""><span>Sushant Synapse<small>PLATFORM</small></span></a><div class="header-actions"><a class="all-apps" href="/">All apps &#8599;</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Dark mode" aria-pressed="false" value="light" id="theme"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg></button></div></header><nav class="synapse-help-nav" aria-label="Support and contact"><a href="/support">Support us</a><a href="/showcase">Watch demos</a><a href="/contact">Contact</a><a href="https://wa.me/917874166009?text=Hello%2C%20I%20would%20like%20to%20contact%20Sushant%20Synapse." target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></nav>
 <main id="main"><section class="hero"><svg class="ui-tool-art" viewBox="0 0 180 160" aria-hidden="true" focusable="false"><use href="/home-art.svg#calendar"></use></svg><div><h1>Timetable <span>Lite</span></h1></div><div class="privacy"><span class="dot"></span><small id="save-status" data-interface-text>Timetable stays in this browser</small></div></section>
 <div class="utility timetable-overview">
- <span id="summary">Your weekly planning workspace</span>
- <div class="actions" id="excel-tools" role="group" aria-label="Set up from Excel"><button type="button" id="excel-choose">Import Excel</button><input id="excel-file" type="file" accept=".xlsx" hidden></div>
+ <div class="actions" id="excel-tools" role="group" aria-label="Set up from Excel">
+  <button type="button" id="excel-sample">Download sample Excel</button>
+  <button type="button" id="excel-choose">Import Excel</button>
+  <input id="excel-file" type="file" accept=".xlsx" hidden>
+ </div>
+ <span id="summary" hidden></span>
 </div>
 <p id="excel-status" role="status"></p>
 <nav id="steps" aria-label="Setup progress"></nav><div id="message" role="status" aria-live="polite"></div><section id="workspace"></section>
 <details id="timetable-files" class="card">
  <summary>Files &amp; backups</summary>
  <div class="actions">
-  <button type="button" id="excel-sample">Download sample Excel</button>
   <button type="button" id="excel-export">Export Excel</button>
   <button type="button" id="backup">Export backup</button>
   <button type="button" id="backup-choose">Import backup</button><input id="import" type="file" accept="application/json,.json" hidden>

@@ -60,9 +60,22 @@ test('Up Next empty results hide sharing and Month view includes past dates',asy
  await page.clock.setFixedTime(new Date('2026-10-23T00:00:00Z'));await page.goto(base+'/ritual-assist/calendar');await selectObservanceCity(page);await page.locator('#observance-month').fill('2026-09');await page.locator('#observance-calculate').click();await expect(page.locator('.observance-list .notice')).toContainText('No upcoming dates in this month.');await expect(page.locator('.ritual-result-share')).toBeHidden();await page.getByRole('button',{name:'Month view',exact:true}).click();await expect(page.locator('.ritual-result-share>button')).toBeEnabled();await expect(page.locator('.observance-share-canvas')).toHaveAttribute('data-card-view','grid');await expect(page.locator('.observance-share-canvas')).toHaveAttribute('aria-label',/2026-09/);
 });
 
-test('single Vrat share button produces PNG and supports native file sharing',async({page})=>{
+test('single Vrat share button produces PNG and supports native file sharing',async({page},testInfo)=>{
  await page.addInitScript(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});});await page.clock.setFixedTime(new Date('2026-10-01T00:00:00Z'));await page.goto(base+'/ritual-assist/calendar');await selectObservanceCity(page);await page.locator('#observance-month').fill('2026-10');await page.locator('#observance-calculate').click();const share=page.locator('.ritual-result-share>button');await expect(share).toBeEnabled();await expect(page.locator('.observance-downloads,.observance-share-preview')).toHaveCount(0);
  const download=page.waitForEvent('download');await share.click();const file=await download;await file.saveAs(path.join(dir,'vrat.png'));const png=fs.readFileSync(path.join(dir,'vrat.png'));expect(png.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');expect(png.readUInt32BE(16)).toBe(1080);
+ await file.saveAs(testInfo.outputPath('vrat-export.png'));
+ const labels=await page.evaluate(async()=>{
+  const {renderObservanceCard}=await import('/ritual-assist/observance-card.mjs');
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),fillText=ctx.fillText.bind(ctx),labels=[];
+  ctx.fillText=(value,...args)=>{labels.push(value);fillText(value,...args);};
+  renderObservanceCard(canvas,[
+   {date:'2026-12-23',title:'Purnima / Poonam',status:'candidate'},
+   {date:'2026-12-23',title:'Purnima fasting',status:'computed'}
+  ],{month:'2026-12',location:'New Delhi'});
+  return labels;
+ });
+ expect(labels.filter(label=>label==='23')).toHaveLength(1);
+ expect(labels.slice(labels.indexOf('Purnima / Poonam'),labels.indexOf('Purnima fasting')+1)).toEqual(['Purnima / Poonam','Confirmation required','Purnima fasting']);
  await page.evaluate(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.sharedVrat=data.files[0].type;}});});await share.click();expect(await page.evaluate(()=>window.sharedVrat)).toBe('image/png');await chooseInterfaceLanguage(page,'hi');await expect(share).toBeEnabled();await expect(share).not.toHaveText('Share result');
 });
 

@@ -35,6 +35,12 @@
   align-items: center;
   flex-wrap: wrap;
  }
+ body[data-ui-app=timetable-lite] #excel-tools { gap: 8px; }
+ body[data-ui-app=timetable-lite] #excel-tools button { min-height:44px; }
+ @media(max-width:480px) {
+  body[data-ui-app=timetable-lite] #excel-tools { width:100%; }
+  body[data-ui-app=timetable-lite] #excel-tools button { flex:1 1 auto; }
+ }
  body[data-ui-app=timetable-lite] #timetable-files > summary {
   cursor: pointer;
   min-height: 44px;

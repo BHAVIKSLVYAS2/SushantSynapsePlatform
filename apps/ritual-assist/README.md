@@ -134,11 +134,10 @@ imports share the selected dates and PIN-area location with that provider.
 The **Share upcoming dates** card previews a Panchang-inspired bilingual image
 using only selected, resolved dates from today onward. Download a PNG or use the
 device share sheet when image sharing is supported; otherwise the card downloads
-for attaching to a message. Its compact ivory-and-green layout includes its city,
-month, a subtle mandala motif and the shared Sushant Synapse logo/name footer, plus a
-reminder to confirm dates with family tradition and a regional Panchang. The
-preview is collapsed by default to save screen space. The image uses a shorter
-header and a single mandala accent; the duplicated date paragraph is removed.
+for attaching to a message. A short green header pairs the city and month with
+a sandstone jali accent. The ivory list groups observances on the same date, with
+confirmation labels next to the affected entries. Its Sushant Synapse footer
+reminds recipients to confirm dates with family tradition and a regional Panchang.
 The image is rendered locally; no dates are sent to a sharing provider until the
 user chooses to share the file. The result remains transient in the tab.
 
