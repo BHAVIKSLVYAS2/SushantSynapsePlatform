@@ -1,6 +1,7 @@
 import {downloadBlob as download} from '/shared/download.mjs';
 import {brandReady,requireBrand} from '/moment-studio/branding.mjs';
-import {occasions,designs,palettes,validate,render,filename} from '/moment-studio/card-renderer.mjs?v=20261016-personal-memorial';
+import {occasions,designs,palettes,validate,render,filename} from '/moment-studio/card-renderer.mjs?v=birthday-collection';
+import {birthdayDesigns,loadBirthdayArt} from '/moment-studio/birthday-card.mjs';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#editor'),canvas=$('#card');
@@ -15,28 +16,41 @@ theme();
 const params=new URLSearchParams(location.search),initialOccasion=params.get('occasion');
 const memorial=['condolence','remembrance'].includes(initialOccasion);
 const allowed=Object.keys(occasions).filter(id=>memorial===['condolence','remembrance'].includes(id));
-const availableDesigns=Object.keys(designs).filter(id=>memorial?['quiet','elegant','bloom'].includes(id):id!=='quiet');
+const standardDesigns=Object.keys(designs).filter(id=>memorial?['quiet','elegant','bloom'].includes(id):id!=='quiet');
+const isBirthday=()=>form.elements.occasion.value==='birthday';
+const availableDesigns=()=>isBirthday()?Object.keys(birthdayDesigns):standardDesigns;
+const sympathyDesigns={quiet:'Sympathy Letter',elegant:'Ivory Stationery',bloom:'Botanical Note'};
+const designName=id=>isBirthday()?birthdayDesigns[id]:form.elements.occasion.value==='condolence'?sympathyDesigns[id]:designs[id];
 for(const id of allowed)$('#occasion').add(new Option(occasions[id].name,id));
 for(const [id,value]of Object.entries(palettes))$('#palette').add(new Option(value.name,id));
-const presets={birthday:['confetti','peach'],congratulations:['elegant','sunshine'],anniversary:['bloom','rose'],festival:['bloom','sunshine'],thanks:['bloom','forest'],invitation:['elegant','lavender'],fun:['bold','ocean'],condolence:['quiet','slate'],remembrance:['quiet','slate']};
-let customDesign=false,customPalette=false;
+const signaturePalette=new Option('Design colours','signature');
+$('#palette').prepend(signaturePalette);
+const presets={birthday:['elegant','signature'],congratulations:['elegant','sunshine'],anniversary:['bloom','rose'],festival:['bloom','sunshine'],thanks:['bloom','forest'],invitation:['elegant','lavender'],fun:['bold','ocean'],condolence:['quiet','slate'],remembrance:['quiet','slate']};
+let customDesign=null,customPalette=false;
 let image=null,imageVersion=0,pending=false,busy=false,ready=false,dirty=false;
 const edited={title:false,message:false};
 let remembranceGatheringOpen=false;
+let birthdayArtSettled=false;
+
+function paintThumbnail(canvas,design){
+ const {occasion:{value:occasion},language:{value:language},palette:{value:palette}}=form.elements;
+  const name=isBirthday()?(language==='hi'?'मीरा':'Meera'):'';
+ render(canvas,{...occasions[occasion][language],name,occasion,language,design,palette,format:'square'});
+}
 
 function thumbnails(){
- const occasion=form.elements.occasion.value,selected=form.elements.design?.value;
+ const selected=form.elements.design?.value;
  $('#designs').replaceChildren();
- for(const id of availableDesigns){
-  const name=designs[id];
+ for(const id of availableDesigns()){
+  const name=designName(id);
   const label=document.createElement('label');
   label.className='design-choice';
   const input=document.createElement('input');
   input.type='radio';input.name='design';input.value=id;input.checked=id===selected;
-  input.addEventListener('change',()=>customDesign=true);
+  input.addEventListener('change',()=>customDesign=id);
   const thumb=document.createElement('canvas');
   thumb.setAttribute('aria-hidden','true');
-  render(thumb,{...occasions[occasion][form.elements.language.value],occasion,language:form.elements.language.value,design:id,palette:form.elements.palette.value,format:'square'});
+  paintThumbnail(thumb,id);
   label.append(thumb,input,document.createTextNode(name));
   $('#designs').append(label);
  }
@@ -67,13 +81,14 @@ function draw(){
  editFit.hidden=true;
  try{
   const data=validate(cardData()),result=render(canvas,data,image);
-  ready=result.fits&&brandReady;
+  ready=result.fits&&brandReady&&!result.artMissing;
   canvas.classList.toggle('story',data.format==='story');
   canvas.setAttribute('aria-label',data.title+(data.name?' for '+data.name:'')+'. '+data.message+'. '+[data.event,data.when,data.place,data.details].filter(Boolean).join('. ')+'. '+data.from+'.');
-  $('#design-name').textContent=designs[data.design];
+  $('#design-name').textContent=designName(data.design);
   const field=Object.keys(fitFields).find(key=>data[key]&&result.overflow.some(text=>text===data[key]||(['name','from'].includes(key)&&text.endsWith(' '+data[key]))));
-  $('#fit-status').textContent=!brandReady?'The platform logo could not load. Reload before exporting.':ready?'':field?'Shorten the '+fitFields[field]+' so it fits on the card.':'Some wording does not fit. Try shortening it or changing the card size.';
-  if(brandReady&&!ready&&field){editFit.hidden=false;editFit.dataset.field=field;}
+  const artworkStatus=birthdayArtSettled?'Birthday artwork could not load. Reload or add a photo.':'Loading birthday artwork…';
+  $('#fit-status').textContent=!brandReady?'The platform logo could not load. Reload before exporting.':result.artMissing?artworkStatus:ready?'':field?'Shorten the '+fitFields[field]+' so it fits on the card.':'Some wording does not fit. Try shortening it or changing the card size.';
+  if(brandReady&&!result.artMissing&&field){editFit.hidden=false;editFit.dataset.field=field;}
  }catch(error){
   ready=false;$('#fit-status').textContent=error.message;
   if(!form.elements.title.value.trim()){editFit.hidden=false;editFit.dataset.field='title';}
@@ -102,14 +117,23 @@ function syncOccasion(){
  $('#event-heading').textContent=invitation?'Date, time & venue':id==='condolence'?'Add an event or prayer meeting':'Add a remembrance gathering';
  $('#remembrance-gathering').open=invitation||memorial&&remembranceGatheringOpen;
  const [design,palette]=presets[id];
- if(!customPalette)form.elements.palette.value=palette;
+ signaturePalette.hidden=signaturePalette.disabled=!isBirthday();
+ if(!customPalette||(!isBirthday()&&form.elements.palette.value==='signature'))form.elements.palette.value=palette;
  thumbnails();
- if(!customDesign)form.elements.design.value=design;
+ form.elements.design.value=availableDesigns().includes(customDesign)?customDesign:design;
  document.querySelectorAll('.studio-nav a').forEach(link=>{
   link.removeAttribute('aria-current');
   if(link.dataset.studioSection===(memorial?'condolences':'cards'))link.setAttribute('aria-current','page');
  });
  draw();
+ if(isBirthday()&&!birthdayArtSettled)loadBirthdayArt().then(()=>{
+  birthdayArtSettled=true;
+  if(!isBirthday())return;
+  for(const thumbnail of $('#designs').querySelectorAll('.design-choice')){
+   paintThumbnail(thumbnail.querySelector('canvas'),thumbnail.querySelector('input').value);
+  }
+  draw();
+ });
 }
 
 form.addEventListener('input',event=>{
@@ -125,7 +149,7 @@ form.addEventListener('change',event=>{
 form.onsubmit=event=>event.preventDefault();
 $('#occasion').addEventListener('change',()=>{starterWording();syncOccasion();});
 $('#language').addEventListener('change',()=>{starterWording();thumbnails();draw();});
-$('#palette').addEventListener('change',()=>{customPalette=true;thumbnails();draw();});
+$('#palette').addEventListener('change',()=>{customPalette=form.elements.palette.value!=='signature';thumbnails();draw();});
 $('#remembrance-gathering').addEventListener('toggle',()=>{
  if(!['condolence','remembrance'].includes(form.elements.occasion.value))return;
  remembranceGatheringOpen=$('#remembrance-gathering').open;
@@ -250,9 +274,9 @@ $('#apply-card-design').onclick=()=>designDialog.close();
 designDialog.addEventListener('close',()=>openDesign.focus());
 for(const [id,offset] of [['previous-card-design',-1],['next-card-design',1]]){
  $('#'+id).onclick=()=>{
-  const current=availableDesigns.indexOf(form.elements.design.value);
-  form.elements.design.value=availableDesigns[(current+offset+availableDesigns.length)%availableDesigns.length];
-  customDesign=true;dirty=true;draw();
+  const choices=availableDesigns(),current=choices.indexOf(form.elements.design.value);
+  form.elements.design.value=choices[(current+offset+choices.length)%choices.length];
+  customDesign=form.elements.design.value;dirty=true;draw();
  };
 }
 

@@ -4,6 +4,10 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Moment Studio condolence templates (2026-12-19 IST). Sympathy Letter, Ivory Stationery and Botanical Note have distinct layouts. Remembrance retains a portrait-led tribute, while a prayer meeting or other gathering leads with the event name and groups the date, time and venue together. The editor keeps English and Hindi wording, the personal photo and the optional sender and details.
+
+Moment Studio birthday collection (2026-12-19 IST, local). Birthday Patisserie, Cake Pop and Rose Silk have distinct original artwork, default palettes and layouts for square posts and vertical status cards. Rose Silk pairs a pink gift box and raspberry silk bow with blush paper and burgundy typography. Text remains editable in English and Hindi, and photos can replace the artwork locally. The catalogue's `/moment-studio/cards` link now opens the card editor alongside the existing query-mode entry. The focused Chrome pass covered all three artwork previews, PNG dimensions, language, keyboard focus, photo replacement and recovery from overlong copy. Light, Dark and Deep Black had no horizontal overflow from 320 through 1440 px. Condolence design review evidence is in `.publish/moment-condolence-review/`.
+
 Ritvayam compact preview (2026-12-18 IST). The 7-day tithi button sits under the date in the existing date and city row. The noon IST preview opens below today's calendar values as a simple list with no surrounding panel. Local Chrome evidence is in `.publish/ritvayam-compact-preview/`.
 
 Source `36600a5b` deployed as Worker `3cb72a67-ed9d-46eb-8587-edb00b23cce7`. Live Chrome verified keyboard operation, all seven entries, alignment at 320, 390 and 1440 px, and three matching release assets. Production health returned HTTP 200. Rollback target `c0e5a4f4-412d-44eb-b5bf-dd9aefc4671c`. No migrations ran. Evidence is in `.publish/ritvayam-compact-live.json`.

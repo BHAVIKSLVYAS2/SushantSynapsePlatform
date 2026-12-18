@@ -1,9 +1,10 @@
 import {drawWatermark} from './branding.mjs';
+import {renderBirthday} from './birthday-card.mjs';
 ﻿export const occasions={
  condolence:{name:'Sympathy message',en:{title:'With heartfelt sympathy',message:'There are no perfect words for a loss like this. Thinking of you and your family, and wishing you care and support in the days ahead.'},hi:{title:'हार्दिक संवेदनाएँ',message:'इस कठिन समय में हमारी संवेदनाएँ आपके और आपके परिवार के साथ हैं। आने वाले दिनों में आपको अपनों का सहारा और स्नेह मिले।'}},
  remembrance:{name:'Memorial / tribute',en:{title:'Forever in our memories',message:'Remembering a life that touched ours with kindness. The stories we shared and the love we carry will stay with us.'},hi:{title:'स्मृतियों में हमेशा',message:'स्नेह और दया से हमारे जीवन को छूने वाले अपने प्रियजन को याद करते हुए। उनकी यादें और प्यार हमेशा हमारे साथ रहेंगे।'}},
  congratulations:{name:'Congratulations',en:{title:'A moment worth celebrating',message:'Your hard work, patience and courage brought you here. Congratulations on this wonderful milestone!'},hi:{title:'आपकी सफलता पर बधाई!',message:'आपकी मेहनत, धैर्य और हिम्मत रंग लाई। इस खास उपलब्धि पर हार्दिक बधाई!'}},
- birthday:{name:'Birthday',en:{title:'Happy Birthday!',message:'Another year of stories, laughter and wonderful memories. Wishing you a day as special as you are.'},hi:{title:'जन्मदिन मुबारक!',message:'खुशियों, हँसी और खूबसूरत यादों से भरा एक नया साल। आपका दिन आपके जैसा ही खास हो।'}},
+ birthday:{name:'Birthday',en:{title:'Happy Birthday!',message:'Here’s to a wonderful year.'},hi:{title:'जन्मदिन मुबारक!',message:'आने वाला साल आपके लिए खुशियों से भरा हो।'}},
  invitation:{name:'Invitation',en:{title:"You're invited!",message:'Good company, happy moments and a reason to celebrate. Come join us!'},hi:{title:'आप सादर आमंत्रित हैं!',message:'अपनों का साथ और खुशियों के कुछ पल। आइए, मिलकर इस खास मौके को यादगार बनाएँ।'}},
  anniversary:{name:'Anniversary',en:{title:'To many more together.',message:'Celebrating your shared stories, little adventures and a love that keeps growing.'},hi:{title:'सालगिरह की शुभकामनाएँ!',message:'साथ बिताए खूबसूरत पलों और बढ़ते प्यार का जश्न। आपका साथ यूँ ही बना रहे।'}},
  festival:{name:'Festival greeting',en:{title:'A little light. A lot of joy.',message:'Wishing you and your loved ones a beautiful celebration filled with warmth, kindness and new beginnings.'},hi:{title:'त्योहार की शुभकामनाएँ!',message:'आपको और आपके परिवार को खुशियों, स्नेह और नई उम्मीदों से भरे त्योहार की हार्दिक शुभकामनाएँ।'}},
@@ -13,11 +14,11 @@ import {drawWatermark} from './branding.mjs';
 export const designs={quiet:'Quiet remembrance',confetti:'Confetti',elegant:'Elegant',bloom:'Bloom',bold:'Bold'};
 export const palettes={slate:{name:'Slate & ivory',bg:'#f5f3ee',ink:'#323b40',accent:'#63716e',soft:'#d9dfd8'},peach:{name:'Peach',bg:'#fff0e5',ink:'#553029',accent:'#bd513b',soft:'#f7c6b3'},lavender:{name:'Lavender',bg:'#f0eafb',ink:'#3c2e60',accent:'#7056aa',soft:'#d3c2ed'},ocean:{name:'Ocean',bg:'#e8f4f7',ink:'#193d4c',accent:'#28798f',soft:'#b4dce5'},forest:{name:'Forest',bg:'#ecf3e9',ink:'#29452e',accent:'#547d42',soft:'#c8deba'},sunshine:{name:'Sunshine',bg:'#fff7d9',ink:'#59451c',accent:'#a36b12',soft:'#f1d58a'},rose:{name:'Rose',bg:'#fcebf0',ink:'#602a42',accent:'#a74570',soft:'#eabbd0'}};
 export const sizes={square:{width:1080,height:1080,name:'Square post'},story:{width:1080,height:1920,name:'Vertical status'}};
-export function validate(raw){const data={};for(const [key,max]of Object.entries({title:100,name:80,message:600,details:200,from:80,event:80,when:80,place:100})){data[key]=String(raw[key]??'').trim();if([...data[key]].length>max)throw Error(`${key} is too long (maximum ${max} characters).`);}if(!data.title)throw Error('Add a headline before downloading.');for(const [key,values]of Object.entries({occasion:occasions,design:designs,palette:palettes,format:sizes})){if(!Object.hasOwn(values,raw[key]))throw Error('Choose a valid '+key+'.');data[key]=raw[key];}if(!['en','hi'].includes(raw.language))throw Error('Choose English or Hindi.');data.language=raw.language;return data;}
+export function validate(raw){const data={};for(const [key,max]of Object.entries({title:100,name:80,message:600,details:200,from:80,event:80,when:80,place:100})){data[key]=String(raw[key]??'').trim();if([...data[key]].length>max)throw Error(`${key} is too long (maximum ${max} characters).`);}if(!data.title)throw Error('Add a headline before downloading.');for(const [key,values]of Object.entries({occasion:occasions,design:designs,palette:palettes,format:sizes})){if(key==='palette'&&data.occasion==='birthday'&&raw.palette==='signature'){data.palette='signature';continue;}if(!Object.hasOwn(values,raw[key]))throw Error('Choose a valid '+key+'.');data[key]=raw[key];}if(!['en','hi'].includes(raw.language))throw Error('Choose English or Hindi.');data.language=raw.language;return data;}
 export function filename(data){const safe=data.title.normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,64)||'moment';return `${safe}-${data.format}.png`;}
 const font='"Segoe UI", "Nirmala UI", Arial, sans-serif';
 function lines(ctx,text,width){const output=[];const segmenter=new Intl.Segmenter(undefined,{granularity:'grapheme'});for(const paragraph of text.split('\n')){let line='';for(const word of paragraph.split(/\s+/).filter(Boolean)){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width<=width){line=candidate;continue;}if(line){output.push(line);line='';}if(ctx.measureText(word).width<=width){line=word;continue;}for(const {segment}of segmenter.segment(word)){if(line&&ctx.measureText(line+segment).width>width){output.push(line);line='';}line+=segment;}}output.push(line);}return output;}
-function textBlock(ctx,text,{x,y,width,height,max=44,min=24,bold=false,color,align='center',family,vertical='center'}){if(!text)return true;let wrapped,size;for(size=max;size>=min;size--){ctx.font=`${bold?600:400} ${size}px ${family||(bold?'Georgia, "Nirmala UI", serif':font)}`;wrapped=lines(ctx,text,width);if(wrapped.length*size*1.45<=height)break;}if(size<min)return false;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';const step=size*1.45,top=vertical==='start'?y:y+(height-wrapped.length*step)/2;wrapped.forEach((line,i)=>ctx.fillText(line,align==='left'?x:x+width/2,top+step*(i+.5)));return true;}
+function textBlock(ctx,text,{x,y,width,height,max=44,min=24,bold=false,color,align='center',family,vertical='center',italic=false}){if(!text)return true;let wrapped,size;for(size=max;size>=min;size--){ctx.font=`${italic?'italic ':''}${bold?600:400} ${size}px ${family||(bold?'Georgia, "Nirmala UI", serif':font)}`;wrapped=lines(ctx,text,width);if(wrapped.length*size*1.45<=height)break;}if(size<min)return false;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';const step=size*1.45,top=vertical==='start'?y:y+(height-wrapped.length*step)/2;wrapped.forEach((line,i)=>ctx.fillText(line,align==='left'?x:x+width/2,top+step*(i+.5)));return true;}
 // Occasion-specific compositions share the same measured text and export path.
 function botanical(ctx,x,y,scale,p,mirror=false){
  ctx.save();ctx.translate(x,y);ctx.scale(mirror?-scale:scale,scale);ctx.strokeStyle=p.accent;ctx.lineWidth=2;
@@ -32,41 +33,57 @@ function portrait(ctx,image,x,y,width,height,radius,p){
  const scale=Math.max(width/image.width,height/image.height);ctx.drawImage(image,x+(width-image.width*scale)/2,y+(height-image.height*scale)/2,image.width*scale,image.height*scale);ctx.restore();
 }
 function occasionCard(canvas,d,image){
- const {width:w,height:h}=sizes[d.format],p=palettes[d.palette],story=d.format==='story',memorial=d.occasion!=='birthday';
+ const {width:w,height:h}=sizes[d.format],p=palettes[d.palette],story=d.format==='story';
  canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');let fits=true;const overflow=[];
  const sans='"Segoe UI", "Nirmala UI", Arial, sans-serif',serif='Georgia, "Nirmala UI", serif';
  const block=(value,x,y,width,height,max,min=24,bold=false,align='center',family=serif,color=p.ink,vertical='center')=>{if(!textBlock(ctx,value,{x,y,width,height,max,min,bold,align,family,color,vertical})){fits=false;overflow.push(value);}};
  const line=(x,y,width,color=p.accent)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+width,y);ctx.stroke();ctx.restore();};
  ctx.fillStyle=p.bg;ctx.fillRect(0,0,w,h);
- if(!memorial&&image&&['confetti','bold'].includes(d.design)){
-  // The photo leads this composition; the short form and original fields stay the same.
-  const x=story?110:570,width=story?860:420;
-  portrait(ctx,image,story?90:70,story?150:155,story?900:440,story?820:650,24,p);
-  ctx.fillStyle=p.soft;ctx.fillRect(story?90:70,story?982:817,story?900:440,8);
-  block(d.title,x,story?1050:205,width,story?180:220,story?108:75,34,true,'center',serif);
-  block(d.name,x,story?1240:455,width,story?115:110,story?76:56,28,false,'center',serif);
-  const details=d.details?(story?100:65):0;
-  block(d.message,x,story?1390:595,width,(story?1650:830)-(story?1390:595)-details,story?40:30,22,false,'center',sans);
-  if(d.details)block(d.details,x,(story?1650:830)-details+5,width,details-5,28,20,false,'center',sans,p.accent);
-  line(480,story?1700:896,120);block(d.from,145,story?1730:920,790,story?80:45,story?34:29,22,false,'center',sans);
-  drawWatermark(ctx,{x:60,y:h-104,width:w-120,height:64,ink:p.ink,background:p.bg});return {fits,overflow,width:w,height:h};
+ if(d.event||d.when||d.place){
+  // A gathering notice leads with the event and groups practical details together.
+  const header=story?520:278,contentWidth=image?630:824;
+  ctx.fillStyle=p.soft;ctx.fillRect(0,0,w,header);
+  if(image)portrait(ctx,image,797,story?145:46,190,190,10,p);
+  block(d.event||d.title,105,story?105:38,contentWidth,story?210:125,story?88:64,30,false,'left');
+  block(d.name,105,story?322:168,contentWidth,story?150:90,story?58:46,25,false,'left');
+  const dateY=story?565:300,placeY=story?662:374;
+  block(d.when,105,dateY,870,story?85:65,story?48:38,22,true,'left',sans);
+  block(d.place,105,placeY,870,story?128:90,story?44:36,22,false,'left',sans);
+  const bodyY=story?855:500,bodyEnd=story?1590:890,details=d.details?(story?145:92):0;
+  line(105,bodyY-20,85);
+  const message=d.event&&d.title!==occasions[d.occasion][d.language].title?[d.title,d.message].filter(Boolean).join('\n'):d.message;
+  block(message,105,bodyY,870,bodyEnd-bodyY-details,story?46:37,23,false,'left',sans,p.ink,'start');
+  if(d.details)block(d.details,105,bodyEnd-details,870,details,story?34:28,20,false,'left',sans,p.accent);
+  if(d.from)block((d.language==='hi'?'प्रेषक: ':'From: ')+d.from,105,story?1685:900,870,story?100:64,32,20,false,'left',sans);
+  drawWatermark(ctx,{x:60,y:h-104,width:w-120,height:64,ink:p.ink,background:p.bg});
+  return {fits,overflow,width:w,height:h};
  }
  if(d.occasion==='condolence'&&!image&&!d.event&&!d.when&&!d.place){
   // Sympathy is addressed to the bereaved, rather than presented as a memorial poster.
   const left=story?160:145,width=w-left*2;
-  botanical(ctx,w-150,story?260:140,.65,p,true);
-  if(d.design==='bloom')botanical(ctx,70,h-290,.8,p);
-  line(left,story?210:140,95);
-  block(d.title,left,story?310:220,width,story?250:160,story?94:67,32,false,'left',serif);
-  block(d.name?(d.language==='hi'?'प्रिय ':'To ')+d.name:'',left,story?650:430,width,story?110:80,story?43:35,24,false,'left',sans,p.accent);
+  const align=d.design==='elegant'?'center':'left';
+  if(d.design==='elegant'){
+   ctx.fillStyle=p.soft;ctx.fillRect(55,55,w-110,story?570:350);
+  }else if(d.design==='bloom'){
+   botanical(ctx,w-150,story?240:135,.75,p,true);
+   botanical(ctx,70,h-260,.65,p);
+  }else{
+   ctx.save();ctx.strokeStyle=p.accent;ctx.lineWidth=2;
+   for(const offset of [0,34]){
+    ctx.beginPath();ctx.moveTo(660,125+offset);ctx.bezierCurveTo(835,38+offset,862,236-offset,1080,76+offset);ctx.stroke();
+   }
+   ctx.restore();
+  }
+  block(d.title,left,story?275:182,width,story?285:180,story?94:72,32,false,align,serif);
+  block(d.name?(d.language==='hi'?'प्रिय ':'Dear ')+d.name:'',left,story?635:411,width,story?110:80,story?43:35,24,false,align,serif,p.accent);
   const details=d.details?(story?130:85):0;
   const messageY=story?(d.name?820:625):(d.name?550:410);
-  block(d.message,left,messageY,width,(story?1500:820)-messageY-details,story?47:37,24,false,'left',sans,p.ink,'start');
-  if(d.details)block(d.details,left,(story?1500:820)-details,width,details,30,20,false,'left',sans,p.accent);
-  line(left,story?1660:890,95);block(d.from?(d.language==='hi'?'प्रेषक: ':'From: ')+d.from:'',left,story?1700:915,width,story?90:50,32,20,false,'left',sans);
+  block(d.message,left,messageY,width,(story?1500:820)-messageY-details,story?47:39,24,false,align,serif,p.ink,'start');
+  if(d.details)block(d.details,left,(story?1500:820)-details,width,details,30,20,false,align,sans,p.accent);
+  if(d.from)block((d.language==='hi'?'प्रेषक: ':'With care, ')+d.from,left,story?1660:895,width,story?90:63,34,20,false,align,serif);
   drawWatermark(ctx,{x:60,y:h-104,width:w-120,height:64,ink:p.ink,background:p.bg});return {fits,overflow,width:w,height:h};
  }
- if(memorial){
+ {
   // A single frame and sparse branches leave the person's name as the focus.
   if(d.design==='elegant'){
    ctx.fillStyle=p.soft;ctx.fillRect(0,0,w,story?150:100);line(80,story?150:100,w-160);
@@ -79,68 +96,29 @@ function occasionCard(canvas,d,image){
    botanical(ctx,w-110,story?310:235,.8,p,true);
    for(const [x,y]of [[110,story?180:125],[w-110,h-205]]){ctx.save();ctx.fillStyle=p.soft;for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.beginPath();ctx.ellipse(x+18*Math.cos(a),y+18*Math.sin(a),12,23,a,0,Math.PI*2);ctx.fill();}ctx.fillStyle=p.accent;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.restore();}
   }
-  const gathering=!!(d.event||d.when||d.place);
   block(d.language==='hi'?'स्नेह और संवेदना के साथ':d.occasion==='remembrance'?'A LIFE REMEMBERED':'WITH DEEPEST SYMPATHY',150,story?76:62,780,42,22,20,false,'center',sans,p.accent);
-  if(image){const side=story?(gathering?380:500):(gathering?200:280);portrait(ctx,image,(w-side)/2,story?225:130,side,side,side/2,p);}
+  if(image){const side=story?500:280;portrait(ctx,image,(w-side)/2,story?225:130,side,side,side/2,p);}
   else{
    // A small olive sprig gives a deliberate focal point when no photo is supplied.
    ctx.save();ctx.translate(w/2-12,story?280:195);ctx.rotate(-.65);botanical(ctx,0,0,.38,p);ctx.restore();
   }
-  const titleY=story?(image?(gathering?700:790):400):(image?(gathering?365:440):262),nameY=story?(image?(gathering?850:960):580):(image?(gathering?455:525):365);
+  const titleY=story?(image?790:400):(image?440:262),nameY=story?(image?960:580):(image?525:365);
   block(d.title,140,titleY,800,story?125:76,story?62:43,27);
   block(d.occasion==='condolence'&&d.name?(d.language==='hi'?'\u092a\u094d\u0930\u093f\u092f ':'To ')+d.name:d.name,130,nameY,820,story?170:115,story?82:64,28,true);
-  const messageY=story?(d.name?(image?(gathering?1040:1160):800):titleY+165):(d.name?(image?(gathering?580:650):530):titleY+98),messageEnd=story?(gathering?1320:1550):(gathering?750:850);
+  const messageY=story?(d.name?(image?1160:800):titleY+165):(d.name?(image?650:530):titleY+98),messageEnd=story?1550:850;
   const detailsHeight=d.details?(story?105:62):0;
   block(d.message,170,messageY,740,messageEnd-messageY-detailsHeight,story?42:34,22,false,'center',sans,p.ink,'start');
   if(d.details)block(d.details,160,messageEnd-detailsHeight+8,760,detailsHeight-8,story?29:25,18,false,'center',sans,p.accent);
-  if(gathering){
-   const y=story?1370:758;line(400,y-15,280);
-   block(d.event,145,y,790,story?90:48,story?39:30,22,true);
-   block(d.when,145,y+(story?100:55),790,story?65:40,28,20,false,'center',sans);
-   block(d.place,145,y+(story?170:100),790,story?95:60,30,20,false,'center',sans);
-  }
   const fromY=story?1710:926;line(480,fromY-22,120);
   block(d.from?(d.language==='hi'?'प्रेषक: ':'From: ')+d.from:'',145,fromY,790,story?85:43,story?31:27,20,false,'center',sans);
- }else{
-
-  if(d.design==='bold'){
-   ctx.fillStyle=p.soft;ctx.fillRect(0,0,w,story?690:380);
-   ctx.fillStyle=p.accent;ctx.fillRect(0,story?690:380,w,12);
-  }else if(d.design==='elegant'){
-   ctx.strokeStyle=p.accent;ctx.lineWidth=2;ctx.strokeRect(42,42,w-84,h-84);ctx.strokeRect(54,54,w-108,h-108);
-   line(420,story?195:155,240);
-  }else if(d.design==='bloom'){
-   ctx.fillStyle=p.soft;ctx.beginPath();ctx.roundRect(64,64,w-128,h-128,story?460:420);ctx.fill();
-   ctx.fillStyle=p.bg;ctx.beginPath();ctx.roundRect(88,88,w-176,h-176,story?430:390);ctx.fill();
-   botanical(ctx,75,story?400:290,1.1,p);botanical(ctx,w-75,h-300,1,p,true);
-  }else{
-   // An asymmetric pair of paper arcs plus intentional, edge-only confetti.
-   ctx.fillStyle=p.soft;ctx.beginPath();ctx.arc(w+100,-70,story?500:390,0,Math.PI*2);ctx.fill();
-   for(let i=0;i<34;i++){const x=50+(i*173)%(w-100),y=45+(i*137)%(h-160);if(x>115&&x<w-115&&y>45&&y<h-100)continue;ctx.save();ctx.translate(x,y);ctx.rotate(i*.73);ctx.fillStyle=i%3?p.accent:p.ink;ctx.globalAlpha=.65;if(i%3){ctx.fillRect(-4,-10,8,20);}else{ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();}ctx.restore();}
-  }
-  // A hand-drawn four-point star keeps decoration away from the message area.
-  const star=(x,y,r)=>{ctx.save();ctx.translate(x,y);ctx.fillStyle=p.accent;ctx.beginPath();ctx.moveTo(0,-r);ctx.quadraticCurveTo(r*.2,-r*.2,r,0);ctx.quadraticCurveTo(r*.2,r*.2,0,r);ctx.quadraticCurveTo(-r*.2,r*.2,-r,0);ctx.quadraticCurveTo(-r*.2,-r*.2,0,-r);ctx.fill();ctx.restore();};
-  star(155,story?270:190,28);star(w-150,story?580:420,18);
-  block(d.language==='hi'?'आज का दिन आपके नाम':'TODAY IS ALL ABOUT YOU',150,story?110:85,780,45,23,21,false,'center',sans,p.accent);
-  if(image){const side=story?410:210;portrait(ctx,image,(w-side)/2,story?225:165,side,side,d.design==='elegant'?side/2:side*.46,p);}
-  const titleY=image?(story?710:407):(story?320:220),titleH=image?(story?245:125):(story?370:240);
-  const starter=occasions.birthday[d.language].title;
-  const heading=d.title===starter&&d.language==='en'?'Happy\nBirthday!':d.title;
-  block(heading,115,titleY,850,titleH,story?140:image?78:110,34,true,'center',d.design==='bold'?sans:serif);
-  const nameY=titleY+titleH+(story?38:20),nameH=story?145:95;
-  block(d.name,125,nameY,830,nameH,story?83:62,28,false,'center',serif);
-  const messageY=nameY+(d.name?nameH:0)+(story?75:35),end=story?1610:844,detailH=d.details?(story?120:65):0;
-  block(d.message,165,messageY,750,end-messageY-detailH,story?43:34,22,false,'center',sans);
-  if(d.details)block(d.details,155,end-detailH+4,770,detailH-4,29,20,false,'center',sans,p.accent);
-  const fromY=story?1730:920;line(480,fromY-26,120);
-  block(d.from,145,fromY,790,story?80:45,story?34:29,22,false,'center',sans);
  }
  drawWatermark(ctx,{x:60,y:h-104,width:w-120,height:64,ink:p.ink,background:p.bg});
  return {fits,overflow,width:w,height:h};
 }
 export function render(canvas,raw,image=null){
  const specific=validate(raw);
- if(['birthday','condolence','remembrance'].includes(specific.occasion))return occasionCard(canvas,specific,image);
+ if(specific.occasion==='birthday')return renderBirthday(canvas,specific,image,palettes[specific.palette],textBlock);
+ if(['condolence','remembrance'].includes(specific.occasion))return occasionCard(canvas,specific,image);
  const d=validate(raw),size=sizes[d.format],p=palettes[d.palette];canvas.width=size.width;canvas.height=size.height;const ctx=canvas.getContext('2d'),w=size.width,h=size.height,story=d.format==='story';ctx.fillStyle=p.bg;ctx.fillRect(0,0,w,h);
  ctx.fillStyle=p.soft;ctx.strokeStyle=p.accent;ctx.lineWidth=3;
  if(d.design==='confetti'){for(let i=0;i<85;i++){const x=(i*137+31)%w,y=(i*197+47)%h;if(x>115&&x<w-115&&y>120&&y<h-140)continue;ctx.save();ctx.translate(x,y);ctx.rotate(i*.71);ctx.fillStyle=i%2?p.accent:p.soft;ctx.globalAlpha=.65;if(i%3){ctx.fillRect(-3,-6,6,14);}else{ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();}ctx.restore();}}

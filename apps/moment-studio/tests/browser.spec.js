@@ -89,10 +89,10 @@ test('simple cards preserve styling, validate photos and keep responsive exports
  await expect(page.locator('#occasion option')).toHaveCount(7);
  const designButton=page.locator('#open-card-design');
  await designButton.press('Enter');
- await page.getByRole('radio',{name:'Bloom',exact:true}).check();
+ await page.getByRole('radio',{name:'Rose Silk',exact:true}).check();
  await page.getByRole('button',{name:'Done',exact:true}).press('Enter');await expect(designButton).toBeFocused();
- await page.getByRole('button',{name:'Next design'}).press('Enter');await expect(page.locator('#design-name')).not.toHaveText('Bloom');
- await page.getByRole('button',{name:'Previous design'}).press('Enter');await expect(page.locator('#design-name')).toHaveText('Bloom');
+ await page.getByRole('button',{name:'Next design'}).press('Enter');await expect(page.locator('#design-name')).not.toHaveText('Rose Silk');
+ await page.getByRole('button',{name:'Previous design'}).press('Enter');await expect(page.locator('#design-name')).toHaveText('Rose Silk');
  await page.locator('#card-options > summary').click();await page.locator('#palette').selectOption('rose');
  const headline=page.locator('[name=title]'),previousHeadline=await headline.inputValue();
  await headline.fill('');
@@ -148,6 +148,69 @@ test('mobile cards and condolences start with details and keep optional fields a
  }
 });
 
+test('birthday collection previews and exports three distinct designs with editable content',async({page},testInfo)=>{
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto(base+'/moment-studio/cards?occasion=birthday');
+ const download=page.locator('#download'),canvas=page.locator('#card'),picker=page.locator('#open-card-design');
+ await expect(download).toBeEnabled();
+ await expect(page.locator('#design-name')).toHaveText('Birthday Patisserie');
+ await page.locator('[name=name]').fill('Meera Sharma');
+ await picker.press('Enter');
+ await expect(page.getByRole('radio')).toHaveCount(3);
+ await page.screenshot({path:testInfo.outputPath('picker.png')});
+ await page.keyboard.press('Escape');
+ await expect(picker).toBeFocused();
+ for(const name of ['Birthday Patisserie','Cake Pop','Rose Silk']){
+  await expect(page.locator('#design-name')).toHaveText(name);
+  await canvas.screenshot({path:testInfo.outputPath(name+'.png')});
+  await expect(download).toBeEnabled();
+  const exported=page.waitForEvent('download');await download.click();
+  const output=await exported,png=fs.readFileSync(await output.path());
+  expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([1080,1080]);
+  await expect(page.locator('[name=name]')).toHaveValue('Meera Sharma');
+  await page.getByRole('button',{name:'Next design',exact:true}).press('Enter');
+ }
+ await page.locator('#card-options > summary').click();
+ await page.locator('#language').selectOption('hi');
+ await page.locator('[name=format]').selectOption('story');
+ await page.locator('[name=name]').fill('मीरा शर्मा');
+ for(const name of ['Birthday Patisserie','Cake Pop','Rose Silk']){
+  await expect(page.locator('#design-name')).toHaveText(name);
+  await expect(download).toBeEnabled();
+  await canvas.screenshot({path:testInfo.outputPath(name+'-hindi-story.png')});
+  await page.getByRole('button',{name:'Next design',exact:true}).press('Enter');
+ }
+ const exported=page.waitForEvent('download');await download.click();
+ const output=await exported,png=fs.readFileSync(await output.path());
+ expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([1080,1920]);
+ await page.locator('[name=message]').fill('Wishing you a wonderful birthday! '.repeat(17));
+ await page.locator('[name=format]').selectOption('square');
+ await expect(download).toBeDisabled();
+ await page.locator('#edit-fit').press('Enter');
+ await expect(page.locator('[name=message]')).toBeFocused();
+ await page.locator('[name=message]').fill('Wishing you a wonderful birthday!');
+ await expect(download).toBeEnabled();
+ const artworkPreview=await canvas.evaluate(element=>element.toDataURL());
+ await page.locator('#photo').setInputFiles('apps/moment-studio/frontend/birthday-art.jpg');
+ await expect(page.locator('#photo-status')).toContainText('Photo added locally');
+ await expect(download).toBeEnabled();
+ expect(await canvas.evaluate(element=>element.toDataURL())).not.toBe(artworkPreview);
+ await page.locator('#remove-photo').click();
+ expect(await canvas.evaluate(element=>element.toDataURL())).toBe(artworkPreview);
+ await page.locator('#card-options > summary').click();
+ for(const theme of ['light','dark','deep'])for(const width of [320,360,390,412,768,1024,1440]){
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(theme=>SynapseTheme.write(theme,true),theme);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${theme} ${width}`).toBe(true);
+  if(width===390||width===1440){
+   await page.evaluate(()=>scrollTo(0,0));
+   await page.screenshot({path:testInfo.outputPath(`${theme}-${width}.png`),fullPage:width===390});
+  }
+ }
+ expect(errors).toEqual([]);
+});
+
 test('language and occasion follow untouched starters while personal wording survives until confirmed replacement',async({page})=>{
  let automaticDialogs=0;page.on('dialog',()=>automaticDialogs++);
  await page.goto(base+'/moment-studio?mode=cards&occasion=birthday');
@@ -188,8 +251,16 @@ test('all studio sections are discoverable on mobile with exactly one current se
  await expect(nav.locator('[aria-current=page]')).toHaveAttribute('data-studio-section','certificates');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
-test('editable bilingual condolences, all branded card designs and real PNG export, merged navigation and private copying',async({page})=>{
-const api=[],errors=[];page.on('request',r=>{if(r.url().includes('/api/')&&new URL(r.url()).pathname!=='/api/platform/visitors'&&!(r.method()==='GET'&&new URL(r.url()).pathname==='/api/auth/status'))api.push(r.url());});page.on('pageerror',e=>errors.push(e.message));await page.route('**/api/**',r=>r.abort());await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));await page.goto(base+'/moment-studio?mode=cards&occasion=condolence');await expect(page).toHaveTitle(/Moment Studio/);await expect(page.locator('#occasion')).toHaveValue('condolence');await page.locator('#open-card-design').press('Enter');await expect(page.getByRole('radio',{name:'Quiet remembrance',exact:true})).toBeChecked();await page.keyboard.press('Escape');await expect(page.locator('#open-card-design')).toBeFocused();
+test('editable bilingual condolences, all branded card designs and real PNG export, merged navigation and private copying',async({page},testInfo)=>{
+const api=[],errors=[];page.on('request',r=>{if(r.url().includes('/api/')&&new URL(r.url()).pathname!=='/api/platform/visitors'&&!(r.method()==='GET'&&new URL(r.url()).pathname==='/api/auth/status'))api.push(r.url());});page.on('pageerror',e=>errors.push(e.message));await page.route('**/api/**',r=>r.abort());await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));await page.goto(base+'/moment-studio?mode=cards&occasion=condolence');await expect(page).toHaveTitle(/Moment Studio/);await expect(page.locator('#occasion')).toHaveValue('condolence');await page.locator('#open-card-design').press('Enter');await expect(page.getByRole('radio',{name:'Sympathy Letter',exact:true})).toBeChecked();await page.keyboard.press('Escape');await expect(page.locator('#open-card-design')).toBeFocused();
+ const artwork=new Set();
+ for(const name of ['Sympathy Letter','Ivory Stationery','Botanical Note']){
+  await expect(page.locator('#design-name')).toHaveText(name);
+  await page.locator('#card').screenshot({path:testInfo.outputPath(name+'.png')});
+  artwork.add(await page.locator('#card').evaluate(canvas=>canvas.toDataURL()));
+  await page.getByRole('button',{name:'Next design',exact:true}).press('Enter');
+ }
+ expect(artwork.size).toBe(3);
 await page.locator('#card-options > summary').click();
 for(const language of ['en','hi']){await page.locator('#language').selectOption(language);await expect(page.locator('#download')).toBeEnabled();if(language==='hi')await expect(page.locator('[name=message]')).toHaveValue(/\p{Script=Devanagari}/u);}await page.locator('.export-options summary').click();await page.locator('#copy-message').click();await expect(page.locator('#message-copy')).toHaveValue(/Sushant Synapse/);await expect(page.locator('#message-copy')).toHaveValue(/Moment Studio/);await page.locator('[name=name]').fill('आदरणीय अनन्या');
 await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false}));
