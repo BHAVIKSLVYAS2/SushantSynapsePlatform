@@ -9,9 +9,9 @@
  function updateWeek(card, getTithis, date, lang){
   let week=card.querySelector('.home-vedic-week');
   if(!week){
-   const facts=card.querySelector('.home-vedic-facts');
-   const calendar=document.createElement('div');
-   calendar.className='home-vedic-tithi';
+   const dateNode=card.querySelector('[data-vedic-date]');
+   const dateGroup=document.createElement('div');
+   dateGroup.className='home-vedic-date-group';
    const trigger=document.createElement('button');
    trigger.type='button';
    trigger.className='home-vedic-week-toggle';
@@ -22,8 +22,9 @@
    week.id='home-vedic-week';
    week.hidden=true;
    week.append(document.createElement('p'),document.createElement('ol'));
-   facts.replaceWith(calendar);
-   calendar.append(facts,trigger,week);
+   dateNode.before(dateGroup);
+   dateGroup.append(dateNode,trigger);
+   card.querySelector('.home-vedic-facts').after(week);
    trigger.addEventListener('click',()=>{
     week.hidden=!week.hidden;
     trigger.setAttribute('aria-expanded',String(!week.hidden));

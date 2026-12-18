@@ -18,7 +18,7 @@ test('local events, live highlight, city retention, shared languages and compact
   const buttons=await page.locator('.home-vedic-actions a').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {top:r.top,height:r.height};}));
   if(width===390)expect((await page.locator('[data-home-vedic]').boundingBox()).height).toBeLessThan(650);
   expect(buttons[0].top).toBe(buttons[1].top);
-  await expect(page.locator('.home-vedic-tithi .home-vedic-week-toggle')).toBeVisible();
+  await expect(page.locator('.home-vedic-calendar-line .home-vedic-week-toggle')).toBeVisible();
   expect((await page.locator('.home-vedic-calendar-line').boundingBox()).height).toBeLessThan(60);
   expect(buttons.every(button=>button.height>=44)).toBe(true);
   if(width<=699){

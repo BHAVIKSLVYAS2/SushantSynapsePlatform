@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Ritvayam compact preview (2026-12-18 IST). The 7-day tithi button sits under the date in the existing date and city row. The noon IST preview opens below today's calendar values as a simple list with no surrounding panel. Local Chrome evidence is in `.publish/ritvayam-compact-preview/`.
+
 Ritvayam tithi preview refinement (2026-12-18 IST, local). A dedicated 7-day tithi button opens an inline date and tithi list immediately below the current calendar values. The preview shows its noon IST basis and the same button collapses it. Screenshots are in `.publish/ritvayam-disclosure-browser/`.
 
 Production deployment (2026-12-18 IST). Source `910bcc55` deployed as Worker `c0e5a4f4-412d-44eb-b5bf-dd9aefc4671c`. Three focused Chrome cases passed locally. Live Chrome verified alignment at 320, 390 and 1440 px, keyboard opening and closing, the seven-day list below the current facts, and three exact release assets. Production health returned HTTP 200. Rollback target `c1b77bb1-5c07-4fd9-b052-52c301ad0186`. No migrations ran. Live evidence is in `.publish/ritvayam-disclosure-live.json` and `.publish/ritvayam-disclosure-live.png`.
