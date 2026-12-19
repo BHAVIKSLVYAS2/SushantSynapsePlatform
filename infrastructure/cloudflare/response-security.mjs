@@ -11,7 +11,8 @@ export function secureResponse(request,response){
  headers.set('X-Frame-Options','DENY');
  if(!headers.has('Referrer-Policy'))headers.set('Referrer-Policy','same-origin');
  if(url.protocol==='https:')headers.set('Strict-Transport-Security','max-age=31536000');
- headers.set('Permissions-Policy','camera=(), microphone=(), payment=(), usb=(), geolocation=(self)');
+ const chambersPage=response.ok&&/^\/advocate\/?$/.test(url.pathname)&&(headers.get('Content-Type')||'').includes('text/html');
+ headers.set('Permissions-Policy',`camera=(${chambersPage?'self':''}), microphone=(), payment=(), usb=(), geolocation=(self)`);
  if(response.status>=400||url.pathname.startsWith('/api/')||url.pathname==='/healthz')headers.set('Cache-Control','no-store');
  return new Response(request.method==='HEAD'?null:response.body,{status:response.status,statusText:response.statusText,headers});
 }

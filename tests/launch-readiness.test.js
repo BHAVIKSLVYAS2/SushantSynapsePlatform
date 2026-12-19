@@ -57,3 +57,17 @@ test('edge entry blocks encoded internal build paths before consulting assets',a
   const response=await worker.fetch(new Request('https://example.test'+path),{ASSETS:{fetch(){calls++;throw Error('Internal asset leak');}}});assert.equal(response.status,404);assert.equal(response.headers.get('cache-control'),'no-store');
  }assert.equal(calls,0);
 });
+test('camera permission is scoped to the Chambers document',async()=>{
+ const {secureResponse}=await import('../infrastructure/cloudflare/response-security.mjs');
+ for(const [pathname,type,status,allowed] of [
+  ['/advocate','text/html; charset=utf-8',200,true],
+  ['/advocate/','text/html',200,true],
+  ['/advocate','text/html',404,false],
+  ['/advocate','application/json',200,false],
+  ['/advocate/case-qr.mjs','text/javascript',200,false],
+  ['/','text/html',200,false]
+ ]){
+  const response=secureResponse(new Request('https://example.test'+pathname),new Response('',{status,headers:{'Content-Type':type}}));
+  assert.match(response.headers.get('Permissions-Policy'),allowed?/^camera=\(self\)/:/^camera=\(\)/);
+ }
+});

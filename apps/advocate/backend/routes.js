@@ -3,6 +3,7 @@ const {randomUUID}=require('node:crypto');
 const {schemas,validate,indiaToday}=require('./schema');
 const {cleanSettings}=require('./settings');
 const {fail,readBody}=require('../../../server/http');
+const {lookupCourtCase}=require('./court-lookup.cjs');
 function createAdvocate({store,auth,readRequestBody=readBody}){
 const readBody=readRequestBody;
 const {owner,hasAppAccess}=auth;
@@ -69,7 +70,12 @@ function restoreBackup(backup, actor) {
 
 return async function handle({route,method,req,res,json,user}){
 if(!hasAppAccess(user,'advocate'))fail(403,'Chambers access is not enabled for your account');
-    if(route==='state'&&method==='GET')return json(200,{...store.state(),schemas,currentUser:{id:user.id,name:user.name,email:user.email,role:user.role},today:indiaToday()});
+    if(route==='court-lookup'&&method==='POST'){
+      const input=await readBody(req,4096);
+      if(!input||typeof input!=='object'||Object.keys(input).some(key=>key!=='cnr'))fail(400,'Only the CNR is accepted');
+      return json(200,await lookupCourtCase({cnr:input.cnr,key:process.env.ECOURTSINDIA_API_KEY,scope:'local',userId:user.id}));
+    }
+    if(route==='state'&&method==='GET')return json(200,{...store.state(),schemas,currentUser:{id:user.id,name:user.name,email:user.email,role:user.role},today:indiaToday(),capabilities:{courtLookup:!!process.env.ECOURTSINDIA_API_KEY}});
     if(route==='backup'&&method==='GET'){owner(user);res.setHeader('Content-Disposition',`attachment; filename="chambers-backup-${indiaToday()}.json"`);store.audit(user.name,'Exported backup','workspace',{});return json(200,store.backup());}
     if(route==='backup.sql'&&method==='GET'){owner(user);store.audit(user.name,'Exported SQL database','workspace',{});res.setHeader('Content-Type','application/sql; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('Content-Disposition',`attachment; filename="chambers-database-${indiaToday()}.sql"`);return res.end(store.exportSql());}
     if(route==='restore'&&method==='POST'){owner(user);const input=await readBody(req,100*1024*1024);if(input.confirm!=='RESTORE')fail(400,'Type RESTORE to confirm');restoreBackup(input.backup,user.name);return json(200,{ok:true});}

@@ -195,6 +195,55 @@ function form(kind,record={},defaults={}){
  const caseFields=kind==='cases'||quickTask?`<div class="form-grid">${essentials.map(k=>inputField(k,schema.fields[k],values[k])).join('')}</div><details class="case-more-details" ${record.id?'open':''}><summary>More details</summary><div class="form-grid">${fields.filter(([k])=>!essentials.includes(k)).map(([k,f])=>inputField(k,f,values[k])).join('')}</div></details>`:'';
  openModal(`${record.id?'Edit':'Add'} ${schema.label}`,`<form id="record-form">${quickTask?'<input type="hidden" name="caseId" value="'+esc(defaults.caseId)+'"><p class="quick-task-context">'+esc(label('cases',defaults.caseId))+'</p>':''}${kind==='cases'||quickTask?caseFields:'<div class="form-grid">'+fields.map(([k,f])=>inputField(k,f,values[k])).join('')}${kind==='documents'?`<label class="full">${record.id?'Replace file (optional)':'Choose file *'}<input type="file" name="file" ${record.id?'':'required'}><small>Maximum ${db.capabilities?.maxFileBytes===1000000?'1 MB':'5 MB'}. Files download in their original format.</small></label>`:''}${kind==='cases'||quickTask?'':'</div>'}${kind==='cases'?'<p class="hint">Schedule hearing dates in the hearing diary after saving this case.</p>':''}${kind==='invoices'?'<p class="hint">This is a professional-fee record, not a GST tax invoice. Record payments separately.</p>':''}<p class="form-error" role="alert"></p><div class="modal-actions">${btn('Cancel','close')}<button type="submit" class="primary">${record.id?'Save changes':'Save '+schema.label}</button></div></form>`);
  const formEl=$('#record-form');
+ if(kind==='cases'&&!record.id){
+  formEl.insertAdjacentHTML('afterbegin',`<details class="case-qr">
+   <summary>Scan eCourts Case QR</summary>
+   <div class="case-qr-body">
+    <p class="hint">Scan with the camera or choose an image of the QR to prefill the CNR.</p>
+    <div class="case-qr-actions"><button type="button" class="secondary" data-qr-camera disabled>Start camera</button><button type="button" class="secondary" data-qr-stop hidden>Stop camera</button></div>
+    <video muted playsinline hidden aria-hidden="true"></video>
+    <label>Choose QR image<input type="file" accept="image/*" disabled></label>
+    <p role="status"></p>
+    <div class="case-qr-actions" data-qr-review hidden><output aria-label="Scanned CNR"></output><button type="button" class="primary">Use CNR</button></div>
+   </div>
+  </details>`);
+  const panel=formEl.querySelector('.case-qr');
+  async function loadScanner(){
+   if(!panel.open)return;
+   const status=panel.querySelector('[role=status]');
+   status.textContent='Loading QR scanner…';
+   panel.removeEventListener('toggle',loadScanner);
+   try{
+    const {mountCaseQr}=await import('/advocate/case-qr.mjs');
+    if(!panel.isConnected||!panel.closest('dialog').open)return;
+    mountCaseQr(panel,formEl);
+    panel.querySelectorAll(':disabled').forEach(control=>control.disabled=false);
+    status.textContent='';
+   }catch{
+    status.textContent='QR scanner unavailable. Enter the CNR in More details.';
+   }
+  }
+  panel.addEventListener('toggle',loadScanner);
+  if(db.capabilities?.courtLookup){
+   panel.insertAdjacentHTML('afterend',`<details class="case-qr case-lookup">
+    <summary>Fetch court details by CNR</summary>
+    <div class="case-qr-body">
+     <p class="hint">Only the CNR is sent to eCourtsIndia. Review the court data before applying it to your draft.</p>
+     <label>CNR for lookup<input type="text" maxlength="16" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+     <div class="case-qr-actions"><button type="button" class="secondary" data-fetch-court disabled>Fetch case details</button></div>
+     <p role="status"></p>
+     <div data-court-review hidden><dl class="case-lookup-facts"></dl><p class="hint">Applying replaces the fields shown above. Select your client, confirm the practice area and verify the hearing date with the court.</p><button type="button" class="primary">Apply court details</button></div>
+    </div>
+   </details>`);
+   const lookup=formEl.querySelector('.case-lookup');
+   lookup.querySelector('input').value=formEl.elements.cnr.value;
+   import('/advocate/case-lookup.mjs').then(({mountCaseLookup})=>{
+    if(!lookup.isConnected)return;
+    mountCaseLookup(lookup,formEl,{lookup:cnr=>api('court-lookup','POST',{cnr}),today:db.today});
+    lookup.querySelector('[data-fetch-court]').disabled=false;
+   }).catch(()=>{lookup.querySelector('[role=status]').textContent='Court lookup could not load. You can continue manually.';});
+  }
+ }
  formEl.addEventListener('invalid',event=>{const disclosure=event.target.closest('details');if(disclosure)disclosure.open=true;},true);
  if(kind==='invoices'){const client=formEl.elements.clientId,caseSelect=formEl.elements.caseId;const update=()=>{for(const option of caseSelect.options){if(option.value){option.hidden=get('cases',option.value)?.clientId!==client.value;option.disabled=option.hidden;}}if(caseSelect.value&&get('cases',caseSelect.value)?.clientId!==client.value)caseSelect.value='';};client.onchange=update;update();}
  mountReferenceSearch(formEl);
@@ -239,7 +288,7 @@ function detail(kind,id){const r=get(kind,id);if(!r)return toast('Record not fou
   const facts=rows=>rows.map(([k,v])=>`<div><small>${k}</small><strong>${esc(v||'Not recorded')}</strong></div>`).join('');
   const rows=k=>active(k).filter(x=>x.caseId===id).sort((a,b)=>k==='hearings'?(b.date+b.time).localeCompare(a.date+a.time):0);
   const section=(k,title)=>`<section class="detail-section" id="case-section-${k}" tabindex="-1"><div class="card-heading"><h3>${title}</h3>${!r.archived?addButton(k,`data-case="${r.id}" data-client="${r.clientId}"`):''}</div>${rows(k).map(x=>recordRow(k,x)).join('')||'<p class="detail-empty">No records yet.</p>'}</section>`;
-  openModal(r.title,`<div class="detail-toolbar">${statusPill(r.status)}<span>${esc(r.number||'Unnumbered')}</span>${recordActions(kind,r)}${!r.archived?btn('Prepare hearing','prepare-hearing',`data-id="${r.id}"`):''}${!r.archived?addButton('tasks',`data-case="${r.id}"`,'Add task'):''}</div><div class="detail-grid">${facts([['Client',label('clients',r.clientId)],['Court',r.court],['Stage',r.stage],['Next hearing',fmtDate(r.nextDate)],['Assigned to',r.assigneeId?label('users',r.assigneeId):'Unassigned']])}</div><details class="case-more-details"><summary>More details</summary><div class="detail-grid">${facts([['CNR',r.cnr],['Petitioner',r.petitioner],['Respondent',r.respondent],['Opposing counsel',r.opposingCounsel],['Acts / sections',r.acts],['Judge',r.judge],['Filed on',r.filingDate?fmtDate(r.filingDate):'']].filter(([,v])=>v))||'<p>No additional details recorded.</p>'}</div>${r.notes?`<h3>Case summary</h3><p class="note-body">${esc(r.notes)}</p>`:''}</details><nav class="case-detail-nav" aria-label="Case sections">${sections.map(([k,title])=>btn(`${title} <span class="count">${rows(k).length+(k==='invoices'?rows('expenses').length:0)}</span>`,'case-section',`aria-label="${title}" data-case="${id}" data-target="case-section-${k}" aria-controls="case-panel-${k}" aria-pressed="${selected===k}"`,'text-button')).join('')}</nav>${sections.map(([k,title])=>`<div class="case-panel" id="case-panel-${k}" ${selected!==k?'hidden':''}>${section(k,title)}${k==='invoices'?section('expenses','Expenses'):''}</div>`).join('')}`,true);return;
+  openModal(r.title,`<div class="detail-toolbar">${statusPill(r.status)}<span>${esc(r.number||'Unnumbered')}</span>${recordActions(kind,r)}${!r.archived?btn('Prepare hearing','prepare-hearing',`data-id="${r.id}"`):''}${!r.archived?addButton('tasks',`data-case="${r.id}"`,'Add task'):''}</div><div class="detail-grid">${facts([['Client',label('clients',r.clientId)],['Court',r.court],['Stage',r.stage],['Next hearing',fmtDate(r.nextDate)],['Assigned to',r.assigneeId?label('users',r.assigneeId):'Unassigned']])}</div><details class="case-more-details"><summary>More details</summary><div class="detail-grid">${facts([['CNR',r.cnr],['Petitioner',r.petitioner],['Respondent',r.respondent],['Opposing counsel',r.opposingCounsel],['Acts / sections',r.acts],['Judge',r.judge],['Filed on',r.filingDate?fmtDate(r.filingDate):''],['Court case type',r.courtCaseType],['Court-reported stage',r.courtStage],['Court-reported hearing date',r.courtHearingDate?fmtDate(r.courtHearingDate):''],['Provider record updated (UTC)',r.courtRecordDate?fmtDate(r.courtRecordDate):'']].filter(([,v])=>v))||'<p>No additional details recorded.</p>'}</div>${r.notes?`<h3>Case summary</h3><p class="note-body">${esc(r.notes)}</p>`:''}</details><nav class="case-detail-nav" aria-label="Case sections">${sections.map(([k,title])=>btn(`${title} <span class="count">${rows(k).length+(k==='invoices'?rows('expenses').length:0)}</span>`,'case-section',`aria-label="${title}" data-case="${id}" data-target="case-section-${k}" aria-controls="case-panel-${k}" aria-pressed="${selected===k}"`,'text-button')).join('')}</nav>${sections.map(([k,title])=>`<div class="case-panel" id="case-panel-${k}" ${selected!==k?'hidden':''}>${section(k,title)}${k==='invoices'?section('expenses','Expenses'):''}</div>`).join('')}`,true);return;
  }
  if(kind==='clients'){
   const invoices=active('invoices').filter(i=>i.clientId===id),invoiceIds=new Set(invoices.map(i=>i.id));

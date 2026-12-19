@@ -15,6 +15,9 @@ const schemas = {
     status: choice('Status', ['Active', 'Pending', 'Closed']), filingDate: field('Filing date', 'date'),
     petitioner: field('Petitioner / complainant'), respondent: field('Respondent / opposite party'), opposingCounsel: field('Opposing counsel'),
     acts: field('Acts / sections'), assigneeId: ref('Responsible advocate', 'users'), notes: field('Case summary', 'textarea'),
+    courtStage: field('Court-reported stage'), courtCaseType: field('Court case type'),
+    courtHearingDate: field('Court-reported hearing date','date',{default:''}),
+    courtRecordDate: field('Provider record updated (UTC)','date',{default:''}),
   } },
   hearings: { label: 'hearing', fields: {
     caseId: ref('Case', 'cases', true), date: required('Hearing date', 'date'), time: required('Time (IST)', 'time'),

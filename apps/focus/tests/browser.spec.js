@@ -48,6 +48,30 @@ test('focus timer pauses, resumes and completes after elapsed background time',a
  await page.locator('#startBtn').click();await page.clock.fastForward(24*60000);await expect(page.locator('#timer')).toHaveText('00:00');await expect(page.locator('#focus-status')).toContainText('Focus session complete!');await expect(page.locator('#startBtn')).toHaveText('Start');await page.locator('#startBtn').click();await expect(page.locator('#timer')).toHaveText('25:00');await page.clock.fastForward(1000);await page.locator('#resetBtn').click();await expect(page.locator('#timer')).toHaveText('25:00');await page.clock.fastForward(60000);await expect(page.locator('#timer')).toHaveText('25:00');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('focus timer keeps running or paused state across refresh and clears it on reset',async({page})=>{
+ await freezeClock(page);
+ await page.goto(base+'/focus');
+ await page.locator('#startBtn').press('Enter');
+ await page.clock.fastForward(60000);
+ await page.reload();
+ await expect(page.locator('#timer')).toHaveText('24:00');
+ await expect(page.locator('#focus-status')).toHaveText('Focus session restored.');
+ await page.locator('#startBtn').click();
+ await page.clock.fastForward(60000);
+ await page.reload();
+ await expect(page.locator('#startBtn')).toHaveText('Resume');
+ await expect(page.locator('#timer')).toHaveText('24:00');
+ await page.locator('#startBtn').click();
+ await page.clock.fastForward(24*60000);
+ await expect(page.locator('#timer')).toHaveText('00:00');
+ await page.reload();
+ await expect(page.locator('#timer')).toHaveText('25:00');
+ await page.locator('#startBtn').click();
+ await page.locator('#resetBtn').click();
+ await page.reload();
+ await expect(page.locator('#startBtn')).toHaveText('Start');
+});
+
 test('preset and bounded custom durations persist while invalid values keep the chosen duration',async({page})=>{
  await page.goto(base+'/focus');for(const minutes of [15,25,50]){const button=page.locator('[data-focus-minutes="'+minutes+'"]');await button.click();await expect(page.locator('#timer')).toHaveText(minutes+':00');await expect(button).toHaveAttribute('aria-pressed','true');}await page.reload();await expect(page.locator('#timer')).toHaveText('50:00');await page.locator('[data-focus-minutes="custom"]').click();await expect(page.locator('#custom-duration')).toBeVisible();
  for(const value of ['4','121','5.5','']){await page.locator('#custom-minutes').fill(value);await page.locator('#startBtn').click();await expect(page.locator('#custom-minutes')).toHaveAttribute('aria-invalid','true');await expect(page.locator('#focus-status')).toContainText('whole number of minutes from 5 to 120');await expect(page.locator('#timer')).toHaveText('50:00');expect(await page.evaluate(key=>localStorage.getItem(key),DURATION_KEY)).toBe('50');}

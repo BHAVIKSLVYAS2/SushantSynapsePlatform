@@ -5,9 +5,14 @@ import {istDate} from '/take-a-break/spark/engine.mjs';
 import {version,validDay,codePuzzle,codeVersion,scoreCode,memoryGame,memorySymbols,turnMemory,closeMemoryPair,lightsLevel,toggleLights,solveLights,parseChoices,faceOff,chooseFace} from './engine.mjs';
 const $=s=>document.querySelector(s);
 $('#theme').outerHTML=SynapseTheme.control('id="theme"');function theme(){document.documentElement.dataset.theme=SynapseTheme.read();}$('#theme').addEventListener('change',theme);theme();
-const params=new URLSearchParams(location.search),today=istDate(),day=validDay(params.get('day'),today)&&(!params.get('v')||params.get('v')===version)?params.get('day'):today;
+const params=new URLSearchParams(location.search);
+function puzzleDate(route){
+ const today=istDate(),date=route.get('day'),revision=route.get('v');
+ return validDay(date,today)&&(!revision||revision===version)?date:today;
+}
 const games={chaos:{name:'One-Minute Chaos',description:'Catch falling chai, dodge meeting invites and silence alarms. Sixty seconds of escalating office absurdity.',next:'24'},24:{name:'Make 24',description:'Use each number once. Pick a number, an operation, then another number.',next:'code'},code:{name:'Crack the Code',description:'Read five clues to find a three-digit code.',next:'memory'},memory:{name:'Memory Minute',description:'Turn over two cards and find six matching pairs. “Minute” is a little break, not a time limit.',next:'lights'},lights:{name:'Lights Out',description:'Turn every light off to clear the board.',next:'face'},face:{name:'Face-Off',description:'Choose between two options until your favourite is left. This is your preference, not a random draw.',next:'24'}};
-const controllers={},panes={};let active=null,hubScroll=0,hubTrigger=null,launchRevision=0,mountChaos,mountSpark,sparkMarkup;
+const controllers={},panes={},sessions=new Map();
+let active=null,activeDay=null,hubScroll=0,hubTrigger=null,launchRevision=0,mountChaos,mountSpark,sparkMarkup;
 const element=(tag,className,text)=>{const e=document.createElement(tag);e.className=className;e.textContent=text;return e;};
 function optionPanel(root,id,trigger){
  const panel=element('div','break-options','');panel.id=id;panel.setAttribute('popover','auto');panel.setAttribute('aria-label','Game options');root.append(panel);trigger.setAttribute('popovertarget',id);
@@ -21,7 +26,7 @@ function optionPanel(root,id,trigger){
 function closeOptions(){for(const panel of document.querySelectorAll('.break-options:popover-open'))panel.hidePopover();}
 window.addEventListener('resize',closeOptions);
 const nonce=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]);
-function url(game,date=day){const u=new URL('/take-a-break',location.origin);u.searchParams.set('game',game);if(game==='code')u.searchParams.set('cv',codeVersion);if(game!=='face'&&game!=='chaos'){u.searchParams.set('day',date);u.searchParams.set('v',version);}return u.href;}
+function url(game,date=istDate()){const u=new URL('/take-a-break',location.origin);u.searchParams.set('game',game);if(game==='code')u.searchParams.set('cv',codeVersion);if(game!=='face'&&game!=='chaos'){u.searchParams.set('day',date);u.searchParams.set('v',version);}return u.href;}
 async function share(text){try{if(navigator.share){await navigator.share({title:'Take a Break · Sushant Synapse',text});return;}if(navigator.clipboard){await navigator.clipboard.writeText(text);$('#link-note').textContent='Message copied. Share it when you like.';return;}}catch(e){if(e.name==='AbortError')return;}$('#share-box').hidden=false;$('#share-message').value=text;$('#share-message').focus();$('#share-message').select();}
 $('#close-share').onclick=()=>{$('#share-box').hidden=true;$('#play-title').focus();};
 const victoryEffects=new WeakMap();
@@ -32,8 +37,8 @@ function result(root,id,title,summary,getShare,won=true){
  const next=element('button','','Choose another game');next.type='button';next.onclick=()=>{navigation.go('/take-a-break');showHub();};const again=element('button','','Play again');again.type='button';again.onclick=()=>{if(id==='face')controllers[id].reset();else replaceRound(true);};actions.append(again,next,shareButton);card.append(actions,element('p','fine','Or stop here. Your break, your pace.'));card.classList.remove('break-won');if(won)victory(root).celebrate(id);else victory(root).clear();
 }
 function hideResult(root){victoryEffects.get(root)?.clear();const card=root.querySelector('.result-card');if(card)card.hidden=true;}
-function challengeText(id,mode,summary){return `${games[id].name} · Sushant Synapse\n${mode==='daily'?day+' (IST)':'Practice · not the daily board'}\n${summary}\n${url(id,mode==='daily'?day:today)}`;}
-function mountCode(root){
+function challengeText(id,mode,summary){return `${games[id].name} · Sushant Synapse\n${mode==='daily'?activeDay+' (IST)':'Practice · not the daily board'}\n${summary}\n${url(id,mode==='daily'?activeDay:istDate())}`;}
+function mountCode(root,day){
  root.innerHTML='<section class="game-card code-game"><div class="progress-line"><strong>3 digits · 5 clues · 1 solution</strong><span class="code-count"></span></div><ol class="code-clues" aria-label="Five clues"></ol><form class="code-form"><label>Your code guess<input name="code" inputmode="numeric" pattern="[0-9]{3}" minlength="3" maxlength="3" required autocomplete="off" aria-describedby="code-help"></label><p id="code-help" class="fine">Three different digits. Example format: 042.</p><button class="primary" type="submit">Check code</button></form><p class="status" role="status"></p><details class="code-example"><summary>How to read a clue</summary><p class="code-rules">Use three different digits from 0–9. Zero can come first. Every clue gives exact counts; any remaining digits in that row are absent from the code.</p><p><strong>Right place</strong> means a correct digit in its correct position. <strong>Wrong place</strong> means a correct digit in another position. The counts do not say which digits match.</p><p>Example only: if the code were 123, the row 142 would have 1 right place and 1 wrong place. The 4 would be absent.</p><p>Start with a row that says no digits match. Cross those digits off, then compare the other rows. No timer or guess limit.</p></details><div class="actions"><button class="code-hint" type="button">Give me a starting hint</button></div><p class="code-hint-copy fine" role="status"></p><details class="code-scratchpad"><summary>Scratchpad</summary><fieldset class="code-notes"><legend>Mark digits</legend><p class="fine">Your notes only: unmarked → ruled out → maybe → unmarked.</p><div class="code-notepad"></div></fieldset></details><div class="actions"><button class="code-reveal" type="button">Reveal solution</button></div><ol class="code-history" aria-label="Your checks"></ol></section>';
  const card=root.querySelector('.game-card'),form=root.querySelector('form'),input=form.elements.code,status=root.querySelector('.status'),history=root.querySelector('.code-history'),list=root.querySelector('.code-clues'),hint=root.querySelector('.code-hint'),reveal=root.querySelector('.code-reveal');let puzzle,mode,attempts,done,helped,guesses,seed;
  function render(){root.querySelector('.code-count').textContent=attempts+(attempts===1?' check':' checks');input.disabled=done;form.querySelector('button').disabled=done;hint.disabled=done||helped;reveal.disabled=done;}
@@ -52,7 +57,7 @@ function mountCode(root){
   root.querySelector('.code-notepad').replaceChildren(...Array.from({length:10},(_,digit)=>{const button=element('button','code-note',String(digit)),marks=['unmarked','ruled out','maybe'],symbols=['',' ×',' ?'];let mark=0;button.type='button';button.setAttribute('aria-label','Digit '+digit+': unmarked');button.onclick=()=>{mark=(mark+1)%3;button.dataset.mark=marks[mark];button.textContent=digit+symbols[mark];button.setAttribute('aria-label','Digit '+digit+': '+marks[mark]);};return button;}));
   status.textContent='';render();}};controller.reset();return controller;
 }
-function mountMemory(root){
+function mountMemory(root,day){
  root.innerHTML='<section class="game-card"><div class="progress-line"><span class="pairs"></span><span class="moves"></span></div><div class="board memory-board" aria-label="Memory cards"></div><p class="status" role="status"></p><button class="continue-pair" type="button" hidden>Turn these back over</button></section>';
  const card=root.querySelector('.game-card'),board=root.querySelector('.board'),status=root.querySelector('.status'),close=root.querySelector('.continue-pair');let state,mode,seed;
  function render(){root.querySelector('.pairs').textContent=`${state.matched.length/2} / 6 pairs`;root.querySelector('.moves').textContent=`${state.moves} moves`;close.hidden=state.open.length!==2;
@@ -61,7 +66,7 @@ function mountMemory(root){
  close.onclick=()=>{state=closeMemoryPair(state);status.textContent='Try another pair.';render();board.querySelector('button:not(:disabled)')?.focus();};
  const controller={get mode(){return mode;},get dirty(){return (state.moves>0||state.open.length>0)&&state.matched.length<12;},restart(){state=memoryGame(seed);hideResult(card);render();status.textContent='Turn over a card to begin.';},reset(practice=false){mode=practice?'practice':'daily';seed=practice?nonce():day;state=memoryGame(seed);hideResult(card);status.textContent='Turn over a card to begin.';render();}};controller.reset();return controller;
 }
-function mountLights(root){
+function mountLights(root,day){
  root.innerHTML='<section class="game-card lights-game"><div class="progress-line"><strong class="lights-level"></strong><span class="lights-moves"></span></div><p>Tap a tile to flip it and its four neighbours. Lit tiles show ☀; unlit tiles show ○. Turn them all off.</p><div class="lights-board" role="group" aria-label="Lights Out board"></div><p class="lights-status status" role="status"></p><div class="actions"><button type="button" class="lights-undo">Undo move</button><button type="button" class="lights-options" aria-expanded="false">Options <span aria-hidden="true">⌄</span></button><button type="button" class="lights-reset" hidden>Restart level</button><button type="button" class="lights-hint">Show one move</button><button type="button" class="lights-next" hidden>Next level</button></div><p class="lights-help fine" role="status"></p><p class="fine">Use arrow keys to move between tiles, then Space or Enter to flip. Every board is solvable; no timer.</p></section>';
  const levelOptions=optionPanel(root,'lights-level-options',root.querySelector('.lights-options'));const levelReset=root.querySelector('.lights-reset');levelReset.hidden=false;levelOptions.append(levelReset);
  const card=root.querySelector('.game-card'),board=root.querySelector('.lights-board'),status=root.querySelector('.lights-status'),help=root.querySelector('.lights-help'),next=root.querySelector('.lights-next');let mode,seed,level,data,cells,moves,hints,totalMoves,totalHints,done,focus=0;
@@ -81,7 +86,7 @@ function mountLights(root){
  next.onclick=()=>{totalMoves+=moves.length;totalHints+=hints;level++;start();board.children[0].focus();};
  const controller={get mode(){return mode;},get dirty(){return !(done&&level===3)&&(moves.length>0||level>1||hints>0);},restart(){controller.reset(mode==='practice',seed);},reset(practice=false,savedSeed){mode=practice?'practice':'daily';seed=practice?(savedSeed||nonce()):day;level=1;totalMoves=0;totalHints=0;start();}};controller.reset();return controller;
 }
-function mountFace(root){
+function mountFace(root,day){
  root.innerHTML='<div class="face-layout"><form class="face-editor"><h2>What are we choosing?</h2><label>Face-Off title<input name="title" value="Our lunch favourite" maxlength="100"></label><label>Choices, one per line<textarea name="choices" rows="8" maxlength="2000"></textarea></label><p class="fine">2–16 different choices. Only the winner and title are included when you choose to share. Your full list stays in this tab.</p><div class="actions"><button class="primary" type="submit">Start Face-Off</button><button class="face-sample" type="button">Weekend ideas</button></div><p class="face-error status" role="status"></p></form><section class="game-card"><div class="progress-line"><span class="face-round"></span><span class="face-remaining"></span></div><div class="face-match-heading"><h2 class="face-title"></h2><button class="face-edit" type="button">Edit choices</button></div><div class="face-pair"></div><p class="status face-status" role="status"></p><button class="face-undo" type="button" disabled>Undo last choice</button><ol class="face-history"></ol></section></div>';
  root.querySelector('.face-layout').prepend(root.querySelector('.game-card'));
  const form=root.querySelector('form'),card=root.querySelector('.game-card'),pair=root.querySelector('.face-pair'),status=root.querySelector('.face-status'),error=root.querySelector('.face-error');let state,undo=[],title;
@@ -95,7 +100,13 @@ function mountFace(root){
  function start(){try{const choices=parseChoices(form.elements.choices.value),newTitle=form.elements.title.value.trim();if(newTitle.length>100)throw Error('Keep the title under 100 characters.');title=newTitle||'My favourite';state=faceOff(choices,day);undo=[];error.textContent='';render();return true;}catch(e){error.textContent=e.message;return false;}}
  form.onsubmit=e=>{e.preventDefault();if(start())pair.children[0]?.focus();};root.querySelector('.face-sample').onclick=()=>{form.elements.choices.value=['A walk','A film','A book','Cooking','A nap','Calling a friend'].join('\n');form.elements.title.value='A little weekend plan';start();};root.querySelector('.face-undo').onclick=()=>{state=undo.pop();render();pair.children[0]?.focus();};start();return {mode:'custom',reset:start};
 }
-async function openGame(id,update=true,source=null){if(!Object.hasOwn(games,id))return;
+const playToday=element('button','','Play today’s puzzle'),restart=$('#restart-round');
+playToday.type='button';
+playToday.hidden=true;
+$('#round-controls').append(playToday);
+playToday.onclick=()=>openGame(active);
+
+async function openGame(id,update=true,source=null,route=new URLSearchParams()){if(!Object.hasOwn(games,id))return;
  const revision=++launchRevision,trigger=source||document.querySelector(`[data-game="${id}"]`);
  if((id==='24'&&!mountSpark)||(id==='chaos'&&!mountChaos)){
   trigger?.setAttribute('aria-busy','true');
@@ -107,27 +118,56 @@ async function openGame(id,update=true,source=null){if(!Object.hasOwn(games,id))
  }
  if(revision!==launchRevision)return;
  closeOptions();
- if(!$('#hub').hidden){hubScroll=scrollY;hubTrigger=trigger;}controllers[active]?.deactivate?.();active=id;$('#hub').hidden=true;$('#play-area').dataset.activeGame=id;$('#play-area').hidden=false;$('#share-box').hidden=true;$('#play-title').textContent=games[id].name;$('#play-description').textContent=games[id].description;$('#hub-edition').textContent=id==='face'?'YOUR CHOICES · NO UPLOAD':`${day} · IST`;
- if(!panes[id]){const root=element('div','game-pane','');root.dataset.pane=id;$('#game-panes').append(root);panes[id]=root;
-  if(id==='24'){root.innerHTML=sparkMarkup;controllers[id]=mountSpark(root,{day,simple:true,challengeUrl:date=>url('24',date),onComplete:()=>{const section=root.querySelector('#result');if(!section.querySelector('[data-next-break]')){const next=element('button','','Choose another game');next.type='button';next.dataset.nextBreak='1';next.onclick=()=>{navigation.go('/take-a-break');showHub();};section.append(next);}}});}
-  else controllers[id]=({code:mountCode,memory:mountMemory,lights:mountLights,face:mountFace,chaos:r=>mountChaos(r,{share})}[id])(root);
+ const day=puzzleDate(route);
+ const sparkParams=new URLSearchParams(route);
+ if(sparkParams.get('day')!==day)sparkParams.delete('day');
+ const legacy=id==='24'&&sparkParams.has('day')&&!sparkParams.has('level');
+ const sessionKey=id==='face'||id==='chaos'?id:`${id}:${day}:${legacy}`;
+ const session=sessions.get(sessionKey),requestedLevel=id==='24'&&sparkParams.get('level');
+ const levelMismatch=['warmup','challenge','expert'].includes(requestedLevel)&&session?.pane.querySelector('#practice-difficulty').value!==requestedLevel;
+ if(!$('#hub').hidden){hubScroll=scrollY;hubTrigger=trigger;}controllers[active]?.deactivate?.();active=id;activeDay=day;$('#hub').hidden=true;$('#play-area').dataset.activeGame=id;$('#play-area').hidden=false;$('#share-box').hidden=true;$('#play-title').textContent=games[id].name;$('#play-description').textContent=games[id].description;
+ if (panes[id]&&panes[id]!==session?.pane)panes[id].remove();
+ if(session&&!levelMismatch){panes[id]=session.pane;controllers[id]=session.controller;$('#game-panes').append(session.pane);}
+ else {
+  panes[id]?.remove();
+  const root=element('div','game-pane','');root.dataset.pane=id;$('#game-panes').append(root);panes[id]=root;
+  if(id==='24'){
+   root.innerHTML=sparkMarkup;
+   let mounted=false;
+   controllers[id]=mountSpark(root,{day,params:sparkParams,simple:true,challengeUrl:date=>url('24',date),
+    onDailyRoute(date,level){
+     if(!mounted)return;
+     if(sessions.get(sessionKey)?.pane===root&&legacy){
+      sessions.set(`${id}:${day}:false`,sessions.get(sessionKey));
+      sessions.delete(sessionKey);
+     }
+     const target=new URL(url(id,date));target.searchParams.set('level',level);navigation.go(target,{replace:true});
+    },
+    onComplete:()=>{const section=root.querySelector('#result');if(!section.querySelector('[data-next-break]')){const next=element('button','','Choose another game');next.type='button';next.dataset.nextBreak='1';next.onclick=()=>{navigation.go('/take-a-break');showHub();};section.append(next);}}});
+   mounted=true;
+  }
+  else controllers[id]=({code:mountCode,memory:mountMemory,lights:mountLights,face:mountFace,chaos:r=>mountChaos(r,{share})}[id])(root,day);
   if(id==='24')root.querySelector(':scope > p.fine').textContent='No timer. Play at your own pace.';
-
+  sessions.set(sessionKey,{pane:root,controller:controllers[id]});
  }
  if(!panes[id].querySelector(':scope > .break-options'))optionPanel(panes[id],'options-'+id,$('#round-options'));
  const panel=panes[id].querySelector(':scope > .break-options');$('#round-options').setAttribute('popovertarget',panel.id);$('#round-options').setAttribute('aria-expanded','false');
  const setup=panes[id].querySelector('.spark-setup');if(setup)panel.append(setup);
- const restart=$('#restart-round');restart.hidden=false;panel.append(restart);
- Object.entries(panes).forEach(([key,pane])=>pane.hidden=key!==id);$('#round-controls').hidden=id==='face'||id==='chaos';syncMode();$('#link-note').textContent='';if(update){const u=new URL(url(id));if(id==='24'&&panes[id].dataset.sparkLegacy!=='true')u.searchParams.set('level',panes[id].querySelector('#practice-difficulty').value);navigation.go(u);}$('#play-title').focus({preventScroll:true});scrollTo(0,0);
+ restart.hidden=false;panel.append(restart);
+ Object.entries(panes).forEach(([key,pane])=>pane.hidden=key!==id);$('#round-controls').hidden=id==='face'||id==='chaos';syncMode();$('#link-note').textContent='';if(update){const u=new URL(url(id,day));if(id==='24'&&panes[id].dataset.sparkLegacy!=='true')u.searchParams.set('level',panes[id].querySelector('#practice-difficulty').value);navigation.go(u);}$('#play-title').focus({preventScroll:true});scrollTo(0,0);
 }
-function syncMode(){const mode=controllers[active]?.mode;$('#hub-edition').textContent=active==='chaos'?'60 SECONDS':active==='face'?'YOUR CHOICES':mode==='practice'?'':"Today's puzzle";}
+function syncMode(){
+ const mode=controllers[active]?.mode,archived=activeDay!==istDate();
+ playToday.hidden=!archived||active==='chaos'||active==='face';
+ $('#hub-edition').textContent=active==='chaos'?'60 SECONDS':active==='face'?'YOUR CHOICES':mode==='practice'?'':archived?activeDay+' · IST':"Today's puzzle";
+}
 function replaceRound(fresh=true){const c=controllers[active];if(!c)return;if(c.dirty&&!confirmLocalized('Discard this unfinished round and start again?'))return;if(!fresh&&c.restart)c.restart();else c.reset(fresh?true:c.mode==='practice');syncMode();}
-$('#new-game').onclick=()=>replaceRound(true);$('#restart-round').onclick=()=>replaceRound(false);
+$('#new-game').onclick=()=>replaceRound(true);restart.onclick=()=>replaceRound(false);
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>openGame(b.dataset.game));
-$('#today-puzzle').onclick=event=>{if(day!==today||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();openGame('24',true,event.currentTarget);};
+$('#today-puzzle').onclick=event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();openGame('24',true,event.currentTarget);};
 function showHub(){closeOptions();launchRevision++;controllers[active]?.deactivate?.();$('#hub').hidden=false;$('#play-area').hidden=true;$('#share-box').hidden=true;const card=hubTrigger||document.querySelector(`[data-game="${active}"]`);card?.focus({preventScroll:true});scrollTo(0,hubScroll);};
-const navigation=createNavigation(u=>{const game=u.searchParams.get('game');if(game&&Object.hasOwn(games,game))openGame(game,false);else showHub();});
+const navigation=createNavigation(u=>{const game=u.searchParams.get('game');if(game&&Object.hasOwn(games,game))openGame(game,false,null,u.searchParams);else showHub();});
 $('#all-breaks').onclick=()=>navigation.back('/take-a-break');
-const initial=params.get('game');if(initial&&Object.hasOwn(games,initial))openGame(initial,false);
-else if(initial==='clue'){openGame('lights');const note=element('p','quiet-note','Clue Club has been replaced by Lights Out. Try the new logic challenge.');$('#main').prepend(note);}
-if(params.has('day')&&params.get('day')!==day||params.has('v')&&params.get('v')!==version){const message=element('p','quiet-note','That shared date or version is unavailable. Today’s challenges are ready instead.');$('#main').prepend(message);}
+const initial=params.get('game');if(initial&&Object.hasOwn(games,initial))openGame(initial,false,null,params);
+else if(initial==='clue'){openGame('lights',true,null,params);const note=element('p','quiet-note','Clue Club has been replaced by Lights Out. Try the new logic challenge.');$('#main').prepend(note);}
+if(params.has('day')&&params.get('day')!==puzzleDate(params)||params.has('v')&&params.get('v')!==version){const message=element('p','quiet-note','That shared date or version is unavailable. Today’s challenges are ready instead.');$('#main').prepend(message);}

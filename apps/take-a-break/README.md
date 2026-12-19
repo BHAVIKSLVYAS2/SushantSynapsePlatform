@@ -1,5 +1,7 @@
 # Take a Break
 
+Past shared challenges display their IST date and offer **Play today’s puzzle**. Opening a game from the hub uses today's IST date. Browser navigation back to a dated challenge restores that board.
+
 Simplified experience (2026-11-07): all seven activity cards appear directly,
 without filters, activity counts or Surprise me. Puzzles open today's board;
 New game makes a fresh board, and Options holds Restart this puzzle. Unfinished

@@ -1,6 +1,7 @@
 import summaries from './state-summary.cjs';
 import schema from './schema.js';
 import settings from './settings.js';
+import courtLookup from './court-lookup.cjs';
 import {createHash} from 'node:crypto';
 import {body,fail,json,owner,requireApp} from '../../../server/edge-http.mjs';
 const {schemas,validate,indiaToday}=schema,{cleanSettings}=settings;
@@ -21,11 +22,16 @@ function money(state,kind,r,id){
 }
 export async function chambers({repo,user,route,request,files,env}){
  requireApp(user,'advocate');const method=request.method;
+ if(route==='court-lookup'&&method==='POST'){
+  const input=await body(request,4096);
+  if(!input||typeof input!=='object'||Object.keys(input).some(key=>key!=='cnr'))fail(400,'Only the CNR is accepted');
+  return json(await courtLookup.lookupCourtCase({cnr:input.cnr,key:env?.ECOURTSINDIA_API_KEY,scope:'edge',userId:user.id}));
+ }
  if(route==='settings'&&method==='PATCH'){owner(user);const value=cleanSettings(await body(request));await repo.commit([repo.settingWrite('firm',value),repo.audit(user.name,'Updated settings','workspace',{name:value.name})]);return json(value);}
  const state=await chamberState(repo),get=lookup(state);
  if(route==='state'&&method==='GET'){
   summaries.summarizeState(state,indiaToday(),{roundEachPayment:true});
-  return json({...state,schemas,currentUser:{id:user.id,name:user.name,email:user.email,role:user.role},today:indiaToday(),...(env?.FREE_MODE==='true'?{capabilities:{authMethod:env.AUTH_METHOD==='access'?'access':'password',documents:true,maxFileBytes:files.maxFileBytes,maxDocumentBytes:100000000,backup:false}}:{})});
+  return json({...state,schemas,currentUser:{id:user.id,name:user.name,email:user.email,role:user.role},today:indiaToday(),capabilities:{courtLookup:!!env?.ECOURTSINDIA_API_KEY,...(env?.FREE_MODE==='true'?{authMethod:env.AUTH_METHOD==='access'?'access':'password',documents:true,maxFileBytes:files.maxFileBytes,maxDocumentBytes:100000000,backup:false}:{})}});
  }
  if(route==='backup'&&method==='GET'){
   owner(user);const metadata=await repo.all("SELECT * FROM edge_objects WHERE scope='chambers'");if(metadata.reduce((s,f)=>s+f.size,0)>24*1024*1024)fail(413,'Use the full-platform export tool for backups larger than 24 MB');const exported=[];

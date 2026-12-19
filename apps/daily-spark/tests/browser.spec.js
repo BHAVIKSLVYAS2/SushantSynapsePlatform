@@ -109,7 +109,10 @@ test('hub Make 24 celebrates genuine wins and stops effects when changing games 
  await expect(page.locator('.spark-party-overlay')).toHaveCount(1);
  await page.getByRole('button',{name:'Choose another game',exact:true}).click();await page.locator('[data-game=code]').click();
  await expect(page.locator('[data-pane="code"]')).toBeVisible();await expect(page.locator('.spark-party-overlay')).toHaveCount(0);
- await page.locator('#all-breaks').click();await page.locator('[data-game="24"]').click();
+ await page.locator('#all-breaks').click();
+ await expect(page).toHaveURL(/\/take-a-break$/);
+ await page.goBack();
+ await expect(page).toHaveURL(/game=24&day=2026-10-08/);
  await expect(scope.locator('#result-title')).toHaveText('You made 24!');
  await expect(page.locator('.spark-party-overlay')).toHaveCount(0);
  expect(api).toEqual([]);expect(errors).toEqual([]);

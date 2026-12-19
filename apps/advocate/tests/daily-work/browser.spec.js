@@ -20,6 +20,115 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.getByRole('button',{name:'Review Client v Sample',exact:true}).first().click();const modal=page.getByRole('dialog');await modal.locator('.case-detail-nav').getByRole('button',{name:'Documents',exact:true}).click();await expect(page.locator('#case-section-documents')).toBeFocused();await expect(modal).toBeVisible();await modal.locator('.case-detail-nav').getByRole('button',{name:'Professional fees',exact:true}).click();await expect(page.locator('#case-section-invoices')).toBeFocused();expect(await page.locator('#case-section-hearings .hearing-row').first().textContent()).toContain('2 Jan 2099');expect(errors).toEqual([]);
 });
 
+test('eCourts Case QR reviews a CNR before applying it to a New Case draft',async({page},testInfo)=>{
+ const setup=await page.request.post(base+'/api/auth/setup',{data:{name:'Daily Test',firmName:'Isolated Chambers',email:'daily@example.test',password}});
+ if(setup.status()!==201)expect((await page.request.post(base+'/api/auth/login',{data:{email:'daily@example.test',password}})).status()).toBe(200);
+ const client=await(await page.request.post(base+'/api/clients',{data:{name:'QR Test Client'}})).json();
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(base+'/advocate');
+ await page.locator('.heading-actions [data-action=add]').click();
+ await page.getByLabel('Matter title').fill('QR matter');
+ await page.getByLabel('Client',{exact:true}).selectOption(client.id);
+ await page.getByLabel('Court / tribunal').fill('Demo Court');
+ const panel=page.locator('.case-qr'),chooser=panel.getByLabel('Choose QR image');
+ const cnr='ABCD120000012026';
+ async function upload(text){
+  const png=await page.evaluate(async value=>{
+   const {default:qr}=await import('/support-qr.mjs');
+   return (await qr.toDataURL(value,{scale:6})).split(',')[1];
+  },text);
+  await chooser.setInputFiles({name:'case-qr.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ }
+ await panel.locator('summary').press('Enter');
+ await expect(chooser).toBeEnabled();
+ await upload('https://example.test/');
+ await expect(panel.getByRole('status')).toContainText('does not contain a CNR');
+ await upload(cnr);
+ await expect(panel.getByLabel('Scanned CNR')).toHaveText(cnr);
+ await expect(page.getByLabel('CNR number')).toHaveValue('');
+ const use=panel.getByRole('button',{name:'Use CNR',exact:true});
+ await expect(use).toBeFocused();
+ await page.setViewportSize({width:320,height:844});
+ await panel.screenshot({path:testInfo.outputPath('case-qr-review.png')});
+ await use.press('Enter');
+ await expect(page.getByLabel('CNR number')).toHaveValue(cnr);
+ await expect(page.getByLabel('CNR number')).toBeFocused();
+ await expect(page.getByLabel('Matter title')).toHaveValue('QR matter');
+ await page.getByRole('button',{name:'Save case',exact:true}).click();
+ await expect(page.locator('#modal')).toBeHidden();
+ const state=await(await page.request.get(base+'/api/state')).json();
+ expect(state.cases.find(c=>c.title==='QR matter').cnr).toBe(cnr);
+ expect(errors).toEqual([]);
+});
+
+test('court lookup applies reviewed fields and saves the court-reported date with the case',async({page},testInfo)=>{
+ const setup=await page.request.post(base+'/api/auth/setup',{data:{name:'Daily Test',firmName:'Isolated Chambers',email:'daily@example.test',password}});
+ if(setup.status()!==201)expect((await page.request.post(base+'/api/auth/login',{data:{email:'daily@example.test',password}})).status()).toBe(200);
+ const client=await(await page.request.post(base+'/api/clients',{data:{name:'Lookup Test Client'}})).json();
+ const cnr='ABCD120000022026',lookups=[];
+ await page.route('**/api/state',async route=>{
+  const response=await route.fetch(),data=await response.json();
+  await route.fulfill({response,json:{...data,capabilities:{...data.capabilities,courtLookup:true}}});
+ });
+ await page.route('**/api/court-lookup',route=>{
+  lookups.push(route.request().postDataJSON());
+  return route.fulfill({json:{fields:{cnr,title:'Party A v. Party B',petitioner:'Party A',respondent:'Party B',
+   court:'Sample District Court',number:'CC/10/2026',stage:'Evidence',courtStage:'Evidence',
+   status:'Pending',courtCaseType:'CC',courtHearingDate:'2099-01-04',courtRecordDate:'2026-12-19'}}});
+ });
+ await page.setViewportSize({width:320,height:900});
+ await page.goto(base+'/advocate');await page.locator('.heading-actions [data-action=add]').click();
+ const lookup=page.locator('.case-lookup');
+ await lookup.locator('summary').press('Enter');
+ await expect(lookup.getByRole('button',{name:'Fetch case details'})).toBeEnabled();
+ await lookup.getByLabel('CNR for lookup').fill('INVALID');
+ await lookup.getByLabel('CNR for lookup').press('Enter');
+ await expect(lookup.getByRole('status')).toContainText('16-character CNR');
+ const scanner=page.locator('.case-qr').filter({hasText:'Scan eCourts Case QR'});
+ await scanner.locator('summary').click();
+ const file=scanner.getByLabel('Choose QR image');
+ await expect(file).toBeEnabled();
+ const png=await page.evaluate(async value=>{
+  const {default:qr}=await import('/support-qr.mjs');
+  return (await qr.toDataURL(value,{scale:6})).split(',')[1];
+ },cnr);
+ await file.setInputFiles({name:'case-qr.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await scanner.getByRole('button',{name:'Use CNR',exact:true}).press('Enter');
+ await expect(lookup.getByLabel('CNR for lookup')).toHaveValue(cnr);
+ expect(lookups).toEqual([]);
+ await lookup.getByRole('button',{name:'Fetch case details'}).press('Enter');
+ const use=lookup.getByRole('button',{name:'Apply court details'});
+ await expect(use).toBeFocused();
+ await expect(page.getByLabel('Matter title')).toHaveValue('');
+ await expect(lookup).toContainText('2099-01-04');
+ for(const theme of ['light','dark','deep','system']){
+  await page.evaluate(t=>SynapseTheme.write(t,true),theme);
+  for(const width of [320,360,390,412,768,1024,1440]){
+   await page.setViewportSize({width,height:900});
+   expect(await lookup.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   if((theme==='light'&&width===320)||(theme==='dark'&&width===390)||(theme==='deep'&&width===1440)){
+    await use.evaluate(button=>button.scrollIntoView({block:'center'}));
+    const box=await use.boundingBox();
+    expect(box.y+box.height).toBeLessThan(850);
+    await page.screenshot({path:testInfo.outputPath('court-lookup-'+theme+'-'+width+'.png')});
+   }
+  }
+ }
+ await use.press('Enter');
+ await expect(page.getByLabel('Client',{exact:true})).toBeFocused();
+ await expect(page.getByLabel('Client',{exact:true})).toHaveValue('');
+ await expect(page.getByLabel('CNR number')).toHaveValue(cnr);
+ await expect(page.getByLabel('Court / tribunal')).toHaveValue('Sample District Court');
+ await page.getByLabel('Client',{exact:true}).selectOption(client.id);
+ await page.getByRole('button',{name:'Save case',exact:true}).click();
+ await expect(page.locator('#modal')).toBeHidden();
+ const state=await(await page.request.get(base+'/api/state')).json();
+ expect(state.cases.find(c=>c.cnr===cnr)).toMatchObject({clientId:client.id,stage:'Evidence',courtHearingDate:'2099-01-04'});
+ expect(lookups).toEqual([{cnr}]);
+});
+
 test('simple case form preserves optional fields and case panels keep the selected section after saving',async({page})=>{
  const setup=await page.request.post(base+'/api/auth/setup',{data:{name:'Daily Test',firmName:'Isolated Chambers',email:'daily@example.test',password}});if(setup.status()!==201)expect((await page.request.post(base+'/api/auth/login',{data:{email:'daily@example.test',password}})).status()).toBe(200);
  const client=await(await page.request.post(base+'/api/clients',{data:{name:'Simple Client'}})).json();

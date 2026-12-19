@@ -10,6 +10,44 @@ test('Mantra Library has a direct URL while JapSeva still opens practice',async(
  await expect(page.locator('[data-tab=learn]')).toHaveAttribute('aria-pressed','false');
  await expect(page.locator('#practice')).toBeVisible();
 });
+test('Copy link shares the open Mantra Library reading and supports manual copying',async({page,context},testInfo)=>{
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await context.grantPermissions(['clipboard-read','clipboard-write']);
+ await page.goto(base+'/japseva?reading=gayatri');
+ const copy=page.getByRole('button',{name:'Copy link',exact:true});
+ await copy.focus();
+ await page.keyboard.press('Enter');
+ await expect(page.getByText('Link copied',{exact:true})).toBeVisible();
+ await expect(copy).toBeFocused();
+ const firstLink=await page.evaluate(()=>navigator.clipboard.readText());
+ expect(firstLink).toBe(base+'/mantra-library/?reading=gayatri');
+ await page.goto(firstLink);
+ await expect(page.locator('[data-mantra-id=gayatri] .library-guide-body')).toBeVisible();
+ const toolbar=page.locator('.book-toolbar');
+ for(const theme of ['light','dark','deep','system']){
+  await page.evaluate(value=>SynapseTheme.write(value),theme);
+  for(const width of [320,360,390,412,768,1024,1440]){
+   await page.setViewportSize({width,height:900});
+   const box=await copy.boundingBox();
+   expect(box.height).toBeGreaterThanOrEqual(44);
+   expect(box.x).toBeGreaterThanOrEqual(0);
+   expect(box.x+box.width).toBeLessThanOrEqual(width);
+   expect(await toolbar.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
+   if((theme==='light'&&width===320)||(theme==='dark'&&width===390)||(theme==='deep'&&width===1440)){
+    await toolbar.screenshot({path:testInfo.outputPath(`copy-link-${theme}-${width}.png`)});
+   }
+  }
+ }
+ await page.goto(base+'/mantra-library/?reading=rudram-complete');
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}));
+ await copy.click();
+ const field=page.getByRole('textbox',{name:'Reading link'});
+ await expect(field).toHaveValue(base+'/mantra-library/?reading=rudram-complete');
+ await expect(field).toBeFocused();
+ expect(await field.evaluate(input=>input.selectionStart===0&&input.selectionEnd===input.value.length)).toBe(true);
+ expect(errors).toEqual([]);
+});
 test('reading size and spacing apply to short, chapter and Ratna text, persist and reset',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base+'/japseva');await page.locator('[data-tab=learn]').click();
  for(const [id,query]of [['gayatri','Gayatri'],['rudram-complete','Complete Namakam'],['puja-ratna-abhimantran','Ratna']]){

@@ -1,5 +1,6 @@
 import {loadOrganisationScope} from '../../../packages/auth/organisation-scope.mjs';
 import {chambers} from './edge.mjs';
+import courtLookup from './court-lookup.cjs';
 import {evaluateAppAccess,canManageOrganisation} from '../../../packages/auth/organisation-policy.mjs';
 import {OrganisationRepository} from '../../../packages/database/organisation-repository-d1.mjs';
 import {OrganisationD1SQL} from '../../../packages/database/organisation-d1-sql.mjs';
@@ -51,6 +52,13 @@ export async function organisationChambers(context){
  }
  const match=/^chambers\/([a-zA-Z0-9-]{1,200})\/(.+)$/.exec(route);if(!match)fail(404,'Not found');const [,organisationId,operation]=match;
  const granted=await scope(repo,user,organisationId,request.method==='GET'?'read':'write');
+ if(operation==='court-lookup'&&request.method==='POST'){
+  const input=await body(request,4096);
+  if(!input||typeof input!=='object'||Object.keys(input).some(key=>key!=='cnr'))fail(400,'Only the CNR is accepted');
+  const result=await courtLookup.lookupCourtCase({cnr:input.cnr,key:context.env?.ECOURTSINDIA_API_KEY,scope:organisationId,userId:user.id});
+  await scope(repo,user,organisationId,'write');
+  return json(result);
+ }
  if(['backup','restore','backup.sql'].includes(operation))fail(503,'Cloud recovery uses the offline D1 recovery tool.');
  if(['client-access','client-entitlement'].includes(operation)){
   const db=new OrganisationD1SQL(repo),service=new OrganisationRepository(db);await service.initialise();const links=new ClientAccessAdministration(service),input={actorUserId:user.id,organisationId};

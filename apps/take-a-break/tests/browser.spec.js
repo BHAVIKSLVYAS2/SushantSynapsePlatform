@@ -23,7 +23,32 @@ test('compact options keep difficulty and restart off the board layout',async({p
  expect(errors).toEqual([]);
 });
 
+test('dated shared puzzles keep their boards without changing today’s games',async({page})=>{
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.clock.setFixedTime(new Date('2026-12-19T08:00:00Z'));
+ await page.goto(base+'/take-a-break?game=24&day=2026-10-08');
+ const edition=page.locator('#hub-edition'),tiles=page.locator('#numbers button');
+ await expect(tiles).toHaveCount(4);
+ const sharedBoard=await tiles.allTextContents();
+ await expect(edition).toHaveText('2026-10-08 · IST');
+ await expect(page.locator('#edition')).not.toHaveText("Today's puzzle");
+ await page.getByRole('button',{name:'Play today’s puzzle'}).press('Enter');
+ await expect(page).toHaveURL(/day=2026-12-19/);
+ await expect(edition).toHaveText("Today's puzzle");
+ await expect(page.locator('#play-title')).toBeFocused();
+ await page.goBack();
+ await expect(edition).toHaveText('2026-10-08 · IST');
+ expect(await tiles.allTextContents()).toEqual(sharedBoard);
+ await page.locator('#all-breaks').click();
+ await page.locator('[data-game=memory]').click();
+ await expect(page).toHaveURL(/game=memory&day=2026-12-19/);
+ await expect(edition).toHaveText("Today's puzzle");
+ expect(errors).toEqual([]);
+});
+
 test('rounds stay during this visit, reset on reload and ignore old stored progress',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-10-04T08:00:00Z'));
  await page.addInitScript(()=>localStorage.setItem('synapse-break-progress-v1','{"old":"ignored"}'));
  await page.goto(base+'/take-a-break?game=code&day=2026-10-04&cv=2');
  await page.getByLabel('Your code guess').fill('123');await page.getByRole('button',{name:'Check code',exact:true}).click();
@@ -117,7 +142,7 @@ test('memory handles mismatch without timers and solves six pairs',async({page})
  const seed='2026-10-02',{memoryGame}=await import('../frontend/engine.mjs'),cards=memoryGame(seed).cards;await page.goto(base+'/take-a-break?game=memory&day='+seed);const other=cards.findIndex(v=>v!==cards[0]);await page.locator('.memory-tile').nth(0).click();await page.locator('.memory-tile').nth(other).click();await expect(page.locator('.continue-pair')).toBeVisible();await expect(page.locator('.memory-tile[aria-pressed=true]')).toHaveCount(2);await page.locator('.continue-pair').click();for(let value=0;value<6;value++)for(const index of cards.flatMap((v,i)=>v===value?[i]:[]))await page.locator('.memory-tile').nth(index).click();await expect(page.locator('.memory-tile.matched')).toHaveCount(12);await expect(page.locator('[data-pane=memory] .result-card')).toContainText('7 moves');await expect(page.locator('[data-pane=memory] .break-win-badge')).toHaveText('All six pairs found!');await page.getByRole('button',{name:'Choose another game'}).click();await page.locator('[data-game=lights]').click();await expect(page.locator('.lights-tile')).toHaveCount(9);
 });
 test('victory presentation celebrates genuine solves, cleans up and respects reduced motion',async({page})=>{
- const day='2026-10-01',{codePuzzle}=await import('../frontend/engine.mjs'),secret=codePuzzle(day).secret;await page.clock.install();await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:390,height:844});await page.goto(base+'/take-a-break?game=code&day='+day);
+ const day='2026-10-01',{codePuzzle}=await import('../frontend/engine.mjs'),secret=codePuzzle(day).secret;await page.clock.install({time:new Date(day+'T08:00:00Z')});await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:390,height:844});await page.goto(base+'/take-a-break?game=code&day='+day);
  async function solve(){await page.getByLabel('Your code guess').fill(secret);await page.getByRole('button',{name:'Check code',exact:true}).click();await expect(page.locator('.break-win-badge')).toHaveText('Code cracked!');await expect(page.locator('.break-win-title')).toBeFocused();}
  await solve();await expect(page.locator('.spark-party-overlay')).toHaveCount(1);await expect(page.locator('.spark-popper')).toHaveCount(2);expect(await page.locator('.spark-party-overlay').evaluate(e=>getComputedStyle(e).pointerEvents)).toBe('none');expect(await page.locator('.spark-party-overlay>span').count()).toBeLessThan(120);await page.screenshot({path:'.publish/break-victory-mobile.png',fullPage:true});await page.clock.fastForward(3000);await expect(page.locator('.spark-party-overlay')).toHaveCount(0);
  await page.locator('#round-options').click();await page.locator('#restart-round').click();await page.locator('#round-options').click();await solve();await page.locator('#all-breaks').click();await expect(page.locator('.spark-party-overlay')).toHaveCount(0);await page.locator('[data-game=code]').click();await expect(page.locator('.spark-party-overlay')).toHaveCount(0);await page.locator('#round-options').click();await page.locator('#restart-round').click();await page.locator('#round-options').click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Reveal solution',exact:true}).click();await expect(page.locator('.result-card')).not.toHaveClass(/break-won/);await expect(page.locator('.break-win-medal')).toHaveCount(0);await expect(page.locator('.spark-party-overlay')).toHaveCount(0);
@@ -125,6 +150,7 @@ test('victory presentation celebrates genuine solves, cleans up and respects red
 });
 test('Lights Out supports hints, keyboard, undo, stable reset and three solvable levels',async({page})=>{
  const day='2026-10-03',{lightsLevel,solveLights}=await import('../frontend/engine.mjs');
+ await page.clock.setFixedTime(new Date(day+'T08:00:00Z'));
  await page.goto(base+'/take-a-break?game=lights&day='+day);
  await expect(page.locator('.lights-tile')).toHaveCount(9);
  const original=await page.locator('.lights-tile').evaluateAll(tiles=>tiles.map(t=>t.getAttribute('aria-pressed')));

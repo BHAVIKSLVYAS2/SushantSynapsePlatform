@@ -6,7 +6,7 @@ The timer/card release is deployed at https://apps.sushantsynapse.com/focus and 
 
 ## Focus timer
 
-Choose 15, 25 or 50 minutes, or a custom whole number from 5 to 120. The default is 25. The selected duration is remembered separately under `synapse-focus-duration-v1`; an invalid or unavailable preference falls back safely, and failed writes leave the timer usable for this visit. Pause/resume uses elapsed wall-clock time, including when a background tab returns. Duration controls stay locked through running and paused sessions until Reset or completion. Reset uses the selected duration. Refresh starts a fresh timer with the saved duration; running session state is not persisted.
+Choose 15, 25 or 50 minutes, or a custom whole number from 5 to 120. The default is 25. The selected duration is remembered separately under `synapse-focus-duration-v1`; an invalid or unavailable preference falls back safely, and failed writes leave the timer usable for this visit. Pause/resume uses elapsed wall-clock time, including when a background tab returns. Duration controls stay locked through running and paused sessions until Reset or completion. The current tab restores running and paused timers on refresh. Reset and completion clear the saved session.
 
 ## Task cards
 

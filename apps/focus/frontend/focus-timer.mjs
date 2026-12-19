@@ -1,5 +1,6 @@
 const DEFAULT_MINUTES = 25;
 const DURATION_KEY = 'synapse-focus-duration-v1';
+const SESSION_KEY = 'synapse-focus-session-v1';
 const PRESET_MINUTES = [15, 25, 50];
 
 function validMinutes(value) {
@@ -32,6 +33,39 @@ export function mountFocusTimer(root = document) {
   let isRunning = false;
   let sessionActive = false;
   let customOpen = !PRESET_MINUTES.includes(selectedMinutes);
+
+  function saveSession() {
+    try {
+      if (!sessionActive) view.sessionStorage.removeItem(SESSION_KEY);
+      else view.sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        minutes: selectedMinutes,
+        deadline: isRunning ? deadline : null,
+        seconds: timeLeft
+      }));
+    } catch { /* The timer remains usable in this page. */ }
+  }
+
+  function restoreSession() {
+    let saved;
+    try { saved = JSON.parse(view.sessionStorage.getItem(SESSION_KEY)); } catch { return; }
+    if (!saved || !validMinutes(saved.minutes) || !Number.isFinite(saved.seconds) ||
+        saved.seconds <= 0 || saved.seconds > saved.minutes * 60 ||
+        (saved.deadline !== null && (!Number.isFinite(saved.deadline) ||
+          saved.deadline <= 0 || saved.deadline - Date.now() > saved.minutes * 60000))) return;
+    selectedMinutes = saved.minutes;
+    customOpen = !PRESET_MINUTES.includes(selectedMinutes);
+    sessionActive = true;
+    timeLeft = saved.seconds;
+    if (saved.deadline === null) {
+      status.textContent = 'Paused. Resume to continue.';
+      return;
+    }
+    deadline = saved.deadline;
+    isRunning = true;
+    status.textContent = 'Focus session restored.';
+    tick();
+    if (isRunning) interval = setInterval(tick, 250);
+  }
 
   let actionLabel;
   function updateDisplay() {
@@ -77,6 +111,7 @@ export function mountFocusTimer(root = document) {
       clearInterval(interval);
       isRunning = false;
       sessionActive = false;
+      saveSession();
       status.textContent = 'Focus session complete! Time for a micro-rest. Choose a break below.';
     }
     updateDisplay();
@@ -88,6 +123,7 @@ export function mountFocusTimer(root = document) {
       clearInterval(interval);
       isRunning = false;
       if (timeLeft > 0) status.textContent = 'Paused. Resume to continue.';
+      saveSession();
       updateDisplay();
       return;
     }
@@ -96,6 +132,7 @@ export function mountFocusTimer(root = document) {
     deadline = Date.now() + timeLeft * 1000;
     isRunning = true;
     sessionActive = true;
+    saveSession();
     status.textContent = 'Focus session running. You can pause whenever you need.';
     interval = setInterval(tick, 250);
     updateDisplay();
@@ -105,6 +142,7 @@ export function mountFocusTimer(root = document) {
     isRunning = false;
     sessionActive = false;
     timeLeft = selectedMinutes * 60;
+    saveSession();
     status.textContent = 'Timer reset.';
     updateDisplay();
   });
@@ -140,8 +178,10 @@ export function mountFocusTimer(root = document) {
     start.click();
   });
   root.addEventListener('synapse-focus-task-start',event=>{if(sessionActive){status.textContent='Finish or reset the current session before starting another task.';return;}start.click();event.detail.started=isRunning;});
-  if (customInput) customInput.value = String(selectedMinutes);
   status.textContent = '';
+  restoreSession();
+  if (customInput) customInput.value = String(selectedMinutes);
+  view.addEventListener('pageshow', () => { if (isRunning) tick(); });
   root.addEventListener('visibilitychange', () => { if (isRunning) tick(); });
   updateDisplay();
 }

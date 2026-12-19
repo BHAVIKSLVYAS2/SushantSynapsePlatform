@@ -1,12 +1,12 @@
 const confirmLocalized=message=>window.confirm(window.SynapseLanguage?.text(message)||message);
 import {istDate,puzzle,levelPuzzle,tokens,calculate,solve,display,solutionSteps} from './engine.mjs';
 import {createSparkCelebration} from './celebration.mjs';
-export function mountSpark(root,{day=null,challengeUrl=date=>`${location.origin}/take-a-break?game=24&day=${date}`,onComplete,simple=false}={}){
+export function mountSpark(root,{day=null,params=new URLSearchParams(location.search),challengeUrl=date=>`${location.origin}/take-a-break?game=24&day=${date}`,onDailyRoute,onComplete,simple=false}={}){
 const $=selector=>root.querySelector(selector);
 const celebration=createSparkCelebration(root);
 let date,mode='daily',original,items,selected=[],op=null,history=[],assisted=false,finished=false,revealed=false,hintStep=0;
 const symbols={'+':'+','-':'−','*':'×','/':'÷'};
-const params=new URLSearchParams(location.search),difficulty=$('#practice-difficulty');
+const difficulty=$('#practice-difficulty');
 let legacyRound=params.has('day')&&!params.has('level');
 difficulty.value=['warmup','challenge','expert'].includes(params.get('level'))?params.get('level'):'challenge';
 try{const preference=localStorage.getItem('synapse-break-difficulty');if(simple&&!params.has('level')&&['warmup','challenge','expert'].includes(preference))difficulty.value=preference;}catch{}
@@ -15,12 +15,12 @@ let currentDifficulty=difficulty.value;
 function dirty(){return !finished&&(history.length>0||selected.length>0||assisted);}
 function fresh(practice=false){if(dirty()&&!confirmLocalized('Discard this unfinished round and start again?'))return;start(practice);}
 const descriptions={warmup:'A gentle start: no division needed.',challenge:'Division is required; whole-number steps are possible.',expert:'A tougher spark: a fractional step is required.'};
-function start(practice=false){date=day||istDate();mode=practice?'practice':'daily';original=!practice&&legacyRound?puzzle(date):levelPuzzle(practice?String(crypto.getRandomValues(new Uint32Array(1))[0]):date,difficulty.value);reset();if(!practice&&!legacyRound){const u=new URL(location.href);u.searchParams.set('day',date);u.searchParams.set('level',difficulty.value);window.history.replaceState(null,'',u.href);}}
+function start(practice=false){date=day||istDate();mode=practice?'practice':'daily';original=!practice&&legacyRound?puzzle(date):levelPuzzle(practice?String(crypto.getRandomValues(new Uint32Array(1))[0]):date,difficulty.value);reset();if(!practice&&!legacyRound)onDailyRoute?.(date,difficulty.value);}
 function reset(){celebration.clear();items=tokens(original);selected=[];op=null;history=[];hintStep=0;assisted=false;finished=false;revealed=false;$('#status').textContent='';$('#result').hidden=true;$('#share-fallback').hidden=true;render();}
 function render(){
  root.dataset.sparkLegacy=String(legacyRound&&mode==='daily');
  $('#difficulty-note').textContent=legacyRound&&mode==='daily'?'Original shared puzzle · difficulty varies.':descriptions[difficulty.value];
- $('#edition').textContent=simple?(mode==='daily'?"Today's puzzle":''):mode==='daily'?`DAILY · ${date} · IST`:'PRACTICE · JUST FOR FUN';$('#daily').setAttribute('aria-pressed',String(mode==='daily'));$('#practice').setAttribute('aria-pressed',String(mode==='practice'));
+ $('#edition').textContent=simple?(mode==='daily'?(date===istDate()?"Today's puzzle":date+' · IST'):''):mode==='daily'?`DAILY · ${date} · IST`:'PRACTICE · JUST FOR FUN';$('#daily').setAttribute('aria-pressed',String(mode==='daily'));$('#practice').setAttribute('aria-pressed',String(mode==='practice'));
  $('#numbers').replaceChildren(...items.map((item,index)=>{const b=document.createElement('button');b.type='button';b.className='tile';b.textContent=display(item.value);b.disabled=finished;b.setAttribute('aria-label',`Number ${index+1}: ${display(item.value)}`);b.setAttribute('aria-pressed',String(selected.includes(index)));if(selected.includes(index)){const order=document.createElement('small');order.textContent=selected.indexOf(index)===0?'FIRST':'SECOND';b.append(order);}b.onclick=()=>{if(selected.includes(index))selected=selected.filter(n=>n!==index);else if(selected.length<2)selected.push(index);else selected=[index];render();$('#numbers').children[index]?.focus();};return b;}));
  root.querySelectorAll('[data-op]').forEach(b=>{b.setAttribute('aria-pressed',String(op===b.dataset.op));b.disabled=finished;});$('#combine').disabled=finished||selected.length!==2||!op;$('#undo').disabled=!history.length||finished;$('#hint').disabled=finished;$('#reveal').disabled=finished;
  $('#move').textContent=finished?'Round complete.':selected.length===2?`${display(items[selected[0]].value)} ${symbols[op]||'?'} ${display(items[selected[1]].value)}`:selected.length===1?'Select your second number.':'Select your first number.';

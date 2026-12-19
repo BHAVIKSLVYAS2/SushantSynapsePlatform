@@ -1,6 +1,12 @@
 import {readPreference,writePreference,mountReadingSettings} from './reader-preferences.mjs';
 import {learningCopy,soundRows} from './learning-copy.mjs';
 import {capturePage,turnPage,cancelPageTurn} from './book-motion.mjs';
+import {copyOrShareText,selectCopyText} from '/shared/share-text.mjs';
+const linkCopy={
+ en:{copy:'Copy link',copied:'Link copied',manual:'Copy the selected link manually.',field:'Reading link'},
+ hi:{copy:'लिंक कॉपी करें',copied:'लिंक कॉपी हो गया',manual:'चुने हुए लिंक को स्वयं कॉपी करें।',field:'पाठ का लिंक'},
+ gu:{copy:'લિંક કૉપી કરો',copied:'લિંક કૉપી થઈ',manual:'પસંદ કરેલી લિંક જાતે કૉપી કરો.',field:'પાઠની લિંક'}
+};
 const words={en:{contents:'Contents',previous:'Previous',next:'Next',reading:'Reading',chapter:'Chapter',corner:'Tap corner to turn',previousChapter:'Previous chapter',nextChapter:'Next chapter',previousReading:'Previous reading',nextReading:'Next reading'},hi:{contents:'विषय-सूची',previous:'पिछला',next:'अगला',reading:'पाठ',chapter:'खंड',corner:'पन्ना पलटने के लिए कोना दबाएँ',previousChapter:'पिछला खंड',nextChapter:'अगला खंड',previousReading:'पिछला पाठ',nextReading:'अगला पाठ'},gu:{contents:'વિષયસૂચિ',previous:'પાછળ',next:'આગળ',reading:'પાઠ',chapter:'ખંડ',corner:'પાનું ફેરવવા ખૂણો દબાવો',previousChapter:'પાછલો ખંડ',nextChapter:'આગળનો ખંડ',previousReading:'પાછલો પાઠ',nextReading:'આગળનો પાઠ'}};
 const make=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
 export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,ending,onBack,onAdvance}){
@@ -9,6 +15,34 @@ export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,endi
  const top=make('div','book-reader-top'),actions=make('div','book-reader-actions'),help=make('div','book-reader-actions book-reader-help'),contentsLabel=make('span'),controlRow=make('div','book-control-row'),scriptSelector=make('div','book-script-selector book-reading-script'),chapterPosition=make('span'),previousTarget=make('small'),nextTarget=make('small');
  top.append(contents,actions);toolbar.prepend(top);controlRow.append(modeLabel);toolbar.append(controlRow,scriptSelector);ending.hidden=true;scroll.append(ending);
  contents.append('←',contentsLabel);toolbar.querySelector('.mantra-reader-title').append(help);
+ const copyLink=make('button','book-copy-link'),linkStatus=make('div','book-link-status'),linkMessage=make('span'),linkField=make('input');
+ let linkRequest=0;
+ copyLink.type='button';
+ linkMessage.setAttribute('role','status');
+ linkField.readOnly=true;
+ linkField.hidden=true;
+ linkStatus.append(linkMessage,linkField);
+ controlRow.append(copyLink);
+ toolbar.append(linkStatus);
+ function clearLink(){
+  linkRequest++;
+  linkMessage.textContent='';
+  linkField.hidden=true;
+ }
+ copyLink.onclick=async()=>{
+  clearLink();
+  const request=linkRequest;
+  const url=new URL('/mantra-library/',location.origin);
+  url.searchParams.set('reading',row.m.id);
+  const result=await copyOrShareText(url.href);
+  if(request!==linkRequest)return;
+  const copy=linkCopy[language]||linkCopy.en;
+  linkMessage.textContent=result==='copied'?copy.copied:copy.manual;
+  if(result==='manual'){
+   linkField.hidden=false;
+   selectCopyText(linkField,url.href);
+  }
+ };
  scriptSelector.setAttribute('role','group');
  const scriptButtons=[['hi','devanagari'],['en','roman'],['gu','gujarati']].map(([value,label])=>{
   const button=make('button');button.type='button';button.dataset.readingScript=value;
@@ -60,7 +94,11 @@ export function mountBookReader({book,toolbar,library,modeLabel,scriptLabel,endi
   return !!chapter&&target>=0&&target<chapter.total;
  }
  function paint(nextLanguage=language,active=row,filtered=matches,options=boundaries){
+  if(nextLanguage!==language||active!==row||options?.atEnd!==boundaries?.atEnd)clearLink();
   language=nextLanguage;row=active;matches=filtered;boundaries=options;settings.translate(language);paintScripts();
+  const copy=linkCopy[language]||linkCopy.en;
+  copyLink.textContent=copy.copy;
+  linkField.setAttribute('aria-label',copy.field);
   const t=words[language]||words.en;
   const {atEnd,startLabel,endLabel}=boundaries;
   contentsLabel.textContent=t.contents;contents.setAttribute('aria-label',t.contents);hint.textContent=t.corner;

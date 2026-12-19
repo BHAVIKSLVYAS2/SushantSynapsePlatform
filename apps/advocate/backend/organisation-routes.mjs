@@ -5,6 +5,7 @@ import {evaluateAppAccess,canManageOrganisation} from '../../../packages/auth/or
 import {readFileSync} from 'node:fs';
 import {OrganisationChambersStore} from './organisation-store.mjs';
 import routeModule from './routes.js';
+import courtLookup from './court-lookup.cjs';
 import http from '../../../server/http.js';
 const {createAdvocate}=routeModule,{readBody,fail}=http;
 export function createOrganisationChambers({db}){
@@ -42,6 +43,13 @@ export function createOrganisationChambers({db}){
   const [,organisationId,operation]=match;
   if(operation==='backup.sql')fail(403,'Full platform SQL recovery is unavailable through Chambers');
   const initial=access(user.id,organisationId,method==='GET'?'read':'write');
+  if(operation==='court-lookup'&&method==='POST'){
+   const input=await readBody(req,4096);
+   if(!input||typeof input!=='object'||Object.keys(input).some(key=>key!=='cnr'))fail(400,'Only the CNR is accepted');
+   const result=await courtLookup.lookupCourtCase({cnr:input.cnr,key:process.env.ECOURTSINDIA_API_KEY,scope:organisationId,userId:user.id});
+   access(user.id,organisationId,'write');
+   return json(200,result);
+  }
   if(operation==='ledger'&&method==='GET')return json(200,{markdown:readFileSync(new URL('../../../docs/FUNCTIONALITY_LEDGER.md',import.meta.url),'utf8')});
   if(['backup','restore','settings'].includes(operation)&&initial.assignment.role!=='Owner')fail(403,'Chambers owner permission is required');
   const body=['POST','PATCH'].includes(method)?await readBody(req,operation==='restore'?100*1024*1024:8*1024*1024):null;
@@ -70,7 +78,7 @@ export function createOrganisationChambers({db}){
    const auth={owner:u=>{if(u.role!=='Owner')fail(403,'Chambers owner permission is required');},hasAppAccess:()=>true};
    const handler=createAdvocate({store,auth,readRequestBody:async()=>body});
    await handler({...context,route:operation,user:actor,res:staged,json:(status,data)=>{code=status;payload=data;}});
-   if(operation==='state'&&method==='GET')payload={...payload,organisation:{id:organisationId,name:granted.organisation.name},capabilities:{organisationScoped:true,readOnly:granted.mode==='read-only',sqlExport:false,organisationAdmin:canManageOrganisation({...repo.authority(user.id),organisation:granted.organisation,membership:granted.membership}).allowed}};
+   if(operation==='state'&&method==='GET')payload={...payload,organisation:{id:organisationId,name:granted.organisation.name},capabilities:{...payload.capabilities,organisationScoped:true,readOnly:granted.mode==='read-only',sqlExport:false,organisationAdmin:canManageOrganisation({...repo.authority(user.id),organisation:granted.organisation,membership:granted.membership}).allowed}};
    db.exec('COMMIT');
    for(const [key,value]of headers)res.setHeader(key,value);
    if(output!==undefined)return res.end(output);
