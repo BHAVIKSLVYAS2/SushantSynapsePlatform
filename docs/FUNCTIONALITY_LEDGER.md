@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Chambers and app continuity production release. Source `9451b41a` is active as Worker `489e9ef8-48c4-40d9-94ad-d55ea921e1f3`. Live health and app routes returned HTTP 200, seven released assets matched the production build byte for byte, and Chambers served its camera permission header. Local Chrome verified manual case creation with no QR and a blank CNR. The provider lookup used fixtures. The release ran without D1 migrations.
+
 Chambers court details lookup (local). A scanned or typed CNR can fetch an eCourtsIndia case preview when a server-side API key is configured. Applying the preview fills available Casebook fields and preserves the existing client-selection and save workflow. Court-reported hearing date, stage, case type and provider record date are stored as case facts. The lookup respects Chambers access and licence scope. Provider fixtures verify field mapping and the browser workflow. A live provider key was unavailable.
 
 Chambers eCourts Case QR (local). New Case accepts a camera scan or local QR image, previews the CNR, and applies it to the existing form after review. The public eCourts manual sample decoded to a plain CNR in Chrome. Local checks exercised case save, unrelated QR rejection, simulated camera decode and cleanup, seven widths and four theme settings. Scoped axe checks passed in Light, Dark and Deep Black. Case creation retains existing validation and access checks. Camera permission is scoped to the Chambers page on Workers.
