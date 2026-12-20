@@ -42,6 +42,16 @@
             <p data-copy="privacyDetail"></p>
             <button type="button" class="plan-danger" id="open-delete" data-copy="delete"></button>
           </details>
+          <details class="plan-privacy">
+            <summary data-copy="backup"></summary>
+            <p data-copy="backupHint"></p>
+            <div class="plan-actions">
+              <button type="button" id="download-backup" data-copy="downloadBackup"></button>
+              <button type="button" id="choose-backup" data-copy="chooseBackup"></button>
+              <input type="file" id="backup-file" accept=".json,application/json" hidden>
+            </div>
+            <p id="backup-status" role="status"></p>
+          </details>
         </aside>
         <div class="plan-stage">
           <section id="editor" aria-labelledby="section-title"></section>
@@ -55,6 +65,16 @@
       <div class="plan-actions">
         <form method="dialog"><button autofocus data-copy="cancel"></button></form>
         <button type="button" class="plan-danger" id="delete-plan" data-copy="confirmDelete"></button>
+      </div>
+    </dialog>
+    <dialog id="restore-dialog" aria-labelledby="restore-title" aria-describedby="restore-summary restore-detail">
+      <h2 id="restore-title" data-copy="restoreTitle"></h2>
+      <p id="restore-summary"></p>
+      <p id="restore-detail" data-copy="restoreDetail"></p>
+      <p id="restore-error" role="alert"></p>
+      <div class="plan-actions">
+        <form method="dialog"><button autofocus data-copy="cancel"></button></form>
+        <button type="button" class="plan-primary" id="apply-backup" data-copy="applyBackup"></button>
       </div>
     </dialog>
   </main>

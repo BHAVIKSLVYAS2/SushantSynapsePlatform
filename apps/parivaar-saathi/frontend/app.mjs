@@ -6,9 +6,12 @@ const $ = selector => document.querySelector(selector);
 const editor = $('#editor');
 const nav = $('#plan-nav');
 const dialog = $('#delete-dialog');
+const restoreDialog = $('#restore-dialog');
 const printPlan = $('#print-plan');
-const blank = () => ({contacts:[], steps:'', papers:[], finances:[], obligations:[], reviewed:'', omitted:[]});
+const blank = () => ({contacts:[], steps:'', papers:[], finances:[], obligations:[], reviewed:'', omitted:[], hideAmounts:false});
 const contentSections = sections.slice(0, -1);
+const backupFormat = 'life-vault-backup';
+const backupLimit = 4 * 1024 * 1024;
 const financeTypes = ['bank','fund','demat','insurance','pension','loan','other'];
 const nomineeStatuses = ['unknown','recorded','none'];
 const financeOptions = {financeType:financeTypes, financeNominee:nomineeStatuses};
@@ -23,26 +26,48 @@ let active = 0;
 let stored = null;
 let readFailed = false;
 let status = 'local';
+let pendingRestore = null;
+
+function normalizeDraft(draft) {
+  if (!draft || typeof draft.steps !== 'string' || typeof draft.reviewed !== 'string') {
+    throw new Error('Invalid draft');
+  }
+  const normalized = {
+    ...blank(), steps:draft.steps, reviewed:draft.reviewed, hideAmounts:draft.hideAmounts === true,
+    omitted:contentSections.map(({id}) => id).filter(id => Array.isArray(draft.omitted) && draft.omitted.includes(id)),
+  };
+  for (const {id, fields} of contentSections) {
+    if (!fields) continue;
+    const rows = id === 'finances' && draft[id] === undefined ? [] : draft[id];
+    if (!Array.isArray(rows)) throw new Error('Invalid records');
+    normalized[id] = rows.map(row => {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error('Invalid record');
+      const entry = Object.fromEntries(fields.map(field => {
+        const value = field === 'financeAmount' && row[field] === undefined ? '' : row[field];
+        if (typeof value !== 'string') throw new Error('Invalid field');
+        return [field, value];
+      }));
+      if (id === 'finances') {
+        entry.financeReference = maskedReference(entry.financeReference);
+        entry.share = row.share === true;
+      }
+      return entry;
+    });
+  }
+  return normalized;
+}
+
+function loadDraft(draft) {
+  plan = draft;
+  excluded.clear();
+  for (const id of draft.omitted) excluded.add(id);
+}
+
 try {
   lang = localStorage.getItem(languageKey) === 'hi' ? 'hi' : 'en';
   stored = localStorage.getItem(key);
   if (stored !== null) {
-    const draft = JSON.parse(stored);
-    if (draft && draft.finances === undefined) draft.finances = [];
-    if (!draft || typeof draft.steps !== 'string' || typeof draft.reviewed !== 'string' ||
-        contentSections.some(({id, fields}) => fields && (!Array.isArray(draft[id]) ||
-          draft[id].some(row => !row || fields.some(field =>
-            typeof row[field] !== 'string' && !(field === 'financeAmount' && row[field] === undefined)))))) {
-      throw new Error('Invalid local draft');
-    }
-    plan = draft;
-    for (const row of plan.finances) {
-      row.financeReference = maskedReference(row.financeReference);
-      row.financeAmount ??= '';
-    }
-    if (Array.isArray(draft.omitted)) {
-      for (const {id} of contentSections) if (draft.omitted.includes(id)) excluded.add(id);
-    }
+    loadDraft(normalizeDraft(JSON.parse(stored)));
     status = 'saved';
   }
 } catch {
@@ -51,8 +76,9 @@ try {
 }
 
 const t = key => copy[key][lang === 'hi' ? 1 : 0];
+const fieldVisible = field => field !== 'financeAmount' || !plan.hideAmounts;
 const hasText = row => Object.entries(row).some(([field, value]) =>
-  typeof value === 'string' && !Object.hasOwn(financeOptions, field) && value.trim());
+  typeof value === 'string' && !Object.hasOwn(financeOptions, field) && fieldVisible(field) && value.trim());
 const handoverRows = id => plan[id].filter(row => hasText(row) && (id !== 'finances' || row.share === true));
 const populated = id => id === 'steps' ? Boolean(plan.steps.trim()) : handoverRows(id).length > 0;
 
@@ -61,6 +87,7 @@ function say(message) {
   const notice = $('#plan-status');
   notice.textContent = t(message);
   notice.classList.toggle('plan-error', ['failed','changed','readFailed','deleteFailed'].includes(message));
+  $('#download-backup').disabled = readFailed;
 }
 
 function save() {
@@ -124,7 +151,8 @@ function renderEditor(focus = false) {
       ${contentSections.map(({id}) => `<label><input type="checkbox" data-include="${id}"
         ${populated(id) ? (excluded.has(id) ? '' : 'checked') : 'disabled'}> ${t(id)}</label>`).join('')}
     </fieldset>
-    ${plan.finances.length && !populated('finances') ? `<p class="plan-empty">${t('financeNone')}</p>` : ''}
+    <label class="finance-share"><input type="checkbox" id="hide-amounts" ${plan.hideAmounts ? 'checked' : ''}> ${t('hideAmounts')}</label>
+    ${plan.finances.length && !plan.finances.some(row => row.share === true) ? `<p class="plan-empty">${t('financeNone')}</p>` : ''}
     <div class="plan-review">
       <div><strong>${t('reviewDate')}</strong><p>${escape(plan.reviewed || '—')}</p></div>
       <button type="button" id="reviewed">${t('markReviewed')}</button>
@@ -150,11 +178,16 @@ function renderEditor(focus = false) {
 }
 
 function updatePreview() {
+  for (const input of editor.querySelectorAll('[data-include]')) {
+    const id = input.dataset.include;
+    input.disabled = !populated(id);
+    input.checked = !input.disabled && !excluded.has(id);
+  }
   const selected = contentSections.filter(({id}) => populated(id) && !excluded.has(id));
   const documentHtml = selected.length ? `<header><h2>${t('documentTitle')}</h2>
     <p>${t('reviewDate')} · ${escape(plan.reviewed || '—')}</p></header>
     ${selected.map(({id, fields}) => `<section><h3>${t(id)}</h3>${fields ?
-      handoverRows(id).map(row => `<dl>${fields.filter(field => row[field].trim()).map(field =>
+      handoverRows(id).map(row => `<dl>${fields.filter(field => fieldVisible(field) && row[field].trim()).map(field =>
         `<div><dt>${t(field)}</dt><dd>${displayField(row, field)}</dd></div>`).join('')}</dl>`).join('') :
       `<p class="plan-instructions">${escape(plan.steps.trim())}</p>`}</section>`).join('')}` : '';
   $('#preview-content').innerHTML = documentHtml || `<p class="plan-empty">${t('noPreview')}</p>`;
@@ -232,6 +265,12 @@ editor.addEventListener('input', event => {
 
 editor.addEventListener('change', event => {
   const input = event.target;
+  if (input.id === 'hide-amounts') {
+    plan.hideAmounts = input.checked;
+    save();
+    updatePreview();
+    return;
+  }
   if (input.dataset.share !== undefined) {
     plan.finances[input.dataset.share].share = input.checked;
     save();
@@ -242,6 +281,78 @@ editor.addEventListener('change', event => {
   else excluded.add(input.dataset.include);
   save();
   updatePreview();
+});
+
+$('#download-backup').addEventListener('click', () => {
+  const backup = {format:backupFormat, version:1, plan:{...plan, omitted:[...excluded]}};
+  const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
+  if (blob.size > backupLimit) {
+    $('#backup-status').textContent = t('backupTooLarge');
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'life-vault-backup.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('#backup-status').textContent = t('backupDownloaded');
+});
+
+const backupFile = $('#backup-file');
+$('#choose-backup').addEventListener('click', () => backupFile.click());
+backupFile.addEventListener('change', async () => {
+  const [file] = backupFile.files;
+  backupFile.value = '';
+  if (!file) return;
+  const notice = $('#backup-status');
+  notice.textContent = '';
+  if (file.size > backupLimit) {
+    notice.textContent = t('backupTooLarge');
+    return;
+  }
+  $('#choose-backup').disabled = true;
+  try {
+    const backup = JSON.parse(await file.text());
+    if (backup?.format !== backupFormat || backup.version !== 1) throw new Error('Unsupported backup');
+    pendingRestore = normalizeDraft(backup.plan);
+    const count = id => new Intl.NumberFormat(lang).format(pendingRestore[id].length);
+    $('#restore-summary').textContent = contentSections.filter(({fields}) => fields)
+      .map(({id}) => `${t(id)} (${count(id)})`).join(' · ');
+    $('#restore-error').textContent = '';
+    restoreDialog.showModal();
+  } catch {
+    pendingRestore = null;
+    notice.textContent = t('backupInvalid');
+  } finally {
+    $('#choose-backup').disabled = false;
+  }
+});
+
+restoreDialog.addEventListener('close', () => {
+  if (pendingRestore) $('#choose-backup').focus();
+  pendingRestore = null;
+});
+$('#apply-backup').addEventListener('click', () => {
+  if (!pendingRestore) return;
+  try {
+    if (localStorage.getItem(key) !== stored) {
+      $('#restore-error').textContent = t('changed');
+      return;
+    }
+    const next = JSON.stringify(pendingRestore);
+    localStorage.setItem(key, next);
+    stored = next;
+  } catch {
+    $('#restore-error').textContent = t('restoreFailed');
+    return;
+  }
+  loadDraft(pendingRestore);
+  pendingRestore = null;
+  readFailed = false;
+  restoreDialog.close();
+  go(0);
+  say('restored');
 });
 
 $('#language').addEventListener('change', event => {

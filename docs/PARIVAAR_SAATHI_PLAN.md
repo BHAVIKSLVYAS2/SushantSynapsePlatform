@@ -21,6 +21,8 @@ Start with one household plan and a guided form. Let users start with one contac
 | Ongoing obligations | Rent, EMIs, utilities, subscriptions and responsibility for each |
 | Handover | A user-selected set of sections, print preview, print or save as PDF, and a last-reviewed date |
 
+The handover has a separate **Hide amounts in this PDF** choice. It applies to the preview and print copy while preserving the recorded amounts. Download a Life Vault JSON backup to move or recover the complete plan, including rows excluded from the handover. Restoring a supported backup requires confirmation before it replaces the current draft. The backup is a readable file and should be kept somewhere private.
+
 Use India-friendly examples, +91 phone support alongside international numbers, and English and Hindi for the first release. Allow user-entered text in any script. Keep religious or family preferences optional and user-written. Consider Gujarati after the first release.
 
 The first release is a practical household guide. Reserve will drafting, succession advice, nominee changes, document uploads, shared accounts and automatic messages or release for separate decisions.

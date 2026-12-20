@@ -140,7 +140,7 @@ body[data-ui-app=parivaar-saathi] {
 #preview-content dt { color: var(--ui-muted); }
 #preview-content section, #print-plan section { border-block-start: 1px solid var(--ui-edge); margin-block-start: 16px; padding-block-start: 12px; }
 .plan-instructions { white-space: pre-wrap; }
-#delete-dialog {
+#delete-dialog, #restore-dialog {
   width: min(460px, calc(100% - 32px));
   padding: 20px;
   border: 1px solid var(--ui-edge);
@@ -148,8 +148,9 @@ body[data-ui-app=parivaar-saathi] {
   color: var(--ui-ink);
   background: var(--ui-solid);
 }
-#delete-dialog::backdrop { background: color-mix(in srgb, var(--ui-ink) 24%, transparent); backdrop-filter: brightness(.5); }
-#delete-dialog p { margin-block-start: 8px; }
+#delete-dialog::backdrop, #restore-dialog::backdrop { background: color-mix(in srgb, var(--ui-ink) 24%, transparent); backdrop-filter: brightness(.5); }
+#delete-dialog p, #restore-dialog p, #backup-status:not(:empty) { margin-block-start: 8px; }
+#restore-error:not(:empty) { font-weight: 700; }
 #main .plan-danger { font-weight: 650; }
 #print-plan { display: none; }
 
