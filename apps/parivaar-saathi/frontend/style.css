@@ -109,7 +109,8 @@ body[data-ui-app=parivaar-saathi] {
 .plan-fields :is(input,select), .plan-notes textarea { width: 100%; }
 .plan-notes textarea { resize: vertical; }
 #main .plan-quiet { margin-block-start: 8px; padding-inline: 4px; border-color: transparent; font-size: .875rem; }
-.plan-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 20px; }
+.plan-actions, .plan-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-actions { margin-block-start: 20px; }
 #editor .plan-actions { justify-content: end; border-block-start: 1px solid var(--ui-edge); padding-block-start: 16px; }
 .plan-selection label, .finance-share { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .finance-share { margin-block-start: 8px; }

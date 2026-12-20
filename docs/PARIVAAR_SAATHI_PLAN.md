@@ -14,7 +14,7 @@ Start with one household plan and a guided form. Let users start with one contac
 
 | Section | What the household records |
 | --- | --- |
-| People to call | Family members, trusted friends, doctor, employer, advocate or CA, with a role and phone number |
+| People to call | Family members, trusted friends, doctor, employer, advocate or CA, with a role and phone number. Enter details manually or pick a name and number on supported phone browsers. |
 | First steps | User-written instructions for dependants, pets, household access and urgent responsibilities |
 | Papers and records | Where to find original papers, including bank and demat records, insurance policies, EPF or pension records, property papers and any existing will |
 | Financial records | Record type, provider, branch or scheme, masked reference, holder, nominee status, document location, last-checked date and an optional amount in rupees. Each row is excluded from handovers until the owner opts in. |

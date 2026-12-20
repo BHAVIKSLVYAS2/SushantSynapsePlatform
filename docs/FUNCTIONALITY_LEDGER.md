@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Life Vault phone contact picker and Curio home order. On browsers with the Contact Picker API, Life Vault can fill an editable contact from the name and first phone number selected by the user. Curio places Bill Splitter directly below Ritvayam in the default app grid. Local Chrome verified the simulated picker and manual fallback. Native phone hardware testing is pending.
+
 Life Vault backup and selective amount sharing. Download a readable JSON copy of the complete draft, then restore it after a replacement preview and confirmation. Hide amounts in this PDF removes them from the on-screen preview and print while preserving draft values. Local Chrome verified backup download and restore, invalid-file recovery, cancellation, old drafts, PDF redaction, seven viewport widths and the three supported themes. Axe reported no tested WCAG A/AA violations in the restore dialog. Evidence is in `.publish/life-vault-backup/`.
 
 Life Vault's optional rupee amount for financial records is live on Worker `a82aad3c-6826-4508-8632-0a5b5c3a1b07`. Rollback target is `f3bd3063-de14-4fc7-8be1-f0200bad3a67`. Local and live Chrome verified old financial drafts, a blank amount omitted from print, a filled amount surviving reload, and exclusion when its record is unchecked. The focused catalogue regression passed. Evidence is in `.publish/life-vault-amount/`.

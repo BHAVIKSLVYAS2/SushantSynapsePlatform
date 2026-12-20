@@ -12,6 +12,8 @@ const blank = () => ({contacts:[], steps:'', papers:[], finances:[], obligations
 const contentSections = sections.slice(0, -1);
 const backupFormat = 'life-vault-backup';
 const backupLimit = 4 * 1024 * 1024;
+const phoneContacts = navigator.contacts;
+const canPickContact = window.isSecureContext && typeof phoneContacts?.select === 'function';
 const financeTypes = ['bank','fund','demat','insurance','pension','loan','other'];
 const nomineeStatuses = ['unknown','recorded','none'];
 const financeOptions = {financeType:financeTypes, financeNominee:nomineeStatuses};
@@ -27,6 +29,7 @@ let stored = null;
 let readFailed = false;
 let status = 'local';
 let pendingRestore = null;
+let pickingContact = false;
 
 function normalizeDraft(draft) {
   if (!draft || typeof draft.steps !== 'string' || typeof draft.reviewed !== 'string') {
@@ -86,7 +89,7 @@ function say(message) {
   status = message;
   const notice = $('#plan-status');
   notice.textContent = t(message);
-  notice.classList.toggle('plan-error', ['failed','changed','readFailed','deleteFailed'].includes(message));
+  notice.classList.toggle('plan-error', ['failed','changed','readFailed','deleteFailed','pickContactFailed'].includes(message));
   $('#download-backup').disabled = readFailed;
 }
 
@@ -140,9 +143,11 @@ function renderEditor(focus = false) {
   if (readFailed) {
     body = '<p class="plan-empty" aria-hidden="true">—</p>';
   } else if (fields) {
+    const picker = id === 'contacts' && canPickContact ?
+      `<button type="button" id="pick-contact" ${pickingContact ? 'disabled' : ''}>${t('pickContact')}</button>` : '';
     body = `<div class="plan-records">${plan[id].map((row, index) => recordForm(section, row, index)).join('') ||
       `<p class="plan-empty">${t('empty')}</p>`}</div>
-      <button type="button" id="add-record">＋ ${t(id + 'Add')}</button>`;
+      <div class="plan-entry-actions">${picker}<button type="button" id="add-record">＋ ${t(id + 'Add')}</button></div>`;
   } else if (id === 'steps') {
     body = `<label class="plan-notes"><span>${t('notes')}</span><textarea id="steps" rows="7"
       autocomplete="off" maxlength="12000">${escape(plan.steps)}</textarea></label>`;
@@ -220,11 +225,45 @@ function go(index) {
   renderEditor(true);
 }
 
+async function pickContact() {
+  if (!canPickContact || pickingContact) return;
+  const currentPlan = plan;
+  pickingContact = true;
+  $('#pick-contact').disabled = true;
+  let row;
+  try {
+    const [selected] = await phoneContacts.select(['name', 'tel'], {multiple:false});
+    if (!selected || plan !== currentPlan) return;
+    const first = values => values?.find(value => typeof value === 'string' && value.trim())?.trim() || '';
+    const contactName = first(selected.name).slice(0, 240);
+    const phone = first(selected.tel).slice(0, 40);
+    if (contactName || phone) {
+      row = plan.contacts.push({contactName, role:'', phone}) - 1;
+      save();
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') say('pickContactFailed');
+  } finally {
+    pickingContact = false;
+    const picker = $('#pick-contact');
+    if (picker) {
+      picker.disabled = false;
+      if (row !== undefined) {
+        renderEditor();
+        editor.querySelector(`[data-field="role"][data-row="${row}"]`).focus();
+      } else {
+        picker.focus();
+      }
+    }
+  }
+}
+
 $('#plan').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   const {id, fields} = sections[active];
   if (button.dataset.step !== undefined) go(Number(button.dataset.step));
+  if (button.id === 'pick-contact') pickContact();
   if (button.id === 'add-record') {
     const record = Object.fromEntries(fields.map(field => [field, financeOptions[field]?.[0] || '']));
     plan[id].push(record);

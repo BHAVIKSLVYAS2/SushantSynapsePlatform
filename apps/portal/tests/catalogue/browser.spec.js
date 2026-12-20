@@ -272,6 +272,7 @@ test('fifth catalogue app preserves its draft and excludes unchecked sections fr
 
  const editor = page.locator('#editor');
  const sections = page.locator('#plan-nav');
+ await expect(editor.getByRole('button',{name:'Pick from phone'})).toHaveCount(0);
  await editor.getByRole('button',{name:/Add a contact/}).click();
  await editor.getByLabel('Name',{exact:true}).fill('Meera');
  await sections.getByRole('button',{name:'Papers and records'}).click();
@@ -343,4 +344,47 @@ test('Life Vault backup restores the complete draft after confirmation', async({
  await expect(editor.getByLabel('Bank, insurer or provider')).toHaveValue('Backup-only bank');
  await expect(editor.getByLabel('Amount in ₹ (optional)',{exact:true})).toHaveValue('25,000');
  await expect(editor.getByLabel('Include this record in handover')).not.toBeChecked();
+});
+
+test('Life Vault contact picker adds only the selected contact and keeps manual entry', async({page}) => {
+ await page.addInitScript(() => {
+  let calls = 0;
+  Object.defineProperty(navigator, 'contacts', {value:{
+   async select(properties, {multiple}) {
+    if (properties.join(',') !== 'name,tel' || multiple) throw new Error('Unexpected contact scope');
+    calls += 1;
+    if (calls === 1) return [];
+    if (calls === 2) throw new DOMException('Unavailable', 'NotAllowedError');
+    return [{name:['Meera Patel'],tel:['+91 90000 00001']}];
+   },
+  }});
+ });
+ await page.goto(base+'/life-vault');
+ const editor = page.locator('#editor');
+ const picker = editor.getByRole('button',{name:'Pick from phone'});
+ await picker.click();
+ await expect(editor.getByText('Nothing added yet.')).toBeVisible();
+ await expect(picker).toBeFocused();
+ await picker.click();
+ await expect(page.locator('#plan-status')).toContainText('Could not open a contact');
+ await picker.click();
+ await expect(editor.getByLabel('Name',{exact:true})).toHaveValue('Meera Patel');
+ await expect(editor.getByLabel('Phone',{exact:true})).toHaveValue('+91 90000 00001');
+ await expect(editor.getByLabel('Relationship or role')).toBeFocused();
+ await editor.getByLabel('Relationship or role').fill('Sister');
+ await page.reload();
+ await expect(editor.getByLabel('Relationship or role')).toHaveValue('Sister');
+ await expect(editor.getByRole('button',{name:/Add a contact/})).toBeVisible();
+});
+
+test('Bill Splitter sits directly below Ritvayam in the home grid',async({page})=>{
+ await page.goto(base+'/');
+ const bill=page.locator('.public-apps [data-home-vedic] + [data-app-id=bill-splitter]');
+ await expect(bill).toBeVisible();
+ await expect(page.locator('.public-app[data-app-id=bill-splitter]')).toHaveCount(1);
+ await page.locator('#home-search-input').fill('Ritvayam');
+ await expect(page.locator('[data-home-vedic]')).toBeVisible();
+ await expect(page.locator('.public-app[data-app-id=bill-splitter]')).toBeHidden();
+ await page.locator('#home-search-input').press('Escape');
+ await expect(bill).toBeVisible();
 });

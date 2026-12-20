@@ -76,6 +76,8 @@ export const copy = {
   when: ['When it needs attention', 'कब ध्यान देना है'],
   notes: ['Instructions', 'निर्देश'],
   contactsAdd: ['Add a contact', 'संपर्क जोड़ें'],
+  pickContact: ['Pick from phone', 'फ़ोन से संपर्क चुनें'],
+  pickContactFailed: ['Could not open a contact from your phone. Try again or add a contact manually.', 'फ़ोन से संपर्क नहीं लिया जा सका। फिर कोशिश करें या संपर्क की जानकारी खुद भरें।'],
   papersAdd: ['Add a document location', 'काग़ज़ रखने की जगह जोड़ें'],
   obligationsAdd: ['Add an obligation', 'ज़िम्मेदारी जोड़ें'],
   record: ['Entry', 'प्रविष्टि'],
