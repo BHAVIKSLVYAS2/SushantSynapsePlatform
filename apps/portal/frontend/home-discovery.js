@@ -39,7 +39,7 @@
    bar.querySelectorAll('button').forEach(button=>attribute(button,'aria-pressed',String(button.dataset.toolFilter===selected)));
    const feature=home.querySelector('[data-home-vedic]'),featuredApp=catalogue.apps.find(app=>app.homeFeatureOnly);
    if(feature&&featuredApp){hidden(feature,(selected!=='all'&&!featuredApp.groups.includes(selected))||!terms.every(term=>catalogue.appSearchText(featuredApp).includes(term)));if(!feature.hidden)count++;}
-   text(status,count+' apps');hidden(empty,count!==0||!home.querySelector('.catalogue-item'));hidden(grid,publicCount===0&&(!feature||feature.hidden));hidden(home.querySelector('#workspace-apps'),workspaceCount===0);hidden(search.querySelector('button'),!terms.length);
+   text(status,count+' apps');hidden(empty,count!==0||!home.querySelector('.catalogue-item'));hidden(grid,publicCount===0);hidden(home.querySelector('#workspace-apps'),workspaceCount===0);hidden(search.querySelector('button'),!terms.length);
    attribute(filters,'data-active',String(selected!=='all'));text(filterLabel,selected==='all'?'Filters':'Filters · 1');hidden(chip,selected==='all');text(chip,categoryName()+' ×');attribute(chip,'aria-label','Remove category filter: '+categoryName());hidden(active,selected==='all'&&!terms.length);
    const footer=home.querySelector('.home-mobile-dock');if(footer){const current=footer.querySelector('[aria-current]'),target=selected==='games'?footer.querySelector('[data-home-games]'):current?.getAttribute('href')==='#workspace-apps'?current:footer.querySelector('a');for(const link of footer.querySelectorAll('a')){if(link===target)attribute(link,'aria-current','location');else link.removeAttribute('aria-current');}}
    layoutRefresh();
@@ -87,12 +87,6 @@
   function paint(reorder=true){
    const w=words(),order=[...state.order,...defaults.filter(id=>!state.order.includes(id))];
    if(reorder)for(const grid of grids){const before=[...grid.children].filter(c=>c.matches('.catalogue-item')),list=[...before];list.sort((a,b)=>Number(state.pins.includes(b.dataset.appId))-Number(state.pins.includes(a.dataset.appId))||order.indexOf(a.dataset.appId)-order.indexOf(b.dataset.appId));if(list.some((c,i)=>c!==before[i]))list.forEach(c=>grid.append(c));}
-   const feature=home.querySelector('[data-home-vedic]'),publicGrid=grids[0],bill=publicGrid.querySelector('[data-app-id=bill-splitter]');
-   if(feature){
-    const anchor=bill&&!bill.hidden?bill:[...publicGrid.children].find(c=>c.matches('.catalogue-item')&&!c.hidden);
-    if(anchor){if(feature.nextElementSibling!==anchor)anchor.before(feature);}
-    else if(feature.parentElement!==publicGrid)publicGrid.append(feature);
-   }
    if(!reorder&&!editing)return;
    tools.hidden=!editing;done.textContent=w[1];edit.textContent=editing?w[1]:w[0];edit.setAttribute('aria-pressed',String(editing));reset.textContent=w[2];reset.hidden=false;hint.hidden=!editing;hint.textContent=w[3];home.classList.toggle('home-layout-editing',editing);
    for(const card of cards()){const b=controls.get(card);if(!b)continue;const pinned=state.pins.includes(card.dataset.appId),name=card.querySelector('.compact-app-name')?.textContent||card.dataset.appId;card.classList.toggle('home-layout-pinned',pinned);b[0].textContent=pinned?'★':'☆';b[0].setAttribute('aria-pressed',String(pinned));[pinned?w[5]:w[4],w[6],w[7],w[8]].forEach((label,i)=>{b[i].setAttribute('aria-label',label+': '+name);b[i].title=label;});const siblings=peers(card),index=siblings.indexOf(card);b[1].disabled=index<=0;b[2].disabled=index===siblings.length-1;card.querySelector('.home-layout-controls').hidden=!editing;}

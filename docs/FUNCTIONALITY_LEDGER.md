@@ -4,6 +4,8 @@ Current organisation deployment and recovery guidance is in [Organisation produc
 
 ## Recent releases and verification
 
+Ritvayam reference-led compact card. Curio Home places Ritvayam below search and above the app grid. The date, seven-day tithi control and city share one row where space allows. Calendar values and daily events use compact rows, with all seven tithi entries available inline. Existing Choghadiya, city search, language and app links remain available. Local Chrome evidence is in `.publish/ritvayam-reference-final/`.
+
 Life Vault phone contact picker and Curio home order. On browsers with the Contact Picker API, Life Vault can fill an editable contact from the name and first phone number selected by the user. Curio places Bill Splitter directly below Ritvayam in the default app grid. Local Chrome verified the simulated picker and manual fallback. Native phone hardware testing is pending.
 
 Life Vault backup and selective amount sharing. Download a readable JSON copy of the complete draft, then restore it after a replacement preview and confirmation. Hide amounts in this PDF removes them from the on-screen preview and print while preserving draft values. Local Chrome verified backup download and restore, invalid-file recovery, cancellation, old drafts, PDF redaction, seven viewport widths and the three supported themes. Axe reported no tested WCAG A/AA violations in the restore dialog. Evidence is in `.publish/life-vault-backup/`.

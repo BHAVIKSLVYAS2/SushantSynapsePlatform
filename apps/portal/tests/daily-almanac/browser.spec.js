@@ -10,13 +10,14 @@ test('local events, live highlight, city retention, shared languages and compact
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await home(page);const panel=page.locator('.daily-almanac');
  await expect(page.locator('#home-vedic-title')).toHaveText('Ritvayam');await expect(panel.locator('[data-almanac-event]')).toHaveCount(4);await expect(panel.locator('.almanac-locality')).toContainText('New Delhi');await expect(panel.locator('.almanac-current')).toContainText('Shubh');
  await expect(panel).toHaveClass(/almanac-compact/);
+ await expect(panel).toBeVisible();
  for(const width of [320,360,390,412,768,1024,1440]){
   await page.setViewportSize({width,height:1000});
   const eventRows=await panel.locator('[data-almanac-event]').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
   expect(new Set(eventRows).size).toBe(1);
   expect((await panel.locator('.almanac-current').boundingBox()).height).toBeLessThan(90);
   const buttons=await page.locator('.home-vedic-actions a').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {top:r.top,height:r.height};}));
-  if(width===390)expect((await page.locator('[data-home-vedic]').boundingBox()).height).toBeLessThan(650);
+  if(width===390)expect((await page.locator('[data-home-vedic]').boundingBox()).height).toBeLessThan(360);
   expect(buttons[0].top).toBe(buttons[1].top);
   await expect(page.locator('.home-vedic-calendar-line .home-vedic-week-toggle')).toBeVisible();
   expect((await page.locator('.home-vedic-calendar-line').boundingBox()).height).toBeLessThan(60);
@@ -36,7 +37,7 @@ test('local events, live highlight, city retention, shared languages and compact
  for(const language of ['hi','gu','en']){await page.evaluate(language=>SynapseLanguage.set(language),language);await expect(panel).toHaveAttribute('lang',language);await expect(panel.locator('[data-almanac-event=sunrise] dt')).toHaveText(({en:'Sunrise',hi:'सूर्योदय',gu:'સૂર્યોદય'})[language]);await expect(panel.locator('li[aria-current=time]')).toHaveCount(1);}
  for(const width of [320,360,390,430,768,1024])for(const theme of ['light','dark']){await page.setViewportSize({width,height:900});await page.evaluate(theme=>SynapseTheme.write(theme),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.setViewportSize({width:390,height:900});await panel.screenshot({path:test.info().outputPath('almanac-mobile-dark.png')});
- const previous=await panel.locator('[data-almanac-event=sunset] dd').textContent();await page.locator('.home-vedic-calendar-line details summary').click();await page.locator('.almanac-location-dialog input').fill('Mumbai');await page.locator('[data-almanac-place="geonames:1275339"]').click();await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');await expect(panel.locator('[data-almanac-event=sunset] dd')).not.toHaveText(previous);
+ const previous=await panel.locator('[data-almanac-event=sunset] dd').textContent();await page.locator('.home-vedic-calendar-line .almanac-heading summary').click();await page.locator('.almanac-location-dialog input').fill('Mumbai');await page.locator('[data-almanac-place="geonames:1275339"]').click();await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');await expect(panel.locator('[data-almanac-event=sunset] dd')).not.toHaveText(previous);
  await page.reload();await page.locator('[data-home-vedic]').scrollIntoViewIfNeeded();await expect(panel).toHaveAttribute('data-place-id','geonames:1275339',{timeout:15000});
  await page.goto(base+'/rashifal-kundli/rashifal');await page.locator('.rashifal-local-timings>summary').click();await expect(panel).toHaveAttribute('data-ready','true');await expect(panel).toHaveAttribute('data-place-id','geonames:1275339');await expect(page).toHaveTitle(/Ritvayam/);await expect(page.locator('.platform-language')).toHaveCount(1);expect(errors).toEqual([]);
 });
@@ -84,7 +85,7 @@ test('seven-day tithi opens by keyboard and long calendar values stay in aligned
 });
 test('city dialog preserves the tile and device detection handles success, denial and stale callbacks',async({page})=>{
  await page.addInitScript(()=>{window.geoRequests=[];Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(success,error){window.geoRequests.push({success,error});}}});});
- await home(page);const panel=page.locator('.daily-almanac'),card=page.locator('[data-home-vedic]'),trigger=page.locator('.home-vedic-calendar-line summary'),dialog=page.locator('.almanac-location-dialog'),detect=dialog.locator('.almanac-detect-location');
+ await home(page);const panel=page.locator('.daily-almanac'),card=page.locator('[data-home-vedic]'),trigger=page.locator('.home-vedic-calendar-line .almanac-heading summary'),dialog=page.locator('.almanac-location-dialog'),detect=dialog.locator('.almanac-detect-location');
  expect(await page.evaluate(()=>window.geoRequests.length)).toBe(0);
  for(const language of ['hi','gu','en'])for(const width of [320,393,1024]){
   await page.evaluate(l=>SynapseLanguage.set(l),language);await page.setViewportSize({width,height:852});await card.scrollIntoViewIfNeeded();const before=await card.boundingBox();

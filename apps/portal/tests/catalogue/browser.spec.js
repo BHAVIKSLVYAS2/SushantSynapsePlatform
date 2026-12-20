@@ -1,6 +1,6 @@
 const {test,expect}=require('../../../../tests/browser-fixture.js');
 
-const publicCardCount=14;
+const publicCardCount=15;
 
 test('Ritvayam follows the supplied ivory navy gold reference and preserves live controls',async({page})=>{
  await page.setViewportSize({width:1024,height:1000});
@@ -8,6 +8,8 @@ test('Ritvayam follows the supplied ivory navy gold reference and preserves live
  expect((await card.boundingBox()).height).toBeLessThan(610);
  await expect(card.locator('.home-vedic-facts dt').first()).toHaveCSS('font-family',/Arial/);
  for(const theme of ['light','dark']){await page.evaluate(theme=>SynapseTheme.write(theme),theme);const values=await card.evaluate((node,theme)=>{const css=getComputedStyle(node);return {ink:css.getPropertyValue('--rv-ink').trim(),button:css.getPropertyValue('--rv-indigo').trim(),expectedInk:css.getPropertyValue(theme==='light'?'--light-text':'--dark-text').trim(),expectedButton:css.getPropertyValue(theme==='light'?'--light-accent':'--dark-accent').trim()};},theme);expect(values.ink).toBe(values.expectedInk);expect(values.button).toBe(values.expectedButton);}
+ await expect(page.locator('#free-apps > [data-home-vedic] + .public-apps')).toHaveCount(1);
+ await expect(card.locator('[data-almanac-event=sunrise]')).toBeVisible();
  await card.locator('.almanac-compact>details>summary').click();await expect(card.locator('li[aria-current=time]')).toHaveCount(1);const end=Number(await card.locator('li[aria-current=time]').getAttribute('data-end'));await page.clock.setFixedTime(new Date(end));await expect(card.locator('.almanac-current')).toHaveAttribute('data-tone','challenging');await expect(card.locator('.almanac-current-identity strong')).toHaveText('Rog');
  for(const language of ['hi','gu','en']){await page.evaluate(language=>SynapseLanguage.set(language),language);await expect(card.locator('.daily-almanac')).toHaveAttribute('lang',language);for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}}
 });
@@ -77,7 +79,7 @@ test('Rashifal feature replaces Daily Satire with a live calendar and working ap
  const card=page.locator('[data-home-vedic]');await card.scrollIntoViewIfNeeded();await expect(card).toHaveAttribute('data-calendar-ready','true');
  await expect(card.locator('h2')).toHaveText('Ritvayam');await expect(card.locator('.ritvayam-mark')).toHaveCount(1);
  await expect(card.locator('[data-vedic-samvat]')).toHaveText('2083');await expect(card.locator('[data-vedic-month]')).toHaveText('Ashvina');
- await expect(card.locator('[data-vedic-date]')).toContainText('25 Oct 2026');await expect(card.locator('[data-vedic-tithi]')).not.toHaveText('—');
+ await expect(card.locator('[data-vedic-date]')).toHaveText(/25 Oct,? 2026/);await expect(card.locator('[data-vedic-tithi]')).not.toHaveText('—');
  await expect(card.getByRole('link',{name:'Rashifal',exact:true})).toHaveAttribute('href','/rashifal-kundli/rashifal');await expect(card.getByRole('link',{name:'Kundli',exact:true})).toHaveAttribute('href','/rashifal-kundli');
  await expect(page.locator('.arena-discovery,[data-home-satire]')).toHaveCount(0);expect(editorial).toEqual([]);
  for(const width of [320,390,768,1440])for(const theme of ['light','dark','deep']){
@@ -96,14 +98,14 @@ test('Explore starts immediately with diagonal Featured ribbons and one search',
  await page.addInitScript(()=>localStorage.setItem('synapse-home-view','compact'));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setViewportSize({width:390,height:1050});await page.goto(base+'/');
  await expect(page.locator('#home-search-input')).toHaveCount(1);await expect(page.locator('.home-featured,.home-feature-grid,.home-carousel-dots,.home-carousel-arrows,#app-finder-trigger')).toHaveCount(0);
- expect(await page.locator('.public-app').evaluateAll(cards=>cards.slice(0,7).map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','rozhisab','bill-splitter','academy']);await expect(page.locator('.home-feature-badge svg')).toHaveCount(5);await expect(page.locator('.home-feature-badge')).toHaveCount(5);expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','academy']);
+ expect(await page.locator('.public-app').evaluateAll(cards=>cards.slice(0,8).map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','parivaar-saathi','rozhisab','bill-splitter','academy']);await expect(page.locator('.home-feature-badge svg')).toHaveCount(5);await expect(page.locator('.home-feature-badge')).toHaveCount(5);expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','academy']);
  await expect(page.locator('.public-app[data-app-id=satire-arena]')).toHaveCount(0);
  await page.locator('#home-search-input').fill('QR');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(1);await page.locator('#home-search-input').press('Escape');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(publicCardCount);
  await page.locator('#home-search-input').fill('nonexistent-home-app');await expect(page.locator('.home-search-empty')).toBeVisible();await expect(page.locator('#home-tool-grid')).toBeHidden();await page.getByRole('button',{name:'Clear app search'}).click();
  for(const width of [320,390,768,1440])for(const theme of ['light','dark','deep']){
   await page.setViewportSize({width,height:1050});await page.evaluate(t=>window.SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const layout=await page.locator('.public-apps').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,direct:el.querySelectorAll(':scope > .catalogue-item').length}));expect(layout).toEqual({columns:width<360?2:width>=900?4:3,direct:publicCardCount});
-  const gap=await page.evaluate(()=>document.querySelector('.public-apps').getBoundingClientRect().top-document.querySelector('.home-discovery-toolbar').getBoundingClientRect().bottom);expect(gap).toBeGreaterThanOrEqual(0);expect(gap).toBeLessThanOrEqual(24);
+  const gap=await page.evaluate(()=>document.querySelector('.public-apps').getBoundingClientRect().top-document.querySelector('[data-home-vedic]').getBoundingClientRect().bottom);expect(gap).toBeGreaterThanOrEqual(0);expect(gap).toBeLessThanOrEqual(24);
   expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.every(card=>{const ribbon=card.querySelector('.home-feature-badge'),badge=ribbon.getBoundingClientRect(),title=card.querySelector('h2').getBoundingClientRect(),box=card.getBoundingClientRect();return getComputedStyle(ribbon).clipPath.startsWith('polygon(')&&badge.left-box.left<=2&&badge.top-box.top<=2&&badge.right<=box.right&&badge.bottom<=title.top;}))).toBe(true);
  }
  await page.setViewportSize({width:390,height:1050});await page.evaluate(()=>{window.SynapseTheme.write('light');scrollTo({top:0,behavior:'instant'});});await page.waitForTimeout(300);await page.screenshot({path:'.publish/explore-badges-local.png'});
@@ -124,8 +126,8 @@ test('public tools open directly and private launch failures remain blocked',asy
 test('home starts with search and apps without redundant entry cards or heading',async({page})=>{
  await page.setViewportSize({width:390,height:446});await page.goto(base+'/');
  await expect(page.locator('.home-entry-paths,.home-entry-explore,.home-entry-workspace,#free-title')).toHaveCount(0);
- const search=await page.locator('.home-search').boundingBox(),app=await page.locator('.public-app').first().boundingBox(),dock=await page.locator('.home-mobile-dock').boundingBox();
- expect(search.y).toBeLessThan(app.y);expect(app.y).toBeLessThan(dock.y);
+ const search=await page.locator('.home-search').boundingBox(),card=await page.locator('[data-home-vedic]').boundingBox(),app=await page.locator('.public-app').first().boundingBox();
+ expect(search.y).toBeLessThan(card.y);expect(card.y+card.height).toBeLessThanOrEqual(app.y);
 });
 test('one catalogue survives sign-in and sign-out without duplicate Home or favourites controls',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/');await expect(page.locator('.public-app')).toHaveCount(publicCardCount);
@@ -377,9 +379,9 @@ test('Life Vault contact picker adds only the selected contact and keeps manual 
  await expect(editor.getByRole('button',{name:/Add a contact/})).toBeVisible();
 });
 
-test('Bill Splitter sits directly below Ritvayam in the home grid',async({page})=>{
+test('Bill Splitter stays in the app grid and is hidden by Ritvayam-only search',async({page})=>{
  await page.goto(base+'/');
- const bill=page.locator('.public-apps [data-home-vedic] + [data-app-id=bill-splitter]');
+ const bill=page.locator('.public-apps > .catalogue-item[data-app-id=bill-splitter]');
  await expect(bill).toBeVisible();
  await expect(page.locator('.public-app[data-app-id=bill-splitter]')).toHaveCount(1);
  await page.locator('#home-search-input').fill('Ritvayam');
