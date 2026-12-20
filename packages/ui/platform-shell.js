@@ -5,8 +5,8 @@
  const entries=(window.SynapseCatalogue?.visibleApps()||[]).filter(app=>app.path&&app.status==='Available');
  const path=location.pathname.replace(/\/$/,'')||'/';
  const localOnly=document.body.dataset.platformPrivacy==='local-only';
- const current=entries.find(app=>path===app.path||path.startsWith(app.path+'/'));
- const brandIcons={'rashifal-kundli':'/ritvayam-logo.svg','japseva':'/japseva/icon.svg','kiraya-saathi':'/kiraya-saathi/icon.svg','rozhisab':'/rozhisab/icon.svg',advocate:'/icon.svg'};
+ const current=entries.find(app=>path===app.path||path.startsWith(app.path+'/')||(path==='/parivaar-saathi'&&app.id==='parivaar-saathi'));
+ const brandIcons={'rashifal-kundli':'/ritvayam-logo.svg','japseva':'/japseva/icon.svg','kiraya-saathi':'/kiraya-saathi/icon.svg','rozhisab':'/rozhisab/icon.svg','parivaar-saathi':'/life-vault/icon.svg',advocate:'/icon.svg'};
  const appIcon=(app,lazy=false)=>brandIcons[app.id]
   ? `<img class="platform-app-icon" src="${brandIcons[app.id]}" width="28" height="28" alt=""${lazy?' loading="lazy"':''}>`
   : `<svg class="platform-app-icon" viewBox="0 0 180 160" aria-hidden="true" focusable="false"><use href="#home-art-${app.art}"></use></svg>`;

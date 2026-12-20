@@ -1,6 +1,7 @@
 (function(root){
 // App definitions are code-reviewed. Do not accept launch URLs from user input.
 const apps = [
+  {id:'parivaar-saathi',public:true,name:'Life Vault',subtitle:'Family readiness and handover.',category:'Productivity',status:'Available',path:'/life-vault',icon:'book',accent:'green',description:'Keep family contacts, document locations and practical instructions ready for the people you trust.',features:['Family contacts','Document locations','Printable handover']},
   {id:'audio-to-video',public:true,name:'Audio Video Studio',subtitle:'Cover videos, visualizers and timed lyrics',category:'Music',status:'Available',path:'/audio-to-video',icon:'audioVideo',accent:'blue',description:'Make an MP4 with cover art, a visualizer or timed lyrics. Replace the cover of an existing video.',features:['Audio to MP4','Cover & visualizer','Timed lyrics']},
   {id:'kiraya-saathi',public:true,name:'Kiraya Saathi',subtitle:'Rent and property records.',category:'Productivity',status:'Available',path:'/kiraya-saathi',icon:'house',accent:'green',description:'Manage rent for flats and shops, including monthly dues, partial payments, deposits and receipts.',features:['Rent & tenant ledgers','Deposits & receipts','Payment history']},
   {id:'japseva',public:true,name:'JapSeva',subtitle:'Mantra practice and reading.',category:'Community',status:'Available',path:'/japseva',icon:'mala',accent:'amber',description:'Track mantra practice and create completion certificates. Records stay in this browser.',features:['Browser-saved practice','Mantra learning','Completion certificates']},
@@ -24,6 +25,7 @@ const apps = [
 ];
 // Brand spellings in local scripts, never semantic translations of product names.
 const brandScripts={
+ 'parivaar-saathi':['लाइफ़ वॉल्ट','લાઇફ વૉલ્ટ'],
  'audio-to-video':['ऑडियो वीडियो स्टूडियो','ઑડિયો વિડિયો સ્ટુડિયો'],
  'japseva':['जपसेवा','જપસેવા'],
  'rozhisab':['हिसाबियो','હિસાબિયો'],
@@ -54,13 +56,15 @@ discovery['/rashifal-kundli'].keywords+=' રિત્વયમ';
 for(const app of apps)Object.assign(app,{art:app.icon==='scales'?'chambers':'documents',purpose:'Work',groups:[],homeOrder:200},discovery[app.path]||{});
 discovery['/academy']={art:'calendar',purpose:'Organize',homeDescription:'Manage class fees or plan a weekly timetable.',keywords:'BatchFee Lite Timetable Lite student batch fees payments receipts classes teachers schedule'};
 const collectionGroups={home:['rozhisab','kiraya-saathi'],utility:['qr-maker','photo-resize','bill-splitter','decision-wheel'],planning:['focus','academy','tournament-lite'],traditions:['ritual-assist','japseva','rashifal-kundli'],create:['moment-studio'],games:['daily-spark','tournament-lite'],work:['advocate','digital-samaj','pandit-booking']};
+collectionGroups.planning.push('parivaar-saathi');
+Object.assign(apps.find(app=>app.id==='parivaar-saathi'),{art:'life-vault',purpose:'Organize',homeDescription:'Prepare a family handover with contacts, document locations and first steps.',keywords:'after me family preparedness readiness handover emergency contacts document locations pension insurance'});
 collectionGroups.create.push('audio-to-video');
 for(const app of apps)app.groups=Object.entries(collectionGroups).filter(([,ids])=>ids.includes(app.id)).map(([key])=>key);
 const featuredOrder=['ritual-assist','japseva','moment-studio','daily-spark','academy'];
 for(const app of apps){const rank=featuredOrder.indexOf(app.id);app.featured=rank>=0;if(app.featured)app.homeOrder=rank-featuredOrder.length;}
 const featuredApps=()=>featuredOrder.map(id=>apps.find(a=>a.id===id)).filter(Boolean);
 // Default launcher order; personal arrangements are presentation preferences only.
-const homeOrder=['ritual-assist','japseva','moment-studio','daily-spark','rozhisab','bill-splitter','academy'];
+const homeOrder=['ritual-assist','japseva','moment-studio','daily-spark','parivaar-saathi','rozhisab','bill-splitter','academy'];
 for(const app of apps){const rank=homeOrder.indexOf(app.id);if(rank>=0)app.homeOrder=rank-20;}
 for(const app of apps.filter(a=>a.catalogueParent)){const parent=apps.find(a=>a.id===app.catalogueParent);if(parent)Object.assign(app,{art:parent.art,purpose:parent.purpose,groups:parent.groups});}
 const visibleApps=()=>apps.filter(a=>!a.catalogueParent&&!a.catalogueHidden).slice().sort((a,b)=>a.homeOrder-b.homeOrder);

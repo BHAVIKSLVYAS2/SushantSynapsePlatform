@@ -75,6 +75,16 @@ test('Cloudflare export contains only allowlisted frontend files and shared outa
 test('independent tools load without origin calls; unavailable app routes return uncached useful HTML', async () => {
   let calls = 0;
   const down = async () => { calls++; throw Error('Disconnected'); };
+  for (const route of ['/life-vault', '/life-vault/']) {
+    const response = await handle(new Request(base + route), assets, down);
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), '/_pages/life-vault.html');
+  }
+  for (const route of ['/parivaar-saathi', '/parivaar-saathi/']) {
+    const response = await handle(new Request(base + route), assets, down);
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), '/_pages/parivaar-saathi.html');
+  }
   for (const route of ['/qr-maker','/qr-maker/','/photo-resize','/photo-resize/','/bill-splitter','/bill-splitter/','/privacy', '/privacy/', '/terms', '/terms/', '/contact', '/contact/', '/legal', '/legal/', '/legal/third-party-notices', '/legal/third-party-notices/', '/showcase', '/showcase/', '/support', '/support/', '/ritual-assist', '/ritual-assist/', '/ritual-assist/calendar', '/ritual-assist/calendar/', '/take-a-break', '/take-a-break/', '/moment-studio', '/moment-studio/', '/moment-studio?mode=cards', '/picksy?mode=teams', '/picksy/?mode=teams', '/picksy', '/picksy/', '/', '/academy?mode=timetable','/tournament-lite','/tournament-lite/','/academy','/academy?mode=fees']) {
     const response = await handle(new Request(base + route), assets, down);
     assert.equal(response.status, 200); assert.notEqual(await response.text(), '/_pages/unavailable.html');

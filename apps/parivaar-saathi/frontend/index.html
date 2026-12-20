@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prepare a family handover with contacts, document locations and practical instructions.">
+  <title>Life Vault · Family readiness</title>
+  <link rel="icon" href="/life-vault/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/platform-header.css">
+  <link rel="stylesheet" href="/shared/premium.css">
+  <link rel="stylesheet" href="/shared/platform-shell.css">
+  <link rel="stylesheet" href="/life-vault/style.css">
+  <script src="/shared/theme.js" defer></script>
+  <script src="/shared/platform-shell.js" defer></script>
+  <script type="module" src="/life-vault/app.mjs"></script>
+</head>
+<body data-ui-app="parivaar-saathi" class="platform-shell-pending" data-platform-privacy="local-only">
+  <a class="skip" href="#main" data-copy="skip">Skip to family plan</a>
+  <header class="synapse-header platform-app-toolbar platform-toolbar-empty">
+    <a href="/">Curio</a>
+    <button type="button" data-theme-toggle>Theme</button>
+  </header>
+  <main id="main" data-language-preserve>
+    <div class="plan-intro">
+      <div>
+        <p class="plan-kicker" data-copy="kicker">Family readiness</p>
+        <h1 data-copy="name">Life Vault</h1>
+        <p data-copy="intro">Leave clear instructions for the people who may need to manage your household.</p>
+      </div>
+      <label class="plan-language"><span data-copy="language">Language</span>
+        <select id="language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option></select>
+      </label>
+    </div>
+    <p class="plan-loading" data-copy="loading">Opening your family plan…</p>
+    <noscript>Enable JavaScript to edit your family plan.</noscript>
+    <div id="plan" hidden>
+      <div class="plan-workspace">
+        <aside class="plan-sidebar">
+          <nav id="plan-nav" aria-label="Family plan sections"></nav>
+          <details class="plan-privacy">
+            <summary data-copy="privacy">About this device and your data</summary>
+            <p data-copy="privacyDetail"></p>
+            <button type="button" class="plan-danger" id="open-delete" data-copy="delete"></button>
+          </details>
+        </aside>
+        <div class="plan-stage">
+          <section id="editor" aria-labelledby="section-title"></section>
+          <p id="plan-status" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-detail">
+      <h2 id="delete-title" data-copy="delete"></h2>
+      <p id="delete-detail" data-copy="deleteDetail"></p>
+      <div class="plan-actions">
+        <form method="dialog"><button autofocus data-copy="cancel"></button></form>
+        <button type="button" class="plan-danger" id="delete-plan" data-copy="confirmDelete"></button>
+      </div>
+    </dialog>
+  </main>
+  <article id="print-plan" data-language-preserve></article>
+</body>
+</html>

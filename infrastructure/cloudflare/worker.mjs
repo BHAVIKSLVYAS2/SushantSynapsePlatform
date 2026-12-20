@@ -10,6 +10,8 @@ independent.add('/tournament-lite');independent.add('/tournament-lite/');
 independent.add('/feedback');independent.add('/feedback/');
 independent.add('/academy');independent.add('/academy/');
 independent.add('/audio-to-video');independent.add('/audio-to-video/');
+independent.add('/parivaar-saathi');independent.add('/parivaar-saathi/');
+independent.add('/life-vault');independent.add('/life-vault/');
 const security = {
   'Strict-Transport-Security': 'max-age=3600',
   'X-Synapse-Frontend': 'cloudflare',

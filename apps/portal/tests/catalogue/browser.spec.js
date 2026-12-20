@@ -261,3 +261,47 @@ test('Picksy is one launcher for the wheel and balanced teams',async({page})=>{
  await modes.getByRole('link',{name:'Pick a name'}).click();await expect(page).toHaveURL(base+'/picksy');
  await expect(page.locator('#spin')).toBeEnabled();
 });
+
+test('fifth catalogue app preserves its draft and excludes unchecked sections from print', async({page}) => {
+ await page.goto(base+'/');
+ const card = page.locator('.public-apps > [data-app-id]').nth(4);
+ await expect(card).toHaveAttribute('data-app-id','parivaar-saathi');
+ await page.locator('#home-search-input').fill('after me');
+ await card.getByRole('link',{name:/Life Vault/}).click();
+ await expect(page).toHaveURL(base+'/life-vault');
+
+ const editor = page.locator('#editor');
+ const sections = page.locator('#plan-nav');
+ await editor.getByRole('button',{name:/Add a contact/}).click();
+ await editor.getByLabel('Name',{exact:true}).fill('Meera');
+ await sections.getByRole('button',{name:'Papers and records'}).click();
+ await editor.getByRole('button',{name:/Add a document location/}).click();
+ await editor.getByLabel('Where to find it').fill('Blue cupboard');
+ await sections.getByRole('button',{name:'Financial records'}).click();
+ await editor.getByRole('button',{name:/Add a financial record/}).click();
+ await editor.getByLabel('Record type').selectOption('fund');
+ await editor.getByLabel('Bank, insurer or provider').fill('Example Fund');
+ await editor.getByLabel('Last four characters of reference').fill('FOLIO-12345678');
+ await editor.getByLabel('Amount in ₹ (optional)',{exact:true}).fill('2,50,000');
+ await expect(editor.getByLabel('Last four characters of reference')).toHaveValue('5678');
+ await sections.getByRole('button',{name:'Review and print'}).click();
+ await expect(editor.getByRole('checkbox',{name:'Financial records'})).toBeDisabled();
+ await sections.getByRole('button',{name:'Financial records'}).click();
+ await editor.getByLabel('Include this record in handover').check();
+ await sections.getByRole('button',{name:'Review and print'}).click();
+ await editor.getByRole('checkbox',{name:'Papers and records'}).uncheck();
+
+ await page.reload();
+ await expect(editor.getByLabel('Name',{exact:true})).toHaveValue('Meera');
+ await sections.getByRole('button',{name:'Review and print'}).click();
+ await expect(editor.getByRole('checkbox',{name:'Papers and records'})).not.toBeChecked();
+ await page.emulateMedia({media:'print'});
+ await expect(page.locator('#print-plan')).toBeVisible();
+ await expect(page.locator('#print-plan')).toContainText('Meera');
+ await expect(page.locator('#print-plan')).toContainText('Example Fund');
+ await expect(page.locator('#print-plan')).toContainText('•••• 5678');
+ await expect(page.locator('#print-plan')).toContainText('2,50,000');
+ await expect(page.locator('#print-plan')).not.toContainText('FOLIO-12345678');
+ await expect(page.locator('#print-plan')).not.toContainText('Blue cupboard');
+ await expect(page.locator('#editor')).not.toBeVisible();
+});

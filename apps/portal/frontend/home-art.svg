@@ -48,6 +48,11 @@
  <symbol id="trophy" viewBox="0 0 180 160">
   <g filter="url(#depth)"><path d="M60 43H35v16c0 22 15 30 32 30m53-46h25v16c0 22-15 30-32 30" fill="none" stroke="url(#edge)" stroke-width="9"/><path d="M57 29h66l-5 43c-2 29-54 29-56 0Z" fill="url(#mint)" stroke="url(#edge)" stroke-width="2"/><path d="M90 97v25" stroke="#61c7ae" stroke-width="13"/><rect x="57" y="122" width="66" height="17" rx="7" fill="url(#glass)"/><path d="m90 42 6 12 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="url(#amber)"/></g>
  </symbol>
+ <symbol id="life-vault" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#0d514d"/>
+  <path d="M15 49h34M19 49V29l13-11 13 11v20" fill="#137466" stroke="#c2f5dd" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 43c-2.4-2.1-7-5.3-7-8.7 0-3.7 4.6-4.6 7-1.4 2.4-3.2 7-2.3 7 1.4 0 3.4-4.6 6.6-7 8.7Z" fill="#ffc879"/>
+ </symbol>
  <symbol id="documents" viewBox="0 0 180 160">
   <g filter="url(#depth)"><rect x="40" y="30" width="90" height="109" rx="12" fill="url(#blue)" transform="rotate(-12 85 85)"/><rect x="56" y="23" width="89" height="110" rx="12" fill="url(#glass)" stroke="url(#edge)" stroke-width="2"/><path d="M74 46h52M74 65h40M74 84h47M74 103h26" stroke="#b0efdc" stroke-width="5" stroke-linecap="round"/><circle cx="137" cy="115" r="23" fill="url(#mint)"/><path d="m127 115 7 7 12-15" fill="none" stroke="#e8fff7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
  </symbol>
