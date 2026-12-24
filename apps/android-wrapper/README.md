@@ -1,10 +1,11 @@
-# Sushant Synapse Platform for Android
+# Curio for Android
 
 Maintained native Java/WebView wrapper for `https://apps.sushantsynapse.com/`.
-App ID: `com.sushantsynapse.platform`; current version: 1.0.2 (version code 3).
+App ID: `com.sushantsynapse.platform`. Current version is 1.2.0 (version code 5).
 Requires Android 8.0/API 26 or newer and an up-to-date Android System WebView.
 The company icon is copied from `apps/portal/frontend/logo-adaptive-512.png`.
-This is a direct-install APK project, not a Google Play publication.
+The direct-install APK is available locally. See the [Google Play release guide](PLAY_STORE_README.md)
+for building an Android App Bundle and submitting Curio to Play Console.
 
 ## Website update or APK update?
 
@@ -52,9 +53,28 @@ APK filename read that single version source. Do not change the app ID for an up
 - Android Back navigates within the website before exiting. Native chrome follows
   system light/dark colours; the website keeps its existing independent theme.
 
+## Ritvayam home-screen widget
+
+Long-press the Android home screen, open **Widgets**, and add **Curio → Ritvayam**.
+Choose a city on setup. Tap the city name to change it, or tap the card to open
+Ritvayam in Curio. Each widget instance stores its own city on the device.
+The English card shows tithi at local sunrise, noon Samvat and Amanta month,
+sunrise/sunset, moonrise/moonset, the Choghadiya at the last update, Rahu Kaal,
+Gulika Kalam and Mandi. All times are approximate IST. A moon event can be absent
+on a given date. Android schedules updates about every 30 minutes. Larger text
+sizes and widgets carried over from 1.1.0 may need more launcher space.
+
+Offline data covers 2026–2028 for Ahmedabad, Bengaluru, Bhopal, Bhubaneswar,
+Chandigarh, Chennai, Guwahati, Hyderabad, Jaipur, Kochi, Kolkata, Lucknow, Mumbai,
+Nagpur, New Delhi, Patna, Pune, Surat and Varanasi. The city list uses the existing
+Ritvayam place directory. The widget needs neither GPS nor an account. Dates
+outside the bundled range show “Calendar unavailable.” Renew the range in
+`generate-ritvayam-widget.mjs` before expiry. Curio's web tools require internet
+access for live pages, the seven-day tithi preview, and full day/night schedules.
+
 ## Build and signing
 
-Prerequisites: JDK 17+ (tested with 21), Android SDK platform 36/build-tools 36.0.0,
+Prerequisites: Node.js 22+, JDK 17+ (tested with 21), Android SDK platform 36/build-tools 36.0.0,
 and the JDK's `javac`, `jar`, `keytool` commands on PATH. Set `ANDROID_HOME` if the
 SDK is not in `%LOCALAPPDATA%/Android/Sdk`. The default build uses official SDK
 tools directly (aapt2, D8, zipalign, apksigner), with no Maven downloads.
@@ -67,7 +87,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File apps/android-wrapper/build-a
 ```
 
 The default script compiles, signs and verifies the release APK. Output:
-`.publish/android/Sushant-Synapse-Platform-1.0.2.apk`. Source belongs here;
+`.publish/android/Curio-1.2.0.apk`. Source belongs here;
 generated builds, local SDK paths, APKs and signing material are ignored by Git.
 Open this folder in Android Studio for development (Gradle 8.14.3 / Android Gradle
 plugin 8.13.0). The optional Gradle build downloads missing dependencies and runs
@@ -104,6 +124,10 @@ Retry/network settings, sign-in/out and session persistence, Android Back, dark
 theme/rotation, document/photo pickers, PNG/PDF/ZIP exports, Android print preview,
 WhatsApp links, browser fallback and each intended website workflow. Use temporary
 test accounts/workspaces for business writes. Do not demonstrate on user records.
+Add Ritvayam from the launcher picker in both system themes. Choose different
+cities on two widgets and change one city without affecting the other. Check
+large text, airplane mode, and the IST date rollover. Tap the card from a cold
+start and while Curio is already open.
 
 References: [WebView](https://developer.android.com/reference/android/webkit/WebView),
 [WebViewClient](https://developer.android.com/reference/android/webkit/WebViewClient),

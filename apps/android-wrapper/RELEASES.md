@@ -1,5 +1,35 @@
 # Android wrapper releases
 
+## 1.2.0 — 23 December 2026
+
+- Version code 5 retains the Curio package and release certificate.
+- Ritvayam now offers an expanded home-screen card. Each widget has its own
+  city selection, stored on the device. Tap the city name to change it.
+- Shows tithi at sunrise, noon Samvat and Amanta month, Sun and Moon timings,
+  Choghadiya, Rahu Kaal, Gulika Kalam, and Mandi. The English data covers
+  19 cities from 2026 through 2028 without requiring GPS or connectivity.
+- Signed APK: `.publish/android/Curio-1.2.0.apk`.
+- SHA-256: `95d9cc5efcfd8502dce35c9f8fe0adce00e946bef336b56c2b13b38e8722f3bf`.
+- Release assembly and signature checks passed. All bundled calendar assets
+  match the verified generated data. Full lint still reports the existing
+  wrapper errors.
+- Add the larger widget from the launcher. On an existing widget, choose a
+  city and resize it to show the full card. Real-launcher testing is pending.
+
+## 1.1.0 — 23 December 2026
+
+- Android launcher and app bar now show Curio. Version code 4 uses the existing
+  package ID and release certificate for in-place updates.
+- Ritvayam home-screen widget shows the date, tithi, and Amanta lunar month at
+  noon IST. The English offline calendar covers 2026–2028. Tap to open Ritvayam.
+- Signed APK: `.publish/android/Curio-1.1.0.apk`.
+- SHA-256: `544fc596abf6ef05289a740898784af2eb672c71b915aaae89b67222fe19d1a6`.
+- Android launcher rendering, widget refresh and an in-place install on a device
+  remain pending. Website deployment is independent of the APK.
+- Gradle lint reports existing errors for gesture Back, API 26 navigation-bar
+  styling and the generated Windows SDK path. Widget metadata attributes produce
+  compatibility warnings because launcher previews and cell sizing start at API 31.
+
 ## 1.0.2 — 19 October 2026
 
 - Version code 3; same package and release certificate.

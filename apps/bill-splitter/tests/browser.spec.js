@@ -25,7 +25,7 @@ test('bill explicit participants survive additions and removal never broadens an
  await dinner.getByRole('checkbox',{name:'Everyone',exact:true}).check();await expect(dinner.locator('summary')).toHaveText('Everyone');await expect(page.locator('#copy')).toBeEnabled();
 });
 
-test('reference bill keeps expenses inline and shows the correct ₹250 settlement',async({page},testInfo)=>{
+test('reference bill fits expense fields and shows the correct ₹250 settlement',async({page},testInfo)=>{
  await page.setViewportSize({width:390,height:844});await page.goto(base+'/bill-splitter');
  await page.locator('[data-name]').first().fill('Person 1');await page.locator('[data-name]').nth(1).fill('Person 2');
  await page.locator('[data-title]').fill('Dinner');await page.locator('[data-amount]').fill('1500');
@@ -44,7 +44,10 @@ test('reference bill keeps expenses inline and shows the correct ₹250 settleme
   await page.evaluate(theme=>{document.activeElement?.blur();SynapseTheme.write(theme);scrollTo({top:0,behavior:'instant'});},theme);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const offsets=await page.locator('.expense-row').first().evaluate(row=>[...row.children].map(el=>Math.round(el.getBoundingClientRect().top)));
-  expect(new Set(offsets).size).toBe(1);
+  if(width<360){
+   expect(offsets[0]).toBeLessThan(offsets[1]);
+   expect(new Set(offsets.slice(1)).size).toBe(1);
+  }else expect(new Set(offsets).size).toBe(1);
   await expect(calculate).toBeInViewport({ratio:1});
   if(width===390)await expect.poll(()=>page.evaluate(()=>{
    const probe=document.createElement('span');

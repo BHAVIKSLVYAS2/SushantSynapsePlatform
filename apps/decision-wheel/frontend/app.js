@@ -41,8 +41,9 @@ function draw(){
   const step=360/options.length,start=(-90+index*step)*Math.PI/180,end=start+step*Math.PI/180,mid=(start+end)/2;
   if(options.length>1){const d=`M 200 200 L ${200+194*Math.cos(start)} ${200+194*Math.sin(start)} A 194 194 0 ${step>180?1:0} 1 ${200+194*Math.cos(end)} ${200+194*Math.sin(end)} Z`;const slice=node('path',{d,class:`slice slice-${index%8}`});const title=node('title');title.textContent=label;slice.append(title);wheel.append(slice);}
   const x=200+125*Math.cos(mid),y=200+125*Math.sin(mid),angle=mid*180/Math.PI;
-  const text=node('text',{x,y,class:'wheel-label',transform:`rotate(${angle>90||angle< -90?angle+180:angle} ${x} ${y})`});
-  const max=options.length>16?9:options.length>10?13:19,characters=[...label];text.textContent=characters.length>max?characters.slice(0,max-1).join('')+'\u2026':label;wheel.append(text);
+  const max=options.length>16?9:options.length>10?13:19,characters=[...label];
+  const text=node('text',{x,y,class:options.length<=8&&characters.length<=7?'wheel-label wheel-label-short':'wheel-label',transform:`rotate(${angle>90||angle< -90?angle+180:angle} ${x} ${y})`});
+  text.textContent=characters.length>max?characters.slice(0,max-1).join('')+'\u2026':label;wheel.append(text);
  });
  $('#count').textContent=`${options.length} ${options.length===1?'OPTION LEFT':'EQUAL CHOICES'}`;$('#spin').disabled=spinning||options.length<2;
  $('#wheel-title').textContent=$('#question').value.trim()||'Let the wheel decide.';

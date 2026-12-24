@@ -1,14 +1,13 @@
 import {copy, sections} from './copy.mjs';
 
 const key = 'parivaar-saathi:plan:v1';
-const languageKey = 'parivaar-saathi:language';
 const $ = selector => document.querySelector(selector);
 const editor = $('#editor');
 const nav = $('#plan-nav');
 const dialog = $('#delete-dialog');
 const restoreDialog = $('#restore-dialog');
 const printPlan = $('#print-plan');
-const blank = () => ({contacts:[], steps:'', papers:[], finances:[], obligations:[], reviewed:'', omitted:[], hideAmounts:false});
+const blank = () => ({contacts:[], steps:'', papers:[], finances:[], obligations:[], rentals:[], reviewed:'', omitted:[], hideAmounts:false});
 const contentSections = sections.slice(0, -1);
 const backupFormat = 'life-vault-backup';
 const backupLimit = 4 * 1024 * 1024;
@@ -16,14 +15,16 @@ const phoneContacts = navigator.contacts;
 const canPickContact = window.isSecureContext && typeof phoneContacts?.select === 'function';
 const financeTypes = ['bank','fund','demat','insurance','pension','loan','other'];
 const nomineeStatuses = ['unknown','recorded','none'];
-const financeOptions = {financeType:financeTypes, financeNominee:nomineeStatuses};
+const amountFields = new Set(['financeAmount','monthlyRent','rentDeposit']);
+const privateRecords = id => id === 'finances' || id === 'rentals';
+const financeOptions = {rentDirection:['rentPaid','rentReceived'], financeType:financeTypes, financeNominee:nomineeStatuses};
 const maskedReference = value => [...value.replace(/[^\p{L}\p{N}]/gu, '')].slice(-4).join('');
 const excluded = new Set();
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
 
 let plan = blank();
-let lang = 'en';
+let lang = window.SynapseLanguage?.get() === 'hi' ? 'hi' : 'en';
 let active = 0;
 let stored = null;
 let readFailed = false;
@@ -41,7 +42,7 @@ function normalizeDraft(draft) {
   };
   for (const {id, fields} of contentSections) {
     if (!fields) continue;
-    const rows = id === 'finances' && draft[id] === undefined ? [] : draft[id];
+    const rows = privateRecords(id) && draft[id] === undefined ? [] : draft[id];
     if (!Array.isArray(rows)) throw new Error('Invalid records');
     normalized[id] = rows.map(row => {
       if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error('Invalid record');
@@ -50,8 +51,8 @@ function normalizeDraft(draft) {
         if (typeof value !== 'string') throw new Error('Invalid field');
         return [field, value];
       }));
-      if (id === 'finances') {
-        entry.financeReference = maskedReference(entry.financeReference);
+      if (privateRecords(id)) {
+        if (id === 'finances') entry.financeReference = maskedReference(entry.financeReference);
         entry.share = row.share === true;
       }
       return entry;
@@ -67,7 +68,6 @@ function loadDraft(draft) {
 }
 
 try {
-  lang = localStorage.getItem(languageKey) === 'hi' ? 'hi' : 'en';
   stored = localStorage.getItem(key);
   if (stored !== null) {
     loadDraft(normalizeDraft(JSON.parse(stored)));
@@ -79,10 +79,10 @@ try {
 }
 
 const t = key => copy[key][lang === 'hi' ? 1 : 0];
-const fieldVisible = field => field !== 'financeAmount' || !plan.hideAmounts;
+const fieldVisible = field => !amountFields.has(field) || !plan.hideAmounts;
 const hasText = row => Object.entries(row).some(([field, value]) =>
   typeof value === 'string' && !Object.hasOwn(financeOptions, field) && fieldVisible(field) && value.trim());
-const handoverRows = id => plan[id].filter(row => hasText(row) && (id !== 'finances' || row.share === true));
+const handoverRows = id => plan[id].filter(row => hasText(row) && (!privateRecords(id) || row.share === true));
 const populated = id => id === 'steps' ? Boolean(plan.steps.trim()) : handoverRows(id).length > 0;
 
 function say(message) {
@@ -119,18 +119,18 @@ function recordField(field, row, index) {
     return `<select ${attributes}>${financeOptions[field].map(option =>
       `<option value="${option}" ${row[field] === option ? 'selected' : ''}>${t(option)}</option>`).join('')}</select>`;
   }
-  const type = field === 'phone' ? 'tel' : field === 'financeChecked' ? 'date' : 'text';
+  const type = field === 'phone' ? 'tel' : field === 'financeChecked' || field === 'leaseEnd' ? 'date' : 'text';
   return `<input type="${type}" ${attributes} autocomplete="off"
-    maxlength="${field === 'phone' ? 40 : field === 'financeAmount' ? 60 : 240}" value="${escape(row[field])}"
-    ${field === 'financeAmount' ? 'inputmode="decimal"' : ''}
+    maxlength="${field === 'phone' ? 40 : amountFields.has(field) ? 60 : 240}" value="${escape(row[field])}"
+    ${amountFields.has(field) ? 'inputmode="decimal"' : ''}
     ${field === 'phone' ? 'placeholder="+91 …"' : ''}>`;
 }
 
 function recordForm({id, fields}, row, index) {
-  return `<fieldset class="plan-record${id === 'finances' ? ' plan-financial-record' : ''}"><legend>${t('record')} ${index + 1}</legend>
+  return `<fieldset class="plan-record${privateRecords(id) ? ' plan-financial-record' : ''}"><legend>${t('record')} ${index + 1}</legend>
     <div class="plan-fields">${fields.map(field => `
       <label><span>${t(field)}</span>${recordField(field, row, index)}</label>`).join('')}</div>
-    ${id === 'finances' ? `<label class="finance-share"><input type="checkbox" data-share="${index}"
+    ${privateRecords(id) ? `<label class="finance-share"><input type="checkbox" data-share="${index}"
       ${row.share === true ? 'checked' : ''}> ${t('financeInclude')}</label>` : ''}
     <button type="button" class="plan-quiet" data-remove="${index}" aria-label="${t('remove')} ${index + 1}">${t('remove')}</button>
   </fieldset>`;
@@ -208,9 +208,9 @@ function displayField(row, field) {
 }
 
 function localize() {
-  document.documentElement.lang = lang;
+  $('#main').lang = lang;
+  $('#print-plan').lang = lang;
   document.title = `${t('name')} · ${t('kicker')}`;
-  $('#language').value = lang;
   nav.setAttribute('aria-label', t('nav'));
   document.querySelectorAll('[data-copy]').forEach(node => {node.textContent = t(node.dataset.copy);});
   renderNavigation();
@@ -311,7 +311,7 @@ editor.addEventListener('change', event => {
     return;
   }
   if (input.dataset.share !== undefined) {
-    plan.finances[input.dataset.share].share = input.checked;
+    plan[sections[active].id][input.dataset.share].share = input.checked;
     save();
     return;
   }
@@ -394,9 +394,10 @@ $('#apply-backup').addEventListener('click', () => {
   say('restored');
 });
 
-$('#language').addEventListener('change', event => {
-  lang = event.target.value;
-  try { localStorage.setItem(languageKey, lang); } catch { /* Language still applies to this page. */ }
+window.addEventListener('synapse-language-change', event => {
+  const next = event.detail.language === 'hi' ? 'hi' : 'en';
+  if (next === lang) return;
+  lang = next;
   localize();
 });
 

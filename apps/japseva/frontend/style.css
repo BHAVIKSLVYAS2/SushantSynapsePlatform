@@ -353,7 +353,7 @@ body.has-platform-shell[data-ui-app=japseva] #practice-back,body.has-platform-sh
 #main .practice-welcome{
  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;
  margin:12px 0 24px;padding:clamp(18px,4vw,42px);border:1px solid var(--ui-edge);
- border-radius:18px;background:linear-gradient(125deg,var(--ui-solid),var(--ui-soft));
+ border-radius:18px;background:var(--ui-solid);
 }
 #main .practice-welcome h3{font:500 clamp(27px,4vw,52px)/1.17 Georgia,'Nirmala UI',serif;margin:0}
 #main .practice-welcome p{color:var(--ui-muted);max-width:43ch;margin:10px 0 16px}
@@ -381,3 +381,11 @@ body.has-platform-shell[data-ui-app=japseva] #practice-back,body.has-platform-sh
  #main #welcome-progress{font-size:.74rem}
  #main .practice-counter>.practice-dial{width:min(100%,236px)}
 }
+#main .first-practice .practice-welcome{
+ grid-template-columns:minmax(0,1fr);
+ padding:clamp(16px,3vw,28px);
+}
+#main .first-practice .practice-welcome h3{
+ font-size:clamp(26px,3vw,36px);
+}
+#main .first-practice .practice-welcome-aside{display:none}

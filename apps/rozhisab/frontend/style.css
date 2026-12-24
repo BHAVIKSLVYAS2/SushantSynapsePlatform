@@ -47,6 +47,10 @@ body[data-ui-app=rozhisab] main{max-width:960px;padding:24px 18px 110px;margin:a
 #main .first-setup p{margin:8px 0 14px}
 #main .first-setup .templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;max-width:360px}
 #main .first-setup .templates button{min-height:44px;justify-content:start;white-space:normal;text-align:start}
+@media(min-width:860px){
+ #main .first-setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);column-gap:24px}
+ #main .first-setup .templates{grid-column:2;grid-row:1/4;align-self:center;margin-block-start:0}
+}
 
 #main :is(.service-list,.monthly-bill-list){display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--rh-surface);border-block:1px solid var(--rh-line)}
 #main :is(.service-list>.service-row,.monthly-bill-list>.bill-card){margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding-inline:10px}

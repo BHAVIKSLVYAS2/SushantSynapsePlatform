@@ -8,6 +8,7 @@ $version = ConvertFrom-StringData ([System.IO.File]::ReadAllText((Join-Path $pro
 if ($version.versionCode -notmatch '^[1-9][0-9]*$' -or $version.versionName -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid version.properties' }
 foreach ($folder in @($work, "$work/generated/com/sushantsynapse/platform", "$work/classes", "$work/dex")) { New-Item -ItemType Directory -Force $folder | Out-Null }
 function Run-Tool([string]$tool, [string[]]$arguments) { & $tool @arguments; if ($LASTEXITCODE -ne 0) { throw "Android tool failed: $tool" } }
+Run-Tool 'node' @("$projectRoot/generate-ritvayam-widget.mjs")
 $manifest = [System.IO.File]::ReadAllText((Join-Path $projectRoot 'app/src/main/AndroidManifest.xml')).Replace('<manifest xmlns:', '<manifest package="com.sushantsynapse.platform" xmlns:')
 [System.IO.File]::WriteAllText("$work/AndroidManifest.xml", $manifest, [System.Text.UTF8Encoding]::new($false))
 $config = 'package com.sushantsynapse.platform; public final class BuildConfig { public static final boolean DEBUG=false; public static final String VERSION_NAME="' + $version.versionName + '"; public static final String SITE_URL="https://apps.sushantsynapse.com/"; }'

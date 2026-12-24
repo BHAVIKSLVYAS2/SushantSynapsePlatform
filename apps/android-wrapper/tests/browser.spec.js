@@ -29,16 +29,17 @@ test('Android bridge exports real donation certificates with uploaded logo/signa
   await page.locator('#'+id).setInputFiles({name:id+'.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
   await expect(page.locator('#status')).toHaveText('Image added locally.');
  }
- await page.getByLabel('Recipient Name',{exact:true}).fill('Android Donation Check');
- await page.getByLabel('Certificate Type').selectOption('Donation Appreciation');
- await page.getByLabel('Appreciation / Contribution Description').fill('supporting education');
+ await page.getByLabel('Recipient name',{exact:true}).fill('Android Donation Check');
+ await page.getByLabel('What are you recognising?',{exact:true}).fill('supporting education');
+ await page.locator('#certificate-options > summary').click();
+ await page.getByLabel('Certificate type').selectOption('Donation Appreciation');
+ await page.locator('#donation-fields > summary').click();
  await page.locator('[name=donationAmount]').fill('5000');
- await page.getByRole('button',{name:'Generate certificate'}).click();
- await expect(page.locator('#downloads')).toBeVisible();
+ await page.locator('.export-options summary').click();
  for(const [format,quality] of [['pdf','300'],['png','300'],['png','600']]){
-  await page.getByLabel('PNG quality').selectOption(quality);
+  await page.locator('#png-quality').selectOption(quality);
   await page.evaluate(()=>nativeMessages.length=0);
-  await page.getByRole('button',{name:format==='pdf'?'Download PDF':'Download PNG',exact:true}).click();
+  await page.getByRole('button',{name:format==='pdf'?'Create Certificate':'Download PNG',exact:true}).click();
   await page.waitForFunction(()=>nativeMessages.some(m=>m.type==='end'),null,{timeout:60000});
   const messages=await page.evaluate(()=>nativeMessages);
   expect(messages.some(m=>m.type==='error')).toBe(false);

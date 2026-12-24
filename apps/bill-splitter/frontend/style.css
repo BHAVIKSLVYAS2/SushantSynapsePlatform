@@ -81,6 +81,14 @@ body[data-local-tool] .expense-amount input:not([type=checkbox]){padding-inline-
  background:var(--ui-solid);color:var(--ui-ink);cursor:pointer;font-size:.75rem;line-height:1.3;overflow-wrap:anywhere;
 }
 .sharing summary::after{flex:none;width:5px;height:5px}
+@media(max-width:359px){
+ .expense-row{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 44px}
+ .expense-row>.expense-title{grid-column:1/-1}
+ .expense-row>.expense-amount{grid-area:2/1}
+ .expense-row>.sharing{grid-area:2/2}
+ .expense-row>.remove-expense{grid-area:2/3}
+ .expense-row>.sharing[open]{grid-area:3/1/4/-1}
+}
 .shared-people{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 0}
 .expense-row .shared-option{
  display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px;

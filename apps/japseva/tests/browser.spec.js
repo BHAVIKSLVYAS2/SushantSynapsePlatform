@@ -602,7 +602,7 @@ test('personal sankalp counts rapid presses and offers its certificate immediate
  const dial=page.getByRole('button',{name:'Add one repetition',exact:true});
  await dial.evaluate(button=>{button.click();button.click();});
  await expect(dial.locator('.count')).toHaveText('2 / 3');
- await page.reload();await expect(page.locator('#resume-practice')).toContainText('2 of 3');await page.locator('#resume-practice').click();
+ await page.reload();await expect(page.locator('#welcome-progress strong')).toHaveText('2 / 3');await page.locator('#resume-practice').click();
  await dial.evaluate(button=>{button.click();button.click();});
  const completion=page.locator('#completion');await expect(completion).toContainText('Personal Practice');
  await completion.getByRole('button',{name:'View certificate',exact:true}).click();

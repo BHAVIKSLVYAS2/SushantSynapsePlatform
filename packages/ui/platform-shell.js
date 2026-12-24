@@ -2,10 +2,12 @@
 // Shared navigation only. App permissions and business state remain app-owned.
 (() => {
  if (new URLSearchParams(location.search).get('screen') === '1') return;
- const entries=(window.SynapseCatalogue?.visibleApps()||[]).filter(app=>app.path&&app.status==='Available');
+ const catalogue=window.SynapseCatalogue;
+ const entries=(catalogue?.visibleApps()||[]).filter(app=>app.path&&app.status==='Available');
  const path=location.pathname.replace(/\/$/,'')||'/';
  const localOnly=document.body.dataset.platformPrivacy==='local-only';
- const current=entries.find(app=>path===app.path||path.startsWith(app.path+'/')||(path==='/parivaar-saathi'&&app.id==='parivaar-saathi'));
+ const matchesPath=app=>path===app.path||path.startsWith(app.path+'/')||(path==='/parivaar-saathi'&&app.id==='parivaar-saathi');
+ const current=entries.find(matchesPath)||catalogue?.apps.find(app=>app.public&&app.catalogueHidden&&app.status==='Available'&&matchesPath(app));
  const brandIcons={'rashifal-kundli':'/ritvayam-logo.svg','japseva':'/japseva/icon.svg','kiraya-saathi':'/kiraya-saathi/icon.svg','rozhisab':'/rozhisab/icon.svg','parivaar-saathi':'/life-vault/icon.svg',advocate:'/icon.svg'};
  const appIcon=(app,lazy=false)=>brandIcons[app.id]
   ? `<img class="platform-app-icon" src="${brandIcons[app.id]}" width="28" height="28" alt=""${lazy?' loading="lazy"':''}>`
@@ -15,7 +17,7 @@
  names['/feedback']='Feedback';
  const logo=document.body.hasAttribute('data-compact-platform-logo')?'/logo-adaptive-128.webp':'/logo-adaptive-192.png';
  const header=document.createElement('header');header.className='platform-shell';header.setAttribute('aria-label','Sushant Synapse platform');
- header.innerHTML=`<a class="platform-shell-brand" href="/" aria-label="Sushant Synapse home"><img src="${logo}" width="32" height="32" alt=""><span translate="no">Curio<small>by Sushant Synapse</small></span></a><span class="platform-shell-divider" aria-hidden="true"></span><button class="platform-switch" type="button" aria-haspopup="dialog" aria-controls="platform-switcher">${current?appIcon(current):''}<span>${current?.name||names[path]||'All apps'}</span><svg class="platform-switch-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="platform-shell-actions"><details class="platform-settings"><summary aria-label="Settings" title="Settings">&#9881;</summary><div class="platform-settings-panel"><div class="settings-theme"><span>Theme</span>${window.SynapseTheme?.control()||''}</div></div></details><a class="platform-account" href="/signin?section=profile" aria-label="Sign in">Sign in</a></div>`;
+ header.innerHTML=`<a class="platform-shell-brand" href="/" aria-label="Sushant Synapse home"><img src="${logo}" width="32" height="32" alt=""><span translate="no">Curio<small>by Sushant Synapse</small></span></a><span class="platform-shell-divider" aria-hidden="true"></span><button class="platform-switch" type="button" aria-haspopup="dialog" aria-controls="platform-switcher">${current?appIcon(current):''}<span>${current?.name||names[path]||'All apps'}</span><svg class="platform-switch-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><div class="platform-shell-actions"><details class="platform-settings"><summary aria-label="Settings" title="Settings">&#9881;</summary><div class="platform-settings-panel"><div class="settings-theme"><span>Theme</span>${window.SynapseTheme?.control()||''}</div></div></details><a class="platform-account" hidden href="/signin?section=profile" aria-label="Sign in">Sign in</a></div>`;
  const settings=header.querySelector('.platform-settings');
  document.addEventListener('click',event=>{
   if(!settings.contains(event.target)&&!event.target.closest('.synapse-theme-picker'))settings.open=false;
@@ -111,6 +113,7 @@
   account.setAttribute('aria-label',user?'My profile'+(name?' — '+name:''):'Sign in');
   account.title=user?'Signed in'+(name?' as '+name:''):'Sign in';
   account.classList.toggle('platform-account-avatar',!!user);
+  account.hidden=!user;
  }
  async function refreshAccount(initial=false){
   if(localOnly)return;

@@ -158,3 +158,17 @@
  .rashifal-reading-sign .rashifal-sign-art{width:1.75rem}
  .rashifal-reading-sign span:last-child{margin-inline-start:auto;color:var(--ui-accent)}
 }
+
+@media screen and (max-width:959px){
+ .vedic-rashifal[data-selected=true] .rashifal-chooser:not(:has(.rashifal-picker[open])){
+  padding:.5rem .75rem;
+  border-radius:.75rem;
+ }
+ .vedic-rashifal[data-selected=true] .rashifal-chooser:not(:has(.rashifal-picker[open])) .rashifal-help{
+  margin:0;
+  padding:0 .5rem;
+ }
+ .vedic-rashifal[data-selected=true] .rashifal-chooser:not(:has(.rashifal-picker[open])) .rashifal-help summary{
+  min-height:44px;
+ }
+}

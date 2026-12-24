@@ -35,6 +35,8 @@ worker-configuration.d.ts
 apps/android-wrapper/.gradle/
 apps/android-wrapper/**/build/
 apps/android-wrapper/local.properties
+apps/android-wrapper/app/src/main/assets/ritvayam-noon.json
+apps/android-wrapper/app/src/main/assets/ritvayam-cities/
 *.jks
 *.keystore
 infrastructure/cloudflare/fund-references.json

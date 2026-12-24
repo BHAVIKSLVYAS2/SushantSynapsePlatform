@@ -1,4 +1,4 @@
-export const whatsappNumber='917874166009';
+export const whatsappNumber='917069222412';
 const labels={name:'Name',phone:'Contact phone',email:'Contact email',business:'Business',website:'Website',placement:'Preferred placement',amount:'Proposed contribution',topic:'Topic',message:'Message / dates / budget'};
 export function contactMessage(kind,fields,page){
  const lines=['Sushant Synapse — '+kind+' enquiry'];

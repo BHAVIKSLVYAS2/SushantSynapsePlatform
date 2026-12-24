@@ -1,6 +1,6 @@
 const version='2026-10-19.1';
 const key='synapse-beta-acknowledgement';
-const whatsapp='https://wa.me/917874166009?text='+encodeURIComponent('Hello Sushant Synapse, I would like to report a beta issue or a content/licensing concern. App name: [please add]. What happened: [please add].');
+const whatsapp='https://wa.me/917069222412?text='+encodeURIComponent('Hello Sushant Synapse, I would like to report a beta issue or a content/licensing concern. App name: [please add]. What happened: [please add].');
 function betaHtml(html){
  html=require('./legal-html.cjs').legalHtml(html);
  html=html.replace(/<link\b[^>]*\brel="(?:icon|shortcut icon)"[^>]*\bhref="\/(?:logo-adaptive-192\.png|favicon\.svg)(?:\?[^\"]*)?"[^>]*>/gi,'<link rel="icon" type="image/png" sizes="192x192" href="/logo-adaptive-192.png?v=20261029-company">');

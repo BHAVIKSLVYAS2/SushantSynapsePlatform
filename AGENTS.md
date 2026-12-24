@@ -2,6 +2,8 @@
 
 ## Scope and skill use
 
+- Use `$unslop` when asked to refine an existing interface that looks generic or AI-generated. Apply it alongside the required design and browser verification skills below.
+
 - Start with the requested change and the files that own it. Read the relevant sections of `README.md`, `docs/ARCHITECTURE.md` and `docs/FUNCTIONALITY_LEDGER.md` as needed. Update the ledger for changes to product functionality or its verification status.
 - For UI work, open and apply `$premium-ui-design` before implementation or `$visual-ui-audit` for an audit-only request. Open `$frontend-visual-testing` for browser evidence. Bring in `$mobile-first-design`, `$design-system-architect`, `$responsive-layout-optimizer` and `$accessibility-audit` when their checks apply to the affected surface. State the skills in use in one short update and apply them to the change and verification. Use Karpathy Guidelines for coding.
 - Render and inspect the changed UI on representative affected widths, themes and states. For a local colour correction, check the affected theme surfaces and contrast. For a flow change, exercise the full affected path, including keyboard use and mobile where applicable. Use the wider viewport and state matrix and the visual rubric for broad work. Report any missing verification.

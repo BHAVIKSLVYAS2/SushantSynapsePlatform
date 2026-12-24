@@ -67,6 +67,8 @@ const featuredApps=()=>featuredOrder.map(id=>apps.find(a=>a.id===id)).filter(Boo
 const homeOrder=['ritual-assist','japseva','moment-studio','daily-spark','parivaar-saathi','rozhisab','bill-splitter','academy'];
 for(const app of apps){const rank=homeOrder.indexOf(app.id);if(rank>=0)app.homeOrder=rank-20;}
 for(const app of apps.filter(a=>a.catalogueParent)){const parent=apps.find(a=>a.id===app.catalogueParent);if(parent)Object.assign(app,{art:parent.art,purpose:parent.purpose,groups:parent.groups});}
+// Temporary catalogue visibility. Keep the tools registered for direct access.
+for(const id of ['qr-maker','audio-to-video','focus','tournament-lite'])apps.find(app=>app.id===id).catalogueHidden=true;
 const visibleApps=()=>apps.filter(a=>!a.catalogueParent&&!a.catalogueHidden).slice().sort((a,b)=>a.homeOrder-b.homeOrder);
 // One search vocabulary for the launcher and the shared app switcher.
 const appSearchText=app=>[app.name,...Object.values(app.displayNames||{}),app.description,app.homeDescription,app.keywords,app.category,...tasks.filter(t=>t.appId===app.id).flatMap(t=>Object.values(t.labels)),

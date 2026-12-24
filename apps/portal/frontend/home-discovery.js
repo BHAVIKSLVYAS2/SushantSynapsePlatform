@@ -5,13 +5,21 @@
  const hidden=(node,value)=>{if(node.hidden!==value)node.hidden=value;};
  const text=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
  const attribute=(node,name,value)=>{if(node.getAttribute(name)!==value)node.setAttribute(name,value);};
+ function placeRitvayam(grid,feature){
+  if(!feature||feature.hidden)return;
+  const visibleCards=grid.querySelectorAll(':scope > .catalogue-item:not([hidden])');
+  const next=visibleCards[6]||null;
+  if(feature.parentElement!==grid||feature.nextElementSibling!==next)grid.insertBefore(feature,next);
+ }
  function mount(){
   const section=document.querySelector('#free-apps');if(!section)return;if(section.dataset.discoveryReady)return;
   const home=section.closest('.public-home'),grid=section.querySelector('.public-apps'),bar=section.querySelector('.home-filters');if(!grid||!bar)return;
   section.dataset.discoveryReady='true';grid.id='home-tool-grid';grid.setAttribute('role','region');grid.setAttribute('aria-label','Free tools');grid.tabIndex=0;bar.hidden=false;section.classList.add('home-discovery-ready');
   const status=section.querySelector('.home-filter-status'),search=home.querySelector('.home-search');
+  const workspaces=home.querySelector('#workspace-apps');
+  const showWorkspaces=!workspaces.hasAttribute('data-home-hidden');
   const groupLabels=[['all','All'],['home','Home & property'],['utility','Everyday tools'],['planning','Planning'],['create','Cards & certificates'],['traditions','Traditions'],['games','Play'],['work','Workspaces']];
-  bar.replaceChildren(...groupLabels.map(([id,label])=>{const b=document.createElement('button');b.type='button';b.dataset.toolFilter=id;b.textContent=label;b.setAttribute('aria-controls','home-tool-grid');b.setAttribute('aria-pressed',String(id==='all'));return b;}));
+  bar.replaceChildren(...groupLabels.filter(([id])=>showWorkspaces||id!=='work').map(([id,label])=>{const b=document.createElement('button');b.type='button';b.dataset.toolFilter=id;b.textContent=label;b.setAttribute('aria-controls','home-tool-grid');b.setAttribute('aria-pressed',String(id==='all'));return b;}));
   home.querySelector('.home-shortcuts')?.remove();
   let toolbar=home.querySelector('.home-discovery-toolbar');
   if(!toolbar){toolbar=document.createElement('div');toolbar.className='home-discovery-toolbar';search.before(toolbar);toolbar.append(search);const panel=document.createElement('details');panel.className='home-filter-menu';panel.innerHTML='<summary>Filters</summary>';panel.append(bar);toolbar.append(panel);const row=document.createElement('div');row.className='home-active-filters';row.hidden=true;row.innerHTML='<button type="button" hidden></button><button type="button">Clear all</button>';toolbar.after(row);}
@@ -30,6 +38,7 @@
    const terms=search.querySelector('input').value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);let count=0,publicCount=0,workspaceCount=0;
    if(apps.size!==catalogue.apps.length)apps=new Map(catalogue.apps.map(app=>[app.id,app]));
    for(const card of home.querySelectorAll('.public-app,.workspace-card')){
+    if(!showWorkspaces&&card.matches('.workspace-card')){hidden(card,true);continue;}
     const app=apps.get(card.dataset.appId);if(!app)continue;
     if(!searchTexts.has(app))searchTexts.set(app,catalogue.appSearchText(app));
     const value=searchTexts.get(app);hidden(card,(selected!=='all'&&!app.groups.includes(selected))||!terms.every(term=>value.includes(term)));
@@ -39,7 +48,8 @@
    bar.querySelectorAll('button').forEach(button=>attribute(button,'aria-pressed',String(button.dataset.toolFilter===selected)));
    const feature=home.querySelector('[data-home-vedic]'),featuredApp=catalogue.apps.find(app=>app.homeFeatureOnly);
    if(feature&&featuredApp){hidden(feature,(selected!=='all'&&!featuredApp.groups.includes(selected))||!terms.every(term=>catalogue.appSearchText(featuredApp).includes(term)));if(!feature.hidden)count++;}
-   text(status,count+' apps');hidden(empty,count!==0||!home.querySelector('.catalogue-item'));hidden(grid,publicCount===0);hidden(home.querySelector('#workspace-apps'),workspaceCount===0);hidden(search.querySelector('button'),!terms.length);
+   placeRitvayam(grid,feature);
+   text(status,count+' apps');hidden(empty,count!==0||!home.querySelector('.catalogue-item'));hidden(grid,publicCount===0&&(!feature||feature.hidden));hidden(workspaces,!showWorkspaces||workspaceCount===0);hidden(search.querySelector('button'),!terms.length);
    attribute(filters,'data-active',String(selected!=='all'));text(filterLabel,selected==='all'?'Filters':'Filters · 1');hidden(chip,selected==='all');text(chip,categoryName()+' ×');attribute(chip,'aria-label','Remove category filter: '+categoryName());hidden(active,selected==='all'&&!terms.length);
    const footer=home.querySelector('.home-mobile-dock');if(footer){const current=footer.querySelector('[aria-current]'),target=selected==='games'?footer.querySelector('[data-home-games]'):current?.getAttribute('href')==='#workspace-apps'?current:footer.querySelector('a');for(const link of footer.querySelectorAll('a')){if(link===target)attribute(link,'aria-current','location');else link.removeAttribute('aria-current');}}
    layoutRefresh();
@@ -54,7 +64,8 @@
  function mountLayout(home){
   const key='synapse-home-layout-v1',grids=[...home.querySelectorAll('.public-apps,.workspace-grid')];
   const cards=()=>grids.flatMap(g=>[...g.children].filter(c=>c.matches('.catalogue-item')));
-  const defaults=cards().map(c=>c.dataset.appId),known=new Set(defaults);
+  const defaults=cards().map(c=>c.dataset.appId);
+  const known=new Set([...defaults,...catalogue.apps.filter(app=>app.public&&app.catalogueHidden).map(app=>app.id)]);
   const parentIds=new Map(catalogue.apps.filter(app=>app.catalogueParent).map(app=>[app.id,app.catalogueParent]));
   const clean=value=>Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string').map(catalogue.resolveAppId).map(id=>parentIds.get(id)||id).filter(id=>known.has(id)))]:[];
   let state={order:[],pins:[]},editing=false,drag=null;
@@ -82,11 +93,20 @@
    buttons[3].addEventListener('pointerup',finish);buttons[3].addEventListener('pointercancel',finish);buttons[3].addEventListener('lostpointercapture',finish);
   }
   function peers(card){return [...card.parentElement.children].filter(c=>!c.hidden&&c.matches('.catalogue-item')&&state.pins.includes(c.dataset.appId)===state.pins.includes(card.dataset.appId));}
-  function move(card,target){const siblings=[...card.parentElement.children],from=siblings.indexOf(card),to=siblings.indexOf(target);card.parentElement.insertBefore(card,from<to?target.nextSibling:target);state.order=cards().map(c=>c.dataset.appId);paint();save();}
+  function move(card,target){
+   const siblings=[...card.parentElement.children],from=siblings.indexOf(card),to=siblings.indexOf(target);
+   card.parentElement.insertBefore(card,from<to?target.nextSibling:target);
+   const visibleOrder=cards().map(c=>c.dataset.appId);
+   const visibleIds=new Set(visibleOrder);
+   let next=0;
+   state.order=state.order.map(id=>visibleIds.has(id)?visibleOrder[next++]:id).concat(visibleOrder.slice(next));
+   paint();save();
+  }
   function save(){try{localStorage.setItem(key,JSON.stringify(state));notice.textContent=words()[9];}catch{notice.textContent=words()[10];}}
   function paint(reorder=true){
    const w=words(),order=[...state.order,...defaults.filter(id=>!state.order.includes(id))];
    if(reorder)for(const grid of grids){const before=[...grid.children].filter(c=>c.matches('.catalogue-item')),list=[...before];list.sort((a,b)=>Number(state.pins.includes(b.dataset.appId))-Number(state.pins.includes(a.dataset.appId))||order.indexOf(a.dataset.appId)-order.indexOf(b.dataset.appId));if(list.some((c,i)=>c!==before[i]))list.forEach(c=>grid.append(c));}
+   if(reorder)placeRitvayam(grids[0],home.querySelector('[data-home-vedic]'));
    if(!reorder&&!editing)return;
    tools.hidden=!editing;done.textContent=w[1];edit.textContent=editing?w[1]:w[0];edit.setAttribute('aria-pressed',String(editing));reset.textContent=w[2];reset.hidden=false;hint.hidden=!editing;hint.textContent=w[3];home.classList.toggle('home-layout-editing',editing);
    for(const card of cards()){const b=controls.get(card);if(!b)continue;const pinned=state.pins.includes(card.dataset.appId),name=card.querySelector('.compact-app-name')?.textContent||card.dataset.appId;card.classList.toggle('home-layout-pinned',pinned);b[0].textContent=pinned?'★':'☆';b[0].setAttribute('aria-pressed',String(pinned));[pinned?w[5]:w[4],w[6],w[7],w[8]].forEach((label,i)=>{b[i].setAttribute('aria-label',label+': '+name);b[i].title=label;});const siblings=peers(card),index=siblings.indexOf(card);b[1].disabled=index<=0;b[2].disabled=index===siblings.length-1;card.querySelector('.home-layout-controls').hidden=!editing;}

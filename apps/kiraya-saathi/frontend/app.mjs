@@ -147,7 +147,7 @@ function propertiesView(){
  if(state.properties.length>1)root.append(searchBox(tr('Flat, shop, home or tenant')));
  const cards=node('div',undefined,'cards properties');cards.id='results';root.append(cards);renderResults();
 }
-function historyView(){root.append(heading(tr('History')),actions(button(tr('Download ledger CSV'),exportCsv)));if(state.tenancies.length>1)root.append(searchBox(tr('Property or tenant')));const results=node('div');results.id='results';root.append(results,receiptSettings());renderResults();}
+function historyView(){const toolbar=node('div',undefined,'toolbar');toolbar.append(heading(tr('History')),button(tr('Download ledger CSV'),exportCsv));root.append(toolbar);if(state.tenancies.length>1)root.append(searchBox(tr('Property or tenant')));const results=node('div');results.id='results';root.append(results,receiptSettings());renderResults();}
 function renderResults(){const target=$('#results');if(!target)return;target.replaceChildren();
  if(view==='month'){const bills=state.bills.filter(b=>b.month===selectedMonth&&matches(tenant(b))).sort((a,b)=>(balance(state,b)>0?1:0)-(balance(state,a)>0?1:0)||dueDate(state,a).localeCompare(dueDate(state,b)));for(const b of bills)target.append(billCard(b));if(!bills.length){
   if(search){target.append(hint(tr('No matching rent records')));return;}

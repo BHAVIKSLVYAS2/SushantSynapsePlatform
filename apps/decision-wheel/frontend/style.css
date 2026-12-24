@@ -104,6 +104,7 @@ body[data-ui-app=decision-wheel] main .intro h1{margin:0}
 .wheel-feedback button[aria-pressed=false]::after{content:'';position:absolute;width:24px;height:2px;border-radius:2px;background:currentColor;box-shadow:0 0 0 1px var(--surface);transform:rotate(-45deg);pointer-events:none}
 .wheel-feedback-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-ui-app=decision-wheel] main .play h2{margin:4px 0 0}
+body[data-ui-app=decision-wheel] .wheel-label-short{font-size:18px}
 body[data-ui-app=decision-wheel] main .play.is-presentation .presentation-toggle{order:-1}
 
 .wheel-feedback button:is(:hover,:focus-visible) .wheel-feedback-label{inset-block-start:calc(100% + 5px);inset-inline-end:0;z-index:4;width:max-content;height:auto;max-width:160px;padding:4px 8px;overflow:visible;clip-path:none;pointer-events:none;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font-size:12px;white-space:normal}

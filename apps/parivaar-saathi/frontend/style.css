@@ -32,7 +32,10 @@ body[data-ui-app=parivaar-saathi] {
   margin: 6px 0 8px;
 }
 .plan-intro p { max-width: 56ch; }
-.plan-language { display: grid; gap: 4px; font-size: .875rem; font-weight: 600; }
+@media (max-width: 600px) {
+  #main .plan-kicker { display: none; }
+  .plan-intro { gap: 12px; padding-block-end: 12px; margin-block-end: 12px; }
+}
 .plan-workspace, .plan-records, .plan-fields, .plan-notes { display: grid; gap: 12px; }
 .plan-sidebar { display: grid; align-content: start; gap: 8px; }
 #plan-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }

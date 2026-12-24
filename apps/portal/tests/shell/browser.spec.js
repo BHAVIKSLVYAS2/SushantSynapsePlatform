@@ -16,17 +16,18 @@ test.beforeEach(async()=>{
  await new Promise((resolve,reject)=>{let out='';child.stdout.on('data',c=>{out+=c;const m=out.match(/localhost:(\d+)/);if(m){base='http://127.0.0.1:'+m[1];resolve();}});child.once('error',reject);child.once('exit',code=>reject(Error('Server exited '+code)));});
 });
 test.afterEach(async()=>{if(child?.exitCode===null)await new Promise(resolve=>{child.once('exit',resolve);child.kill();});if(dir)fs.rmSync(dir,{recursive:true,force:true});});
-test('theme icons stay within their control and apart from account at every width',async({page})=>{
+test('header controls fit while the guest account button stays hidden',async({page})=>{
  const {setTheme}=require('../../../../tests/browser-theme');
  for(const route of ['/','/take-a-break','/picksy']){
   await page.goto(base+route);
   for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});for(const theme of ['light','dark']){
    await setTheme(page,theme);
    const layout=await page.locator('.platform-shell').evaluate(header=>{
-    const toggle=header.querySelector('.theme-toggle'),box=toggle.getBoundingClientRect(),account=header.querySelector('.platform-account').getBoundingClientRect();
-    return {gap:account.left-box.right,iconsFit:[...toggle.querySelectorAll('svg')].every(icon=>{const r=icon.getBoundingClientRect();return r.left>=box.left&&r.right<=box.right;}),overflow:document.documentElement.scrollWidth>innerWidth};
+    const controls=[header.querySelector('.platform-switch'),header.querySelector('.platform-settings>summary')];
+    return {fit:controls.every(control=>{const r=control.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth;}),overflow:document.documentElement.scrollWidth>innerWidth};
    });
-   expect(layout.gap,route+' '+width+' '+theme).toBeGreaterThanOrEqual(4);expect(layout.iconsFit).toBe(true);expect(layout.overflow).toBe(false);
+   await expect(page.locator('.platform-account')).toBeHidden();
+   expect(layout.fit,route+' '+width+' '+theme).toBe(true);expect(layout.overflow).toBe(false);
   }}
  }
  await page.setViewportSize({width:320,height:700});await page.goto(base+'/');await page.locator('.platform-shell').screenshot({path:'.publish/header-toggle-gap-mobile.png'});
@@ -54,11 +55,11 @@ test('anonymous home retains its first render and shares only the initial auth r
 test('account entry follows live sign-in, profile edits, navigation and sign-out',async({page})=>{
  const email='initials@example.com',password='Header initials password!';
  await page.goto(base+'/take-a-break');
- await expect(page.locator('.platform-account')).toHaveText('Sign in');
- await expect(page.locator('.platform-account')).toHaveAccessibleName('Sign in');
+ await expect(page.locator('.platform-account')).toBeHidden();
  await page.request.post(base+'/api/auth/setup',{data:{name:'Header Test',firmName:'Test',email,password}});
  await page.goto(base+'/take-a-break?game=code');
  await expect(page.locator('.platform-account')).toHaveText('HT');
+ await expect(page.locator('.platform-account')).toBeVisible();
  await expect(page.locator('.platform-account')).toHaveAccessibleName('My profile — Header Test');
  await page.locator('.platform-account').click();
  await expect(page.locator('#profile-form')).toBeVisible();
@@ -66,14 +67,14 @@ test('account entry follows live sign-in, profile edits, navigation and sign-out
  await page.locator('#profile-form button[type=submit]').click();
  await expect(page.locator('.platform-account')).toHaveText('UN');
  await page.locator('[data-action=logout]').first().click();
- await expect(page.locator('.platform-account')).toHaveText('Sign in');
+ await expect(page.locator('.platform-account')).toBeHidden();
  await page.goto(base+'/signin');
  await page.locator('#auth-form [name=email]').fill(email);
  await page.locator('#auth-form [name=password]').fill(password);
  await page.locator('#auth-form button[type=submit]').click();
  await expect(page.locator('.platform-account')).toHaveText('UN');
  await page.request.post(base+'/api/auth/logout');
- await page.goto(base+'/take-a-break');await expect(page.locator('.platform-account')).toHaveText('Sign in');
+ await page.goto(base+'/take-a-break');await expect(page.locator('.platform-account')).toBeHidden();
 });
 
 test('account initials handle Unicode and auth outages without breaking public tools',async({page})=>{
@@ -81,7 +82,7 @@ test('account initials handle Unicode and auth outages without breaking public t
  await page.goto(base+'/take-a-break?game=code');
  await expect(page.locator('.platform-account')).toHaveText('किश');
  await page.route('**/api/auth/status',route=>route.abort());
- await page.reload();await expect(page.locator('.platform-account')).toHaveText('Sign in');
+ await page.reload();await expect(page.locator('.platform-account')).toBeHidden();
  await expect(page.getByLabel('Your code guess')).toBeEnabled();
 });
 
@@ -96,7 +97,8 @@ test('platform frame persists across public apps with usable mobile switching',a
     await page.evaluate(t=>window.SynapseTheme.write(t),theme);
     const shell=await page.locator('.platform-shell').boundingBox();expect(shell.y).toBe(0);expect(shell.height).toBe(72);await expect(page.locator('.platform-shell-brand>span')).toHaveText('Curioby Sushant Synapse');if(route==='/'||width>=760)await expect(page.locator('.platform-shell-brand>span')).toBeVisible();else await expect(page.locator('.platform-shell-brand>span')).toBeHidden();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${route} ${width} ${theme}`).toBe(true);
-    for(const control of ['.platform-switch','.platform-account','.platform-shell [data-theme-toggle]:visible']){
+    await expect(page.locator('.platform-account')).toBeHidden();
+    for(const control of ['.platform-switch','.platform-settings>summary']){
      const r=await page.locator(control).boundingBox();expect(r.height).toBeGreaterThanOrEqual(44);expect(r.x).toBeGreaterThanOrEqual(0);expect(r.x+r.width).toBeLessThanOrEqual(width);
     }
    }

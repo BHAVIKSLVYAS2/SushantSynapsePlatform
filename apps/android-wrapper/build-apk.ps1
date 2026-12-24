@@ -42,13 +42,13 @@ try {
     }
     $output = Join-Path $repoRoot '.publish/android'
     New-Item -ItemType Directory -Force $output | Out-Null
-    $apk = Join-Path $output ("Sushant-Synapse-Platform-" + $version.versionName + '.apk')
+    $apk = Join-Path $output ("Curio-" + $version.versionName + '.apk')
     Copy-Item -LiteralPath $builtApk -Destination $apk
     & (Join-Path $sdkRoot 'build-tools/36.0.0/apksigner.bat') verify --verbose --print-certs $apk
     if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
     Get-FileHash -LiteralPath $apk -Algorithm SHA256 | Format-List
     $release = [ordered]@{
-        appName='Sushant Synapse Platform'; applicationId='com.sushantsynapse.platform'
+        appName='Curio'; applicationId='com.sushantsynapse.platform'
         versionName=$version.versionName; versionCode=[int]$version.versionCode
         website='https://apps.sushantsynapse.com/'; minSdk=26; targetSdk=36
         file=[System.IO.Path]::GetFileName($apk); bytes=(Get-Item -LiteralPath $apk).Length

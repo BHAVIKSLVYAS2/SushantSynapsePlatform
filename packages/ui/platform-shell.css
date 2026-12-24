@@ -182,3 +182,4 @@ body.has-platform-shell :is(.theme-control,.theme-picker):not(.platform-shell *)
 @media screen and (max-width:380px){
  .platform-switch .platform-app-icon{inline-size:22px;block-size:22px}
 }
+.platform-shell .platform-account[hidden]{display:none!important}

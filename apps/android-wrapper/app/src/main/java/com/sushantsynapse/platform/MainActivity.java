@@ -92,7 +92,16 @@ public class MainActivity extends Activity {
         connectivity.registerDefaultNetworkCallback(networkCallback);
         // Restore a URL only: never serialize private DOM, cookies or form fields into activity state.
         if (state != null && NavigationPolicy.internal(state.getString("page"))) retryUrl = state.getString("page");
+        else if (RitvayamWidget.OPEN_ACTION.equals(getIntent().getAction())) retryUrl = BuildConfig.SITE_URL + "rashifal-kundli";
         if (online()) web.loadUrl(retryUrl); else showError(R.string.offline_title, R.string.offline_message, true);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (!RitvayamWidget.OPEN_ACTION.equals(intent.getAction())) return;
+        retryUrl = BuildConfig.SITE_URL + "rashifal-kundli";
+        failedNavigation = true;
+        retry();
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }

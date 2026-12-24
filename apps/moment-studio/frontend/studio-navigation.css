@@ -249,6 +249,18 @@ body:is(#moment-certificate,#moment-cards)[data-ui-app] :is(.hint,.privacy) a {
  #moment-certificate #certificate-design{scroll-margin-top:88px}
  @media(max-width:760px){
   body#moment-certificate[data-ui-app] .workspace{gap:12px}
+  body#moment-certificate[data-ui-app] #details .studio-preview-link{margin-block-start:8px}
+  body#moment-certificate[data-ui-app] #details .batch-tools:not([open]){
+   margin-block:0;
+   padding:0;
+   border:0;
+   border-radius:0;
+   background:transparent;
+  }
+  body#moment-certificate[data-ui-app] #details .batch-tools>summary{
+   min-height:44px;
+   align-content:center;
+  }
   body:is(#moment-certificate,#moment-cards)[data-ui-app] .preview-column{
    padding:10px 12px 0;border:1px solid var(--ui-edge);border-radius:14px;background:var(--ui-solid);
   }

@@ -52,10 +52,98 @@ body.has-platform-shell #main .rental-language{display:none}
 }
 #main .rent-list>.rent-bill{
  border:1px solid color-mix(in srgb,var(--ui-accent) 24%,var(--ui-edge));border-radius:14px;
- background:linear-gradient(135deg,color-mix(in srgb,var(--ui-accent) 7%,var(--ui-solid)),var(--ui-solid));
+ background:var(--ui-solid);
 }
 #main .rent-list>.rent-bill+.rent-bill{border-block-start-color:var(--ui-edge)}
 #main .rent-bill[data-bill-status=overdue] :is(.tag,.bill-overdue-days){
  color:var(--ui-ink);font-weight:700;
 }
 #main .stats .stat:nth-child(2){background:var(--ui-soft)}
+
+/* Rental register */
+@media screen {
+  #main #app-nav button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    font-size: .95rem;
+  }
+  #main #app-nav button[aria-pressed=true] {
+    box-shadow: inset 0 -3px var(--ui-accent);
+    color: var(--ui-accent);
+    background: var(--ui-soft);
+  }
+  #main #workspace .first-setup {
+    border-radius: 0;
+    border: 0;
+    border-block: 1px solid var(--ui-edge);
+    padding: clamp(1.25rem, 4vw, 2rem) 1rem;
+    background: transparent;
+    box-shadow: none;
+  }
+  #main .first-setup p { max-width: 44ch; font-size: 1rem; }
+  #main #workspace .rent-list {
+    gap: 0;
+    background: var(--ui-solid);
+    border: 1px solid var(--ui-edge);
+    border-radius: .75rem;
+  }
+  #main #workspace .rent-list > .rent-bill {
+    padding: 1rem;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+  #main #workspace .rent-list > .rent-bill + .rent-bill { border-top: 1px solid var(--ui-edge); }
+  #main #workspace .card-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: start;
+  }
+  #main .bill-figure { justify-items: end; max-width: 42vw; }
+  #main #workspace .bill-figure .amount, #main .stat strong {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    display: block;
+  }
+  #main .stat span { text-align: right; font-size: .875rem; }
+  #main .stats .stat:not(:nth-child(2)) { background: var(--ui-solid); }
+  #main .stat:nth-child(2) strong { color: var(--ui-accent); }
+  #main .rent-bill[data-bill-status=overdue] .bill-figure .tag {
+    border-inline-end: 3px solid currentColor;
+    padding-inline-end: .5rem;
+  }
+  @media (min-width: 720px) {
+    #main #workspace .first-setup {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      column-gap: 2rem;
+    }
+    #main .first-setup p { margin-bottom: 0; max-width: none; }
+    #main .first-setup button { grid-area: 1 / 2 / 3; }
+  }
+  @media (max-width: 640px) {
+    #main #app-nav button { flex-direction: column; gap: .25rem; font-size: .8125rem; padding: .375rem .125rem; }
+    body[data-ui-app=kiraya-saathi] #synapse-beta-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 .75rem;
+      padding: .75rem;
+    }
+    body[data-ui-app=kiraya-saathi] #synapse-beta-note p { flex: 1 1 75%; margin: 0; }
+    #main #workspace .first-setup { padding-inline: .25rem; }
+    #main #workspace .stats { grid-auto-flow: row; grid-template-columns: 1fr; }
+    #main #workspace .stat {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: .5rem;
+      padding: .625rem .875rem;
+      border: none;
+    }
+    #main #workspace .stat span { text-align: start; margin: 0; }
+  }
+}

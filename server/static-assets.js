@@ -202,6 +202,7 @@ const staticAssets={
  '/_pages/tool-fees':'apps/batchfee-lite/frontend/index.html',
  '/academy':'apps/academy/frontend/index.html',
  '/academy/':'apps/academy/frontend/index.html',
+ '/academy/navigation.js':'apps/academy/frontend/navigation.js',
  '/academy/style.css':'apps/academy/frontend/style.css',
  '/':'apps/portal/frontend/index.html',
  '/signin':'apps/portal/frontend/index.html',

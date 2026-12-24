@@ -57,6 +57,18 @@ body[data-ui-app=photo-resize] #size-presets button {
  padding-inline: 4px;
 }
 @media(max-width:760px) {
+ body[data-ui-app=photo-resize] #main {
+  padding-block-start: 16px;
+ }
+ body[data-ui-app=photo-resize] #main .intro {
+  margin-block-end: 16px;
+ }
+ body[data-ui-app=photo-resize] #main .intro h1 {
+  margin-block-end: 8px;
+ }
+ body[data-ui-app=photo-resize] #main .intro p {
+  margin-block: 0;
+ }
  body[data-ui-app=photo-resize] .source-preview:has(#original-preview[hidden]),
  body[data-ui-app=photo-resize] .photo-workbench:has(#result:not([hidden])) .source-preview {
   display: none;

@@ -1,4 +1,8 @@
 apply plugin: 'com.android.application'
+def generateRitvayamWidget = tasks.register('generateRitvayamWidget', Exec) {
+    commandLine 'node', rootProject.file('generate-ritvayam-widget.mjs')
+}
+tasks.named('preBuild').configure { dependsOn(generateRitvayamWidget) }
 def releaseVersion = new Properties()
 rootProject.file('version.properties').withInputStream { releaseVersion.load(it) }
 

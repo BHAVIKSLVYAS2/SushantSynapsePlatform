@@ -198,8 +198,8 @@ without signing in. Browser voting and administrator moderation use shared SQL
 persistence. See [Feedback details](apps/feedback/README.md) and the functionality
 ledger for current verification and deployment status.
 
-Android APK wrapper source, build instructions, offline handling and website-versus-APK
-update guidance are maintained in [apps/android-wrapper](apps/android-wrapper/README.md).
+See the [Curio Android guide](apps/android-wrapper/README.md) for APK installation,
+build instructions, and the Ritvayam home-screen widget with offline city timings.
 
 The app catalogue lists implemented tools and workspaces only.
 

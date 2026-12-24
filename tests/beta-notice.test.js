@@ -26,6 +26,6 @@ test('beta markup is idempotent, readable without JS and preserves app scripts',
  assert.ok(html.includes('<script src="/app.js"></script>'));assert.ok(html.indexOf('data-synapse-beta')<html.indexOf('<footer'));
  assert.match(html,/beta-notice.js" defer/);assert.match(html,/Verify important information/);
  assert.equal(betaHtml('<svg/>'),'<svg/>');assert.ok(betaHtml('<head></head><body>Admin</body>').includes('data-synapse-beta'));
- const url=new URL(whatsapp);assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/917874166009');
+ const url=new URL(whatsapp);assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/917069222412');
  assert.ok(url.searchParams.get('text').includes('content/licensing concern'));assert.equal(url.searchParams.size,1);
 });

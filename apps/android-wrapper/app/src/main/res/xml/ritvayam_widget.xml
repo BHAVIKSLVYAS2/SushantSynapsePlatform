@@ -1,0 +1,13 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/ritvayam_widget_description"
+    android:configure="com.sushantsynapse.platform.RitvayamWidgetConfiguration"
+    android:widgetFeatures="reconfigurable"
+    android:initialLayout="@layout/ritvayam_widget"
+    android:previewLayout="@layout/ritvayam_widget"
+    android:minWidth="216dp"
+    android:minHeight="264dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="5"
+    android:updatePeriodMillis="1800000"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

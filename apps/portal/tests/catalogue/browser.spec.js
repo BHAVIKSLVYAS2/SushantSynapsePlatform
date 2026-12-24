@@ -1,6 +1,6 @@
 const {test,expect}=require('../../../../tests/browser-fixture.js');
 
-const publicCardCount=15;
+const publicCardCount=require('../../../../packages/app-registry').visibleApps().filter(app=>app.public&&!app.homeFeatureOnly).length;
 
 test('Ritvayam follows the supplied ivory navy gold reference and preserves live controls',async({page})=>{
  await page.setViewportSize({width:1024,height:1000});
@@ -8,17 +8,31 @@ test('Ritvayam follows the supplied ivory navy gold reference and preserves live
  expect((await card.boundingBox()).height).toBeLessThan(610);
  await expect(card.locator('.home-vedic-facts dt').first()).toHaveCSS('font-family',/Arial/);
  for(const theme of ['light','dark']){await page.evaluate(theme=>SynapseTheme.write(theme),theme);const values=await card.evaluate((node,theme)=>{const css=getComputedStyle(node);return {ink:css.getPropertyValue('--rv-ink').trim(),button:css.getPropertyValue('--rv-indigo').trim(),expectedInk:css.getPropertyValue(theme==='light'?'--light-text':'--dark-text').trim(),expectedButton:css.getPropertyValue(theme==='light'?'--light-accent':'--dark-accent').trim()};},theme);expect(values.ink).toBe(values.expectedInk);expect(values.button).toBe(values.expectedButton);}
- await expect(page.locator('#free-apps > [data-home-vedic] + .public-apps')).toHaveCount(1);
+ await expect(page.locator('#free-apps .public-apps > [data-home-vedic]:nth-child(7)')).toHaveCount(1);
  await expect(card.locator('[data-almanac-event=sunrise]')).toBeVisible();
  await card.locator('.almanac-compact>details>summary').click();await expect(card.locator('li[aria-current=time]')).toHaveCount(1);const end=Number(await card.locator('li[aria-current=time]').getAttribute('data-end'));await page.clock.setFixedTime(new Date(end));await expect(card.locator('.almanac-current')).toHaveAttribute('data-tone','challenging');await expect(card.locator('.almanac-current-identity strong')).toHaveText('Rog');
- for(const language of ['hi','gu','en']){await page.evaluate(language=>SynapseLanguage.set(language),language);await expect(card.locator('.daily-almanac')).toHaveAttribute('lang',language);for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}}
+ for(const language of ['hi','gu','en']){
+  await page.evaluate(language=>SynapseLanguage.set(language),language);
+  await expect(card.locator('.daily-almanac')).toHaveAttribute('lang',language);
+  for(const width of [320,360,390,412,768,1024,1440]){
+   await page.setViewportSize({width,height:1000});
+   const layout=await card.evaluate(el=>{
+    const calendar=el.querySelector('.home-vedic-calendar').getBoundingClientRect();
+    const timings=el.querySelector('[data-home-almanac]').getBoundingClientRect();
+    return {stacked:timings.top>=calendar.bottom-1,sideBySide:timings.left>=calendar.right-1,
+     overflow:document.documentElement.scrollWidth>innerWidth||el.scrollWidth>el.clientWidth+1};
+   });
+   expect(layout.overflow,`${width} ${language}`).toBe(false);
+   expect(width>=900?layout.sideBySide:layout.stacked,`${width} ${language}`).toBe(true);
+  }
+ }
 });
 
 test('UX review: home search includes featured Ritvayam and hides unrelated content',async({page})=>{
  await page.setViewportSize({width:390,height:900});await page.goto(base+'/');await page.locator('#home-search-input').fill('kundli');
  await page.screenshot({path:'.publish/ui-ux-audit/home-search-'+(process.env.UI_AUDIT_BASELINE?'before':'after')+'.png',fullPage:true});
  await expect(page.locator('.home-search-empty')).toBeHidden();await expect(page.locator('[data-home-vedic]')).toBeVisible();
- await page.locator('#home-search-input').fill('QR');await expect(page.locator('[data-home-vedic]')).toBeHidden();
+ await page.locator('#home-search-input').fill('Photo Resize');await expect(page.locator('[data-home-vedic]')).toBeHidden();
  await page.getByRole('button',{name:'Clear app search'}).click();await expect(page.locator('[data-home-vedic]')).toBeVisible();
 });
 
@@ -55,7 +69,7 @@ test('compact launcher has stable touch targets and two-line names across every 
  for(const width of [320,360,390,430,600,768,900,1024])for(const theme of ['light','dark']){
   await page.setViewportSize({width,height:900});await page.evaluate(t=>SynapseTheme.write(t),theme);
   const layout=await page.locator('.public-apps').evaluate(grid=>({columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,width:grid.clientWidth,scroll:grid.scrollWidth,cards:[...grid.querySelectorAll('.public-app')].map(card=>{const r=card.getBoundingClientRect(),icon=card.querySelector('.compact-app-icon').getBoundingClientRect(),name=card.querySelector('h2');return {width:r.width,height:r.height,icon:[icon.width,icon.height],clamp:getComputedStyle(name).webkitLineClamp,text:name.textContent,nameBottom:name.getBoundingClientRect().bottom-r.top,iconTop:icon.top-r.top};})}));
-  expect(layout.columns,`${width} ${theme}`).toBe(width<360?2:width>=900?4:3);expect(layout.scroll).toBeLessThanOrEqual(layout.width);const work=await page.locator('.workspace-grid').evaluate(grid=>({columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,heights:[...grid.querySelectorAll('.compact-app')].map(card=>card.getBoundingClientRect().height)}));expect(work.columns).toBe(layout.columns);expect(work.heights.every(h=>h>=130&&h<=152)).toBe(true);if(width<360){expect(layout.cards.every(card=>card.width>=120)).toBe(true);await expect(page.locator('.public-app .compact-app-description').first()).toBeVisible();}
+  expect(layout.columns,`${width} ${theme}`).toBe(width<=430?2:3);expect(layout.scroll).toBeLessThanOrEqual(layout.width);const work=await page.locator('.workspace-grid').evaluate(grid=>({columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,heights:[...grid.querySelectorAll('.compact-app')].map(card=>card.getBoundingClientRect().height)}));expect(work.columns).toBe(width<360?2:width>=900?4:3);expect(work.heights.every(h=>h>=130&&h<=152)).toBe(true);if(width<360){expect(layout.cards.every(card=>card.width>=120)).toBe(true);await expect(page.locator('.public-app .compact-app-description').first()).toBeVisible();}
   for(const card of layout.cards){expect(card.height).toBeGreaterThanOrEqual(130);expect(card.height).toBeLessThanOrEqual(152);expect(card.width).toBeGreaterThanOrEqual(44);expect(card.icon).toEqual([44,40]);expect(card.clamp).toBe('2');expect(card.nameBottom).toBeLessThanOrEqual(card.height);expect(card.iconTop).toBe(7);expect(card.text.length).toBeGreaterThan(0);}
   await expect(page.locator('.public-app p,.public-app-arrow,.public-app-category')).toHaveCount(0);await expect(page.locator('.home-feature-badge')).toHaveCount(5);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if([320,360,390,430,768,1024].includes(width))await page.locator('.public-apps').screenshot({path:`.publish/compact-launcher-${width}-${theme}.png`});
@@ -65,11 +79,11 @@ test('compact launcher has stable touch targets and two-line names across every 
 
 test('launcher accommodates twenty metadata-driven apps, long names, filters and native keyboard links',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('synapse-home-view','compact'));
- await page.setViewportSize({width:390,height:900});await page.goto(base+'/');const extra=20-await page.locator('.public-app').count();await page.evaluate(extra=>{const template=SynapseCatalogue.apps.find(app=>app.id==='qr-maker');for(let n=0;n<extra;n++){const app={...template,id:'launcher-fixture-'+n,name:'Extraordinarily Long App Name '+n,featured:false,homeOrder:500+n};SynapseCatalogue.apps.push(app);document.querySelector('.public-apps').insertAdjacentHTML('beforeend',SynapseCatalogue.renderCard(app));}},extra);
+ await page.setViewportSize({width:390,height:900});await page.goto(base+'/');const extra=20-await page.locator('.public-app').count();await page.evaluate(extra=>{const template=SynapseCatalogue.apps.find(app=>app.id==='photo-resize');for(let n=0;n<extra;n++){const app={...template,id:'launcher-fixture-'+n,name:'Extraordinarily Long App Name '+n,featured:false,homeOrder:500+n};SynapseCatalogue.apps.push(app);document.querySelector('.public-apps').insertAdjacentHTML('beforeend',SynapseCatalogue.renderCard(app));}},extra);
  await expect(page.locator('#free-apps .compact-app')).toHaveCount(20);expect(await page.locator('.public-apps').evaluate(grid=>grid.scrollWidth<=grid.clientWidth)).toBe(true);
  await page.locator('#home-search-input').fill('Extraordinarily');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(extra);await page.locator('#home-search-input').press('Escape');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(20);
- await page.evaluate(()=>{const app={...SynapseCatalogue.apps.find(app=>app.id==='qr-maker'),id:'planned-fixture',status:'Planned'};document.querySelector('.public-apps').insertAdjacentHTML('beforeend',SynapseCatalogue.renderCard(app));});const planned=page.locator('#free-apps [data-app-id=planned-fixture]').first();await expect(planned).toBeVisible();await expect(planned.locator('[aria-disabled=true]')).toHaveCount(1);await expect(planned.locator('a,button')).toHaveCount(0);
- const target=page.locator('.public-app[data-app-id=qr-maker]');await target.scrollIntoViewIfNeeded();await target.focus();await expect(target).toBeFocused();await target.press('Enter');await expect(page).toHaveURL(base+'/qr-maker');
+ await page.evaluate(()=>{const app={...SynapseCatalogue.apps.find(app=>app.id==='photo-resize'),id:'planned-fixture',status:'Planned'};document.querySelector('.public-apps').insertAdjacentHTML('beforeend',SynapseCatalogue.renderCard(app));});const planned=page.locator('#free-apps [data-app-id=planned-fixture]').first();await expect(planned).toBeVisible();await expect(planned.locator('[aria-disabled=true]')).toHaveCount(1);await expect(planned.locator('a,button')).toHaveCount(0);
+ const target=page.locator('.public-app[data-app-id=photo-resize]');await target.scrollIntoViewIfNeeded();await target.focus();await expect(target).toBeFocused();await target.press('Enter');await expect(page).toHaveURL(base+'/photo-resize');
 });
 
 test('Rashifal feature replaces Daily Satire with a live calendar and working app links',async({page})=>{
@@ -100,12 +114,12 @@ test('Explore starts immediately with diagonal Featured ribbons and one search',
  await expect(page.locator('#home-search-input')).toHaveCount(1);await expect(page.locator('.home-featured,.home-feature-grid,.home-carousel-dots,.home-carousel-arrows,#app-finder-trigger')).toHaveCount(0);
  expect(await page.locator('.public-app').evaluateAll(cards=>cards.slice(0,8).map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','parivaar-saathi','rozhisab','bill-splitter','academy']);await expect(page.locator('.home-feature-badge svg')).toHaveCount(5);await expect(page.locator('.home-feature-badge')).toHaveCount(5);expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.map(a=>a.dataset.appId))).toEqual(['ritual-assist','japseva','moment-studio','daily-spark','academy']);
  await expect(page.locator('.public-app[data-app-id=satire-arena]')).toHaveCount(0);
- await page.locator('#home-search-input').fill('QR');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(1);await page.locator('#home-search-input').press('Escape');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(publicCardCount);
+ await page.locator('#home-search-input').fill('Photo Resize');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(1);await page.locator('#home-search-input').press('Escape');await expect(page.locator('.public-app:not([hidden])')).toHaveCount(publicCardCount);
  await page.locator('#home-search-input').fill('nonexistent-home-app');await expect(page.locator('.home-search-empty')).toBeVisible();await expect(page.locator('#home-tool-grid')).toBeHidden();await page.getByRole('button',{name:'Clear app search'}).click();
  for(const width of [320,390,768,1440])for(const theme of ['light','dark','deep']){
   await page.setViewportSize({width,height:1050});await page.evaluate(t=>window.SynapseTheme.write(t),theme);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  const layout=await page.locator('.public-apps').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,direct:el.querySelectorAll(':scope > .catalogue-item').length}));expect(layout).toEqual({columns:width<360?2:width>=900?4:3,direct:publicCardCount});
-  const gap=await page.evaluate(()=>document.querySelector('.public-apps').getBoundingClientRect().top-document.querySelector('[data-home-vedic]').getBoundingClientRect().bottom);expect(gap).toBeGreaterThanOrEqual(0);expect(gap).toBeLessThanOrEqual(24);
+  const layout=await page.locator('.public-apps').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,direct:el.querySelectorAll(':scope > .catalogue-item').length}));expect(layout).toEqual({columns:width<=430?2:3,direct:publicCardCount});
+  const gap=await page.locator('[data-home-vedic]').evaluate(el=>el.getBoundingClientRect().top-el.previousElementSibling.getBoundingClientRect().bottom);expect(gap).toBeGreaterThanOrEqual(0);expect(gap).toBeLessThanOrEqual(24);
   expect(await page.locator('.public-app.is-featured').evaluateAll(cards=>cards.every(card=>{const ribbon=card.querySelector('.home-feature-badge'),badge=ribbon.getBoundingClientRect(),title=card.querySelector('h2').getBoundingClientRect(),box=card.getBoundingClientRect();return getComputedStyle(ribbon).clipPath.startsWith('polygon(')&&badge.left-box.left<=2&&badge.top-box.top<=2&&badge.right<=box.right&&badge.bottom<=title.top;}))).toBe(true);
  }
  await page.setViewportSize({width:390,height:1050});await page.evaluate(()=>{window.SynapseTheme.write('light');scrollTo({top:0,behavior:'instant'});});await page.waitForTimeout(300);await page.screenshot({path:'.publish/explore-badges-local.png'});
@@ -121,13 +135,13 @@ test('Explore starts immediately with diagonal Featured ribbons and one search',
  await expect(page.getByRole('button',{name:'Set up my academy'})).toBeVisible();expect(errors).toEqual([]);
 });
 test('public tools open directly and private launch failures remain blocked',async({page})=>{
- await page.request.post(base+'/api/auth/setup',{data:owner});await page.goto(base+'/');await expect(page.locator('#catalogue-account')).toBeVisible();await page.route('**/api/platform/apps/qr-maker/launch',r=>r.fulfill({status:503,json:{error:'Recent tracking offline.'}}));await page.locator('.public-app[data-app-id=qr-maker]').click();await expect(page).toHaveURL(base+'/qr-maker');await page.goto(base+'/');await page.route('**/api/platform/apps/advocate/launch?recent=0',r=>r.fulfill({status:503,json:{error:'Workspace offline.'}}));await page.getByRole('button',{name:'Open Chambers',exact:true}).click();await expect(page.locator('#notice')).toContainText('Workspace offline.');await expect(page).toHaveURL(base+'/');
+ await page.request.post(base+'/api/auth/setup',{data:owner});await page.goto(base+'/');await expect(page.locator('#catalogue-account')).toBeVisible();await page.route('**/api/platform/apps/photo-resize/launch',r=>r.fulfill({status:503,json:{error:'Recent tracking offline.'}}));await page.locator('.public-app[data-app-id=photo-resize]').click();await expect(page).toHaveURL(base+'/photo-resize');await page.goto(base+'/');await page.route('**/api/platform/apps/advocate/launch?recent=0',r=>r.fulfill({status:503,json:{error:'Workspace offline.'}}));await page.getByRole('button',{name:'Open Chambers',exact:true}).click();await expect(page.locator('#notice')).toContainText('Workspace offline.');await expect(page).toHaveURL(base+'/');
 });
 test('home starts with search and apps without redundant entry cards or heading',async({page})=>{
  await page.setViewportSize({width:390,height:446});await page.goto(base+'/');
  await expect(page.locator('.home-entry-paths,.home-entry-explore,.home-entry-workspace,#free-title')).toHaveCount(0);
  const search=await page.locator('.home-search').boundingBox(),card=await page.locator('[data-home-vedic]').boundingBox(),app=await page.locator('.public-app').first().boundingBox();
- expect(search.y).toBeLessThan(card.y);expect(card.y+card.height).toBeLessThanOrEqual(app.y);
+ expect(search.y).toBeLessThan(app.y);expect(app.y+app.height).toBeLessThanOrEqual(card.y);
 });
 test('one catalogue survives sign-in and sign-out without duplicate Home or favourites controls',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/');await expect(page.locator('.public-app')).toHaveCount(publicCardCount);
@@ -162,7 +176,7 @@ test('missing access stays locked, unavailable apps stay unavailable, and public
  expect((await page.request.get(base+'/api/platform?view=team')).status()).toBe(403);
  expect((await page.request.post(base+'/api/platform/apps/advocate/launch?recent=0',{data:{}})).status()).toBe(403);
  await page.route('**/api/platform?view=home',async route=>{const response=await route.fetch(),data=await response.json();data.apps=data.apps.map(a=>a.public?a:{...a,accessible:false,status:'Unavailable',description:'Organisation integration is unavailable.'});await route.fulfill({json:data});});await page.reload();await expect(page.locator('.workspace-card[data-app-id=advocate]')).toContainText('Unavailable');await expect(page.locator('.workspace-card[data-app-id=advocate] [data-action=launch]')).toHaveCount(0);
- const guest=await require('../../../../tests/browser-fixture.js').acknowledgedContext(browser);try{const fallback=await guest.newPage();await fallback.route('**/api/auth/status',r=>r.abort());await fallback.goto(base+'/');await expect(fallback.locator('.public-app')).toHaveCount(publicCardCount);await expect(fallback.locator('.public-app[href="/qr-maker"]')).toBeVisible();}finally{await guest.close();}
+ const guest=await require('../../../../tests/browser-fixture.js').acknowledgedContext(browser);try{const fallback=await guest.newPage();await fallback.route('**/api/auth/status',r=>r.abort());await fallback.goto(base+'/');await expect(fallback.locator('.public-app')).toHaveCount(publicCardCount);await expect(fallback.locator('.public-app[href="/photo-resize"]')).toBeVisible();}finally{await guest.close();}
  const nojs=await require('../../../../tests/browser-fixture.js').acknowledgedContext(browser,{javaScriptEnabled:false});try{const fallback=await nojs.newPage();await fallback.goto(base+'/');await expect(fallback.locator('.public-app')).toHaveCount(publicCardCount);await expect(fallback.locator('.home-featured')).toHaveCount(0);await expect(fallback.locator('.home-feature-badge')).toHaveCount(5);await expect(fallback.getByRole('link',{name:/Sign in to Chambers/})).toBeVisible();}finally{await nojs.close();}
 });
 
@@ -207,13 +221,14 @@ for(const installed of [false,true]){
  });
 }
 
-test('Audio Video Studio is one launcher with reversible mode navigation',async({page})=>{
+test('Audio Video Studio is hidden from Home and retains reversible mode navigation',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto(base+'/');
  const card=page.locator('.public-app[data-app-id=audio-to-video]');
- await expect(card).toContainText('Audio Video Studio');
+ await expect(card).toHaveCount(0);
  await expect(page.locator('.public-app[data-app-id=lyric-video]')).toHaveCount(0);
- await page.locator('#home-search-input').fill('lyric video');await expect(card).toBeVisible();
- await expect(page.locator('.public-app:not([hidden])')).toHaveCount(1);await card.click();
+ await page.locator('#home-search-input').fill('lyric video');
+ await expect(page.locator('.public-app:not([hidden])')).toHaveCount(0);
+ await page.goto(base+'/audio-to-video');
  const modes=page.getByRole('navigation',{name:'Studio modes'});
  await expect(modes.getByRole('link',{name:'Cover & Visualizer'})).toHaveAttribute('aria-current','page');
  await expect(page.locator('.platform-switch')).toContainText('Audio Video Studio');

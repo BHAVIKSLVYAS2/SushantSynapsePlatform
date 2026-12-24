@@ -4,4 +4,8 @@
     <color name="text_secondary">#BDC8DD</color>
     <color name="accent">#B4C5FF</color>
     <color name="on_accent">#142244</color>
+    <color name="widget_surface">#2C201B</color>
+    <color name="widget_primary">#FFF4E5</color>
+    <color name="widget_secondary">#E4C8B6</color>
+    <color name="widget_accent">#FFBA9C</color>
 </resources>

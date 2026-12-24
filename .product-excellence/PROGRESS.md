@@ -1,5 +1,15 @@
 # Progress
 
+Unslop rollout checkpoint. Public releases through BatchFee Lite are recorded in the functionality ledger. The first Chambers refinement is live on Worker `454a2c86-d606-4a23-a85d-f41d676c2dc5` with rollback to `cd074e73-aa89-4b43-83b9-2e70e570d0e4`. Casebook filters wrap on phones. Resume the licensed workspace review with the Hearing diary and continue through DIGITAL SAMAJ and Pandit Booking. HEAD remains `d92074fc`.
+
+Home polish is live on Worker `179e31e3-5afa-4caf-8c1f-1ce40803f1d8` with rollback to `8902c3e0-a5ca-4d6d-b427-6584943d2a4a`. Live Chrome verified Ritvayam in seventh position at 320 and 1440 px.
+
+Ritual Assist calendar polish is live on Worker `827de346-9ea3-4f5c-a2c3-8fd4b01896b6` with rollback to `179e31e3-5afa-4caf-8c1f-1ce40803f1d8`. Live Chrome verified the solid surfaces at 390 and 1440 px and loaded the Ritual Preparation Guides. The release used no commit or database migration.
+
+Daily Rashifal is live on Worker `0cb59ee4-cf81-48ae-a2cb-68cfe2613de8`. Rollback Worker `cf954f68-a4a2-4d3d-ad31-f6aa999b7035`. The reading view compacts the phone help and preference panel after sign selection. Chrome verified seven widths in light and dark, with no page overflow or console errors. The 390 px workflow verified keyboard help, remembering a sign across reload, changing sign and clearing preferences. The live hashed stylesheet matched the build and live Chrome measured the panel at 147 px at a 320 px viewport.
+
+The free-app catalogue is live on Worker `8902c3e0-a5ca-4d6d-b427-6584943d2a4a` with rollback to `0cb59ee4-cf81-48ae-a2cb-68cfe2613de8`. At 360–430 px it uses two columns so longer descriptions have more room. Ritvayam appears after six apps. Live Chrome confirmed the mobile order, search, and keyboard focus. Production health reported D1 Free.
+
 ## Resume the reference-led releases
 
 Moment Studio uses one editor-first phone flow and matching theme controls across Certificates, Cards and Condolences. Live verification passed with source `655c0800` on Worker `1696d7e1-5e34-4903-a653-c7a028a3ac5f`. Rollback Worker `3b6237de-b4ff-41aa-bfe0-b8e8cfd57b71`.
